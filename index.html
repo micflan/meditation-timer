@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meditation timer</title>
+<!-- Home Screen app settings -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sit">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#22243d">
+<style>
+/* ---------- Colours and base ----------
+   One calm dusk palette in both light and dark themes. */
+:root{color-scheme:dark;--bg:#22243d;--deep:#181a2e;--ink:#eeeaf6;--dim:#a9a6c4;--ring:#3a3d5e;--glow:#f3b49a;--line:#34375a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left));padding-right:max(5vw,16px,env(safe-area-inset-right))}
+header.band{padding-top:max(24px,env(safe-area-inset-top))}
+#log{padding-bottom:max(32px,env(safe-area-inset-bottom))}
+.wrap{max-width:1000px;margin:0 auto}
+h1{font-weight:400;font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 4px}
+h2{font-weight:400;font-size:24px;margin:0 0 16px}
+p{margin:0}
+.dim{color:var(--dim)}
+
+/* ---------- The ring (the timer itself) ---------- */
+#dial{position:relative;width:min(78vw,420px);aspect-ratio:1;margin:24px auto}
+#dial svg{width:100%;height:100%;transform:rotate(-90deg)}
+#track{stroke:var(--ring)}
+#arc{stroke:var(--glow);transition:stroke-dashoffset .3s linear}
+#face{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+#time{font-size:clamp(48px,14vw,84px);font-weight:200;line-height:1;font-variant-numeric:tabular-nums}
+#status{color:var(--dim);margin-top:8px}
+
+/* ---------- Controls ---------- */
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+button,input{font:inherit;font-size:16px;color:var(--ink)}
+button{min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--deep);border-color:var(--ink)}
+button.main{background:var(--glow);color:var(--deep);border:0;font-weight:600;min-width:140px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
+button:disabled{opacity:.4;cursor:default}
+#custom{width:84px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:transparent;text-align:center}
+label{display:flex;align-items:center;gap:8px;min-height:44px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--glow)}
+#setup{display:grid;gap:12px;margin-bottom:20px}
+
+/* ---------- Log ---------- */
+#log{background:var(--deep)}
+#stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:24px}
+.stat b{display:block;font-size:clamp(28px,6vw,44px);font-weight:200;line-height:1.1;color:var(--glow)}
+ul{list-style:none;padding:0;margin:0}
+li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+li button{min-height:36px;padding:0 12px;font-size:14px;color:var(--dim)}
+#note{font-size:14px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--line)}
+#bells{display:grid;gap:10px;justify-items:center}
+#marks{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 6px 0 16px;border-radius:999px;background:var(--deep)}
+.chip button{min-height:36px;min-width:36px;padding:0;border:0;color:var(--dim)}
+.chip.out{opacity:.5}
+#markIn{width:84px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:transparent;text-align:center}
+.tick{fill:var(--ink)}.tick.rung{fill:var(--ring)}
+@media(prefers-reduced-motion:reduce){#arc{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="band" style="padding-bottom:0">
+  <div class="wrap">
+    <h1>Meditation timer</h1>
+    <p class="dim">Choose a length, then press Begin.</p>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <div id="dial">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle id="track" cx="50" cy="50" r="45" fill="none" stroke-width="2"/>
+        <circle id="arc" cx="50" cy="50" r="45" fill="none" stroke-width="2.5" stroke-linecap="round"
+                stroke-dasharray="282.7" stroke-dashoffset="0"/>
+        <g id="ticks"></g>
+      </svg>
+      <div id="face">
+        <div id="time" role="timer" aria-live="off">45:00</div>
+        <div id="status">Ready</div>
+      </div>
+    </div>
+
+    <div id="setup">
+      <div class="row" id="presets"></div>
+      <div class="row">
+        <label for="custom">Other length <input id="custom" type="number" min="1" max="180" inputmode="numeric"> min</label>
+        <label><input id="mid" type="checkbox" checked> Bell at halfway</label>
+      </div>
+      <div id="bells">
+        <div id="marks"></div>
+        <form class="row" id="addMark">
+          <label for="markIn">Bell at <input id="markIn" type="number" min="1" max="179" inputmode="numeric"> min</label>
+          <button type="submit">Add bell</button>
+          <button type="button" id="every">Every 15 min</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="row">
+      <button class="main" id="go">Begin</button>
+      <button id="stop" disabled>End sit</button>
+    </div>
+    <p class="dim" style="text-align:center;margin-top:16px;font-size:14px">Keep the app open with the screen on: the iPhone pauses apps when the screen locks, and the bells would wait.</p>
+  </div>
+</main>
+
+<section class="band" id="log">
+  <div class="wrap">
+    <h2>Your sits</h2>
+    <div id="stats">
+      <div class="stat"><b id="sWeek">0</b><span class="dim">minutes in the last 7 days</span></div>
+      <div class="stat"><b id="sCount">0</b><span class="dim">sits in the last 7 days</span></div>
+      <div class="stat"><b id="sStreak">0</b><span class="dim">day streak</span></div>
+    </div>
+    <ul id="list"></ul>
+    <p class="dim" id="note"></p>
+    <div class="row" style="justify-content:flex-start;margin-top:16px">
+      <button id="export">Export log</button>
+      <label style="cursor:pointer"><span class="btn">Import log</span><input id="import" type="file" accept="application/json,.json" hidden></label>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+/* =========================================================
+   1. Settings and timer state
+   ========================================================= */
+const PRESETS = [20, 30, 40, 45, 50, 60];      // minutes shown as buttons
+const CIRC = 282.7;                            // circumference of the ring (2 × π × 45)
+const $ = id => document.getElementById(id);
+
+// Everything the timer needs to know lives in this one object.
+let state = {
+  minutes: 45,        // chosen length
+  midBell: true,      // ring a bell halfway?
+  status: 'idle',     // idle | running | paused | done
+  startAt: 0,         // when the sit began (ms since 1970)
+  endAt: 0,           // when it will end, while running
+  left: 0,            // ms remaining, while paused
+  marks: [],          // extra bells: minutes into the sit, e.g. [10, 25]
+  rung: new Set()     // bell times (ms into the sit) already rung this sit
+};
+
+// Remember the chosen length between visits (just a convenience).
+try {
+  const saved = JSON.parse(localStorage.getItem('medSettings') || '{}');
+  if (saved.minutes) state.minutes = saved.minutes;
+  if (typeof saved.midBell === 'boolean') state.midBell = saved.midBell;
+  if (Array.isArray(saved.marks)) state.marks = saved.marks.map(Number).filter(m => m >= 1 && m <= 179);
+} catch (e) {}
+function saveSettings() {
+  try { localStorage.setItem('medSettings', JSON.stringify({minutes: state.minutes, midBell: state.midBell, marks: state.marks})); } catch (e) {}
+}
+
+// All the bells for this sit, as milliseconds after the start.
+// Bells at or past the end are skipped (the end has its own three bells),
+// and a mark that falls exactly at halfway only rings once.
+function bellTimes() {
+  const total = state.minutes * 60000;
+  const times = state.marks.map(m => m * 60000);
+  if (state.midBell) times.push(total / 2);
+  return [...new Set(times)].filter(t => t > 0 && t < total).sort((a, b) => a - b);
+}
+
+/* =========================================================
+   2. The bell — synthesised with the Web Audio API
+   A real bell is a mix of tones at uneven ratios that fade
+   at different speeds. We add five sine waves to imitate that.
+   ========================================================= */
+let audio = null;     // created on first press (browsers require a tap)
+function bell(delay = 0) {
+  if (!audio) return;
+  const t0 = audio.currentTime + delay;
+  const base = 196;   // a low G
+  // [ratio to base pitch, loudness, seconds to fade]
+  const partials = [[1, .5, 9], [2, .25, 6], [2.76, .18, 4], [5.4, .08, 2.5], [8.9, .04, 1.5]];
+  for (const [ratio, vol, fade] of partials) {
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+    osc.frequency.value = base * ratio;
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(vol, t0 + 0.01);       // quick strike
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + fade);    // long fade
+    osc.connect(gain).connect(audio.destination);
+    osc.start(t0);
+    osc.stop(t0 + fade);
+  }
+}
+
+/* =========================================================
+   3. Keeping the screen awake (where the browser allows it)
+   ========================================================= */
+let wake = null;
+async function keepAwake() {
+  try { wake = await navigator.wakeLock?.request('screen'); } catch (e) { wake = null; }
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && state.status === 'running') keepAwake();
+});
+
+/* =========================================================
+   4. Timer actions
+   The timer stores the END time and compares it to the clock,
+   rather than counting ticks — so it stays accurate even if
+   the browser slows the page down.
+   ========================================================= */
+function begin() {
+  if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+  audio.resume?.();
+  state.startAt = Date.now();
+  state.endAt = state.startAt + state.minutes * 60000;
+  state.rung = new Set();
+  state.status = 'running';
+  bell();
+  keepAwake();
+  render();
+}
+function pause()  { state.left = state.endAt - Date.now(); state.status = 'paused'; render(); }
+function resume() { state.endAt = Date.now() + state.left; state.status = 'running'; keepAwake(); render(); }
+
+function finish(completed) {
+  const plannedMs = state.minutes * 60000;
+  const leftMs = state.status === 'paused' ? state.left : Math.max(0, state.endAt - Date.now());
+  const sat = completed ? state.minutes : Math.round((plannedMs - leftMs) / 60000);
+  if (completed) { bell(0); bell(4); bell(8); }   // three bells to close
+  if (sat >= 1) logSit({start: state.startAt, planned: state.minutes, minutes: sat});
+  state.status = completed ? 'done' : 'idle';
+  wake?.release?.(); wake = null;
+  render();
+}
+
+// Runs four times a second: updates the display and rings bells on time.
+setInterval(() => {
+  if (state.status !== 'running') return;
+  const left = state.endAt - Date.now();
+  const total = state.minutes * 60000;
+  const elapsed = total - left;
+  // Ring any bell whose time has come and that hasn't rung yet.
+  // If several are due at once (e.g. the screen was off), ring just one.
+  const due = bellTimes().filter(t => elapsed >= t && !state.rung.has(t));
+  if (due.length) { due.forEach(t => state.rung.add(t)); bell(); }
+  if (left <= 0) finish(true); else render();
+}, 250);
+
+/* =========================================================
+   5. Drawing the screen
+   ========================================================= */
+function fmt(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+function render() {
+  const total = state.minutes * 60000;
+  const left = state.status === 'running' ? state.endAt - Date.now()
+             : state.status === 'paused' ? state.left
+             : state.status === 'done' ? 0 : total;
+  $('time').textContent = fmt(left);
+  $('arc').style.strokeDashoffset = CIRC * (1 - left / total);
+  $('status').textContent = {idle: 'Ready', running: 'Sitting', paused: 'Paused', done: 'Sit complete'}[state.status];
+
+  const busy = state.status === 'running' || state.status === 'paused';
+  $('go').textContent = state.status === 'running' ? 'Pause' : state.status === 'paused' ? 'Resume' : 'Begin';
+  $('stop').disabled = !busy;
+  $('setup').style.display = busy ? 'none' : '';
+
+  for (const b of document.querySelectorAll('#presets button'))
+    b.setAttribute('aria-pressed', +b.dataset.m === state.minutes);
+  $('custom').value = PRESETS.includes(state.minutes) ? '' : state.minutes;
+  $('mid').checked = state.midBell;
+  renderBells();
+}
+
+// The list of extra bells, and a dot on the ring for every bell.
+function renderBells() {
+  const total = state.minutes * 60000;
+  $('marks').innerHTML = state.marks.map(m =>
+    `<span class="chip${m >= state.minutes ? ' out' : ''}">${m} min${m >= state.minutes ? ' (after end)' : ''}` +
+    `<button data-del="${m}" aria-label="Remove bell at ${m} minutes">✕</button></span>`).join('');
+  // Dot position: a fraction of the way round the circle, starting at the top.
+  $('ticks').innerHTML = bellTimes().map(t => {
+    const a = 2 * Math.PI * t / total;
+    return `<circle class="tick${state.rung.has(t) ? ' rung' : ''}" cx="${50 + 45 * Math.cos(a)}" cy="${50 + 45 * Math.sin(a)}" r="1.8"/>`;
+  }).join('');
+}
+
+function addMarks(list) {
+  state.marks = [...new Set([...state.marks, ...list])].sort((a, b) => a - b);
+  saveSettings(); render();
+}
+
+$('presets').innerHTML = PRESETS.map(m => `<button data-m="${m}">${m} min</button>`).join('');
+$('presets').addEventListener('click', e => {
+  const m = +e.target.dataset.m;
+  if (m) { state.minutes = m; if (state.status === 'done') state.status = 'idle'; saveSettings(); render(); }
+});
+$('custom').addEventListener('change', e => {
+  const m = Math.round(+e.target.value);
+  if (m >= 1 && m <= 180) { state.minutes = m; if (state.status === 'done') state.status = 'idle'; saveSettings(); render(); }
+});
+$('mid').addEventListener('change', e => { state.midBell = e.target.checked; saveSettings(); render(); });
+$('addMark').addEventListener('submit', e => {
+  e.preventDefault();
+  const m = Math.round(+$('markIn').value);
+  if (m >= 1 && m <= 179) { addMarks([m]); $('markIn').value = ''; }
+});
+$('every').addEventListener('click', () => {
+  const list = [];
+  for (let m = 15; m < state.minutes; m += 15) list.push(m);
+  addMarks(list);
+});
+$('marks').addEventListener('click', e => {
+  const m = +e.target.dataset.del;
+  if (m) { state.marks = state.marks.filter(x => x !== m); saveSettings(); render(); }
+});
+$('go').addEventListener('click', () => {
+  if (state.status === 'running') pause();
+  else if (state.status === 'paused') resume();
+  else begin();
+});
+$('stop').addEventListener('click', () => finish(false));
+
+/* =========================================================
+   6. The log — saved on this phone (localStorage)
+   Each sit is one record: when it started, planned minutes,
+   and minutes actually sat. It never leaves the phone,
+   except when you export a backup.
+   ========================================================= */
+const KEY = 'medSits';
+let sits = [];
+try { sits = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) {}
+// Ask the browser not to clear this data when space runs low.
+navigator.storage?.persist?.();
+
+function store() {
+  try { localStorage.setItem(KEY, JSON.stringify(sits)); }
+  catch (e) { $('note').textContent = 'That sit could not be saved: storage is full or unavailable.'; }
+}
+function logSit(sit) { sits.push(sit); store(); renderLog(); }
+function removeSit(s) { sits = sits.filter(x => x !== s); store(); renderLog(); }
+
+function dayKey(ms) {                        // local date, e.g. "2026-12-17"
+  const d = new Date(ms);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function renderLog() {
+  sits.sort((a, b) => b.start - a.start);
+  const weekAgo = Date.now() - 7 * 864e5;
+  const recent = sits.filter(s => s.start >= weekAgo);
+  $('sWeek').textContent = recent.reduce((n, s) => n + s.minutes, 0);
+  $('sCount').textContent = recent.length;
+
+  // Streak: count back day by day from today (or yesterday, if not yet sat today).
+  const days = new Set(sits.map(s => dayKey(s.start)));
+  let d = new Date(), streak = 0;
+  if (!days.has(dayKey(d))) d.setDate(d.getDate() - 1);
+  while (days.has(dayKey(d))) { streak++; d.setDate(d.getDate() - 1); }
+  $('sStreak').textContent = streak;
+
+  $('list').replaceChildren(...sits.slice(0, 14).map(s => {
+    const li = document.createElement('li');
+    const when = document.createElement('span');
+    when.textContent = new Date(s.start).toLocaleString(undefined, {weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
+    const len = document.createElement('span');
+    len.textContent = s.minutes === s.planned ? s.minutes + ' min' : s.minutes + ' of ' + s.planned + ' min';
+    const del = document.createElement('button');
+    del.textContent = 'Remove';
+    del.onclick = () => removeSit(s);
+    li.append(when, len, del);
+    return li;
+  }));
+  $('note').textContent = sits.length ? '' : 'No sits yet. Your first one will appear here.';
+}
+
+// Backup: export the whole log as a file (the iPhone offers to save or share it).
+$('export').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(sits, null, 1)], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'sits-' + dayKey(Date.now()) + '.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+// Restore: merge a backup file into the log (sits already here are kept).
+$('import').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  try {
+    const incoming = JSON.parse(await file.text())
+      .filter(x => Number.isFinite(x.start) && Number.isFinite(x.minutes) && Number.isFinite(x.planned))
+      .map(x => ({start: x.start, planned: x.planned, minutes: x.minutes}));
+    const have = new Set(sits.map(x => x.start));
+    sits.push(...incoming.filter(x => !have.has(x.start)));
+    store(); renderLog();
+  } catch (err) { $('note').textContent = 'That file is not a log backup.'; }
+});
+
+/* =========================================================
+   7. Offline support: register the service worker
+   ========================================================= */
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+render();
+renderLog();
+}
+</script>
+</body>
+</html>
