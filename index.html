@@ -390,8 +390,48 @@ document.addEventListener('visibilitychange', () => {
    rather than counting ticks — so it stays accurate even if
    the browser slows the page down.
    ========================================================= */
+/* ---------------------------------------------------------
+   Ringing on silent (iPhone)
+   iOS mutes web sound when the phone is on silent, treating it like a
+   game's sound effects. During a sit we tell iOS the bells are real audio,
+   like a music player's, which plays on silent. Newer iOS has a setting for
+   this; on older iOS, playing a silent sound through an <audio> player has
+   the same effect. Side effect: starting a sit pauses other audio, such as
+   a podcast.
+   --------------------------------------------------------- */
+let silentPlayer = null;
+function silentWav() {                         // half a second of silence, made here
+  const n = 4000, buf = new ArrayBuffer(44 + n), v = new DataView(buf);
+  const str = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  str(0, 'RIFF'); v.setUint32(4, 36 + n, true); str(8, 'WAVEfmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+  str(36, 'data'); v.setUint32(40, n, true);
+  for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);   // 128 = silence in 8-bit sound
+  return URL.createObjectURL(new Blob([buf], {type: 'audio/wav'}));
+}
+function ringOnSilent(on) {
+  if (navigator.audioSession) {                // newer iOS (and other browsers that have it)
+    try { navigator.audioSession.type = on ? 'playback' : 'auto'; } catch (e) {}
+    return;
+  }
+  if (!/iPhone|iPad|iPod/.test(navigator.userAgent) &&
+      !(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return;   // only iOS needs the workaround
+  if (on) {
+    if (!silentPlayer) {
+      silentPlayer = new Audio(silentWav());
+      silentPlayer.loop = true;
+      silentPlayer.setAttribute('playsinline', '');
+    }
+    silentPlayer.play().catch(() => {});       // must start from a tap, as Begin is
+  } else silentPlayer?.pause();
+}
+let silentOffTimer = 0;
+
 function begin() {
   if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+  clearTimeout(silentOffTimer);
+  ringOnSilent(true);                          // before sound starts, so the first bell rings too
   audio.resume?.();
   state.rung = new Set();
   state.status = 'running';
@@ -416,6 +456,7 @@ function finish(completed) {
   if (state.phase === 'warm') {                // ended during warm-up: nothing to log
     state.status = 'idle';
     wake?.release?.(); wake = null;
+    ringOnSilent(false);
     return render();
   }
   const plannedMs = state.minutes * 60000;
@@ -425,6 +466,11 @@ function finish(completed) {
   if (sat >= 1) logSit({start: state.startAt, planned: state.minutes, minutes: sat});
   state.status = completed ? 'done' : 'idle';
   wake?.release?.(); wake = null;
+  // Back to normal audio once the closing bells have faded (about 17 s),
+  // unless another sit has started by then.
+  silentOffTimer = setTimeout(() => {
+    if (state.status !== 'running' && state.status !== 'paused') ringOnSilent(false);
+  }, completed ? 18000 : 0);
   render();
 }
 
@@ -760,7 +806,7 @@ $('installBtn').addEventListener('click', async () => {
 addEventListener('appinstalled', () => showInstall(false));
 
 // Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 23;
+const VERSION = 24;
 $('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {
