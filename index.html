@@ -367,7 +367,9 @@ function render() {
              : state.status === 'done' ? 0 : total;
   const warming = busy && state.phase === 'warm';
   $('time').textContent = fmt(left);           // during warm-up: time until the first bell
-  $('arc').style.strokeDashoffset = warming ? 0 : CIRC * (1 - left / total);
+  // The ring empties clockwise from 12 o'clock, the same way round as the bell dots.
+  // A negative offset slides the drawn stretch forward, leaving a gap behind it.
+  $('arc').style.strokeDashoffset = warming ? 0 : -CIRC * (1 - left / total);
   $('status').textContent =
       state.status === 'paused' ? 'Paused'
     : warming ? 'Settling in'
