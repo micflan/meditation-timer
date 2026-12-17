@@ -36,19 +36,50 @@ p{margin:0}
 #time{font-size:clamp(48px,14vw,84px);font-weight:200;line-height:1;font-variant-numeric:tabular-nums}
 #status{color:var(--dim);margin-top:8px}
 
-/* ---------- Controls ---------- */
+/* ---------- Controls ----------
+   Each kind of control has its own look:
+   main action · segmented choice · list choice · secondary (pill) · quiet text */
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-button,input,select{font:inherit;font-size:16px;color:var(--ink)}
-button{min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer}
-button[aria-pressed=true]{background:var(--ink);color:var(--deep);border-color:var(--ink)}
-button.main{background:var(--glow);color:var(--deep);border:0;font-weight:600;min-width:140px}
-button:focus-visible,input:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
-button:disabled{opacity:.4;cursor:default}
-#warm{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-#custom{width:84px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:transparent;text-align:center}
+button,input{font:inherit;font-size:16px;color:var(--ink)}
+button{border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible,input:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+
+/* Main action: Begin / Pause / Resume */
+.actions{display:grid;justify-items:center;gap:4px}
+.main{width:min(100%,320px);min-height:56px;border-radius:999px;background:var(--glow);color:var(--deep);font-size:18px;font-weight:600}
+/* Quiet text button: End sit, Remove */
+.quiet{min-height:44px;padding:0 16px;color:var(--dim)}
+
+/* Settings card */
+.card{max-width:520px;margin:28px auto 0;padding:20px;border-radius:20px;background:var(--deep);display:grid;gap:24px}
+h3{margin:0 0 8px;font-size:14px;font-weight:600;color:var(--dim)}
+
+/* Segmented control: Length, Warm up */
+.seg{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--bg);overflow-x:auto}
+.seg button{flex:1 1 auto;min-height:40px;padding:0 6px;border-radius:9px;color:var(--dim);font-variant-numeric:tabular-nums}
+.seg button[aria-pressed=true]{background:var(--ring);color:var(--ink);font-weight:600}
+
+/* List choice: bell patterns */
+.list{display:grid;border-radius:12px;background:var(--bg);overflow:hidden}
+.list button{display:grid;gap:2px;min-height:52px;padding:10px 14px;text-align:left;border-top:1px solid var(--line)}
+.list button:first-child{border-top:0}
+.list button[aria-pressed=true]{background:var(--ring)}
+.list span::before{content:"";display:inline-block;width:8px;height:8px;margin-right:10px;background:transparent;border-radius:50%;vertical-align:middle}
+.list button[aria-pressed=true] span::before{background:var(--glow)}
+.list small{font-size:13px;color:var(--dim);padding-left:18px;font-variant-numeric:tabular-nums}
+
+/* Number inputs and secondary buttons */
+.num{width:68px;min-height:40px;border:0;border-radius:10px;background:var(--bg);text-align:center}
+.pill,.btn{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);color:var(--ink)}
 label{display:flex;align-items:center;gap:8px;min-height:44px}
+.other{margin-top:6px;color:var(--dim)}
 input[type=checkbox]{width:22px;height:22px;accent-color:var(--glow)}
-#setup{display:grid;gap:12px;margin-bottom:20px}
+#bells{display:grid;gap:8px;margin-top:8px}
+#marks{display:flex;flex-wrap:wrap;gap:8px}
+#addMark{justify-content:flex-start}
+.chip{display:inline-flex;align-items:center;gap:2px;min-height:36px;padding:0 4px 0 12px;border-radius:999px;background:var(--ring);font-size:14px}
+.chip button{min-width:32px;min-height:32px;color:var(--dim)}
+.foot{max-width:520px;margin:16px auto 0;text-align:center;font-size:13px}
 
 /* ---------- Log ---------- */
 #log{background:var(--deep)}
@@ -56,15 +87,8 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--glow)}
 .stat b{display:block;font-size:clamp(28px,6vw,44px);font-weight:200;line-height:1.1;color:var(--glow)}
 ul{list-style:none;padding:0;margin:0}
 li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
-li button{min-height:36px;padding:0 12px;font-size:14px;color:var(--dim)}
 #note{font-size:14px;margin-top:16px}
-.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--line)}
-#bells{display:grid;gap:10px;justify-items:center}
-#marks{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.chip{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 6px 0 16px;border-radius:999px;background:var(--deep)}
-.chip button{min-height:36px;min-width:36px;padding:0;border:0;color:var(--dim)}
 .chip.out{opacity:.5}
-#markIn{width:84px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:transparent;text-align:center}
 .tick{fill:var(--ink)}.tick.rung{fill:var(--ring)}
 @media(prefers-reduced-motion:reduce){#arc{transition:none}}
 </style>
@@ -93,29 +117,35 @@ li button{min-height:36px;padding:0 12px;font-size:14px;color:var(--dim)}
       </div>
     </div>
 
-    <div id="setup">
-      <div class="row" id="presets"></div>
-      <div class="row">
-        <label for="custom">Other length <input id="custom" type="number" min="1" max="180" inputmode="numeric"> min</label>
-        <label for="warm">Warm up <select id="warm"></select></label>
-      </div>
-      <div class="row" id="patterns" role="group" aria-label="Bell pattern"></div>
-      <p id="stages" class="dim" style="text-align:center"></p>
-      <div id="bells">
-        <label><input id="mid" type="checkbox" checked> Bell at halfway</label>
-        <div id="marks"></div>
-        <form class="row" id="addMark">
-          <label for="markIn">Bell at <input id="markIn" type="number" min="1" max="179" inputmode="numeric"> min</label>
-          <button type="submit">Add bell</button>
-        </form>
-      </div>
+    <div class="actions">
+      <button class="main" id="go">Begin</button>
+      <button class="quiet" id="stop" hidden>End sit</button>
     </div>
 
-    <div class="row">
-      <button class="main" id="go">Begin</button>
-      <button id="stop" disabled>End sit</button>
+    <div id="setup" class="card">
+      <section>
+        <h3>Length (minutes)</h3>
+        <div class="seg" id="presets" role="group" aria-label="Length in minutes"></div>
+        <label class="other" for="custom">Other <input class="num" id="custom" type="number" min="1" max="180" inputmode="numeric"> min</label>
+      </section>
+      <section>
+        <h3>Warm up</h3>
+        <div class="seg" id="warm" role="group" aria-label="Warm up"></div>
+      </section>
+      <section>
+        <h3>Bells</h3>
+        <div class="list" id="patterns" role="group" aria-label="Bell pattern"></div>
+        <div id="bells">
+          <label><input id="mid" type="checkbox" checked> Bell at halfway</label>
+          <div id="marks"></div>
+          <form class="row" id="addMark">
+            <label for="markIn">Bell at <input class="num" id="markIn" type="number" min="1" max="179" inputmode="numeric"> min</label>
+            <button class="pill" type="submit">Add</button>
+          </form>
+        </div>
+      </section>
     </div>
-    <p class="dim" style="text-align:center;margin-top:16px;font-size:14px">Keep the app open with the screen on: the iPhone pauses apps when the screen locks, and the bells would wait.</p>
+    <p class="dim foot">Keep the app open with the screen on: the iPhone pauses apps when the screen locks, and the bells would wait.</p>
   </div>
 </main>
 
@@ -130,7 +160,7 @@ li button{min-height:36px;padding:0 12px;font-size:14px;color:var(--dim)}
     <ul id="list"></ul>
     <p class="dim" id="note"></p>
     <div class="row" style="justify-content:flex-start;margin-top:16px">
-      <button id="export">Export log</button>
+      <button class="pill" id="export">Export log</button>
       <label style="cursor:pointer"><span class="btn">Import log</span><input id="import" type="file" accept="application/json,.json" hidden></label>
     </div>
   </div>
@@ -142,7 +172,7 @@ li button{min-height:36px;padding:0 12px;font-size:14px;color:var(--dim)}
    1. Settings and timer state
    ========================================================= */
 const PRESETS = [15, 20, 30, 40, 45, 50, 60];  // minutes shown as buttons
-const WARMS = [[0, 'None'], [15, '15 sec'], [30, '30 sec'], [60, '1 min'], [120, '2 min'], [180, '3 min'], [300, '5 min']];
+const WARMS = [[0, 'Off'], [15, '15s'], [30, '30s'], [60, '1m'], [120, '2m'], [180, '3m'], [300, '5m']];
 
 // Bell patterns. A preset splits the sit into stages in these proportions:
 // Metta Bhavana is five equal stages; Mindfulness of Breathing is 1:1:2:2.
@@ -185,8 +215,8 @@ function saveSettings() {
 
 // Stage lengths in milliseconds for a preset pattern, in exact proportion
 // (not rounded to the minute). e.g. Breathing, 45 min -> 7:30, 7:30, 15:00, 15:00.
-function stageLengths() {
-  const parts = PATTERNS[state.pattern].parts;
+function stageLengths(pattern = state.pattern) {
+  const parts = PATTERNS[pattern].parts;
   if (!parts) return null;
   const sum = parts.reduce((a, b) => a + b, 0);
   return parts.map(p => Math.round(state.minutes * 60000 * p / sum));
@@ -327,20 +357,37 @@ function render() {
     : {idle: 'Ready', done: 'Sit complete'}[state.status];
 
   $('go').textContent = state.status === 'running' ? 'Pause' : state.status === 'paused' ? 'Resume' : 'Begin';
-  $('stop').disabled = !busy;
+  $('stop').hidden = !busy;
   $('setup').style.display = busy ? 'none' : '';
 
   for (const b of document.querySelectorAll('#presets button'))
     b.setAttribute('aria-pressed', +b.dataset.m === state.minutes);
   $('custom').value = PRESETS.includes(state.minutes) ? '' : state.minutes;
   $('mid').checked = state.midBell;
-  $('warm').value = state.warm;
-  for (const b of document.querySelectorAll('#patterns button'))
-    b.setAttribute('aria-pressed', b.dataset.p === state.pattern);
-  $('stages').textContent = state.pattern === 'custom' ? ''
-    : 'Stages: ' + stageLengths().map(fmt).join(' · ');
+  for (const b of document.querySelectorAll('#warm button'))
+    b.setAttribute('aria-pressed', +b.dataset.w === state.warm);
+  // Each pattern shows a short summary beside its name.
+  for (const b of document.querySelectorAll('#patterns button')) {
+    const k = b.dataset.p;
+    b.setAttribute('aria-pressed', k === state.pattern);
+    b.querySelector('small').textContent = k === 'custom' ? ownSummary()
+      : stageSummary(stageLengths(k));
+  }
   $('bells').style.display = state.pattern === 'custom' ? '' : 'none';
   renderBells();
+}
+
+// "5 × 9:00" when every stage is the same, else "7:30 · 7:30 · 15:00 · 15:00".
+function stageSummary(lens) {
+  return lens.every(l => l === lens[0]) ? lens.length + ' × ' + fmt(lens[0]) : lens.map(fmt).join(' · ');
+}
+
+// Summary for "Your own bells", e.g. "Halfway, 5, 25 min".
+function ownSummary() {
+  const parts = [];
+  if (state.midBell) parts.push('Halfway');
+  if (state.marks.length) parts.push(state.marks.join(', ') + ' min');
+  return parts.join(', ') || 'Start and end';
 }
 
 // "Stage 2 of 5" for preset patterns, otherwise just "Sitting".
@@ -369,9 +416,9 @@ function addMarks(list) {
   saveSettings(); render();
 }
 
-$('presets').innerHTML = PRESETS.map(m => `<button data-m="${m}">${m} min</button>`).join('');
+$('presets').innerHTML = PRESETS.map(m => `<button data-m="${m}">${m}</button>`).join('');
 $('presets').addEventListener('click', e => {
-  const m = +e.target.dataset.m;
+  const m = +e.target.closest('button')?.dataset.m;
   if (m) { state.minutes = m; if (state.status === 'done') state.status = 'idle'; saveSettings(); render(); }
 });
 $('custom').addEventListener('change', e => {
@@ -384,11 +431,15 @@ $('addMark').addEventListener('submit', e => {
   const m = Math.round(+$('markIn').value);
   if (m >= 1 && m <= 179) { addMarks([m]); $('markIn').value = ''; }
 });
-$('warm').innerHTML = WARMS.map(([w, label]) => `<option value="${w}">${label}</option>`).join('');
-$('warm').addEventListener('change', e => { state.warm = +e.target.value; saveSettings(); });
-$('patterns').innerHTML = Object.entries(PATTERNS).map(([k, p]) => `<button data-p="${k}">${p.name}</button>`).join('');
+$('warm').innerHTML = WARMS.map(([w, label]) => `<button data-w="${w}">${label}</button>`).join('');
+$('warm').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (b) { state.warm = +b.dataset.w; saveSettings(); render(); }
+});
+$('patterns').innerHTML = Object.entries(PATTERNS).map(([k, p]) =>
+  `<button data-p="${k}"><span>${p.name}</span><small></small></button>`).join('');
 $('patterns').addEventListener('click', e => {
-  const k = e.target.dataset.p;
+  const k = e.target.closest('button')?.dataset.p;
   if (PATTERNS[k]) { state.pattern = k; saveSettings(); render(); }
 });
 $('marks').addEventListener('click', e => {
@@ -447,6 +498,7 @@ function renderLog() {
     len.textContent = s.minutes === s.planned ? s.minutes + ' min' : s.minutes + ' of ' + s.planned + ' min';
     const del = document.createElement('button');
     del.textContent = 'Remove';
+    del.className = 'quiet';
     del.onclick = () => removeSit(s);
     li.append(when, len, del);
     return li;

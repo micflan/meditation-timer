@@ -2,7 +2,7 @@
 //
 // When you change any file, raise the version number below. The phone then
 // downloads the new files in the background and uses them on the next launch.
-const CACHE = 'sit-v3';
+const CACHE = 'sit-v4';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 // First install: save every file.
