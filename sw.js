@@ -1,14 +1,23 @@
-// Service worker: keeps a copy of the app on the phone so it opens offline.
+// Service worker: keeps a copy of the app on the phone so it opens offline,
+// and fetches new versions in the background.
 //
-// When you change any file, raise the version number below. The phone then
-// downloads the new files in the background and uses them on the next launch.
-const CACHE = 'sit-v4';
+// When you change any file, raise the version number below. The app notices
+// the changed sw.js, this worker downloads the new files, then waits. The app
+// shows "New version available"; tapping Reload tells it to take over.
+const CACHE = 'sit-v5';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
-// First install: save every file.
+// Install: save every file. cache: 'reload' skips the browser's own cache,
+// so we never store an out-of-date copy of a file.
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
-  self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then(c =>
+    c.addAll(FILES.map(f => new Request(f, {cache: 'reload'})))));
+  // No skipWaiting() here: a new version waits until the person taps Reload.
+});
+
+// The app asks the waiting version to take over (after Reload is tapped).
+self.addEventListener('message', e => {
+  if (e.data === 'skipWaiting') self.skipWaiting();
 });
 
 // New version takes over: delete older copies.

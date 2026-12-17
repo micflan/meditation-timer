@@ -90,7 +90,15 @@ li{display:flex;justify-content:space-between;align-items:center;gap:12px;paddin
 #note{font-size:14px;margin-top:16px}
 .chip.out{opacity:.5}
 .tick{fill:var(--ink)}.tick.rung{fill:var(--ring)}
-@media(prefers-reduced-motion:reduce){#arc{transition:none}}
+/* Update notification: slides up from the bottom */
+#update{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));max-width:480px;margin:0 auto;
+  display:flex;align-items:center;gap:8px;padding:10px 10px 10px 18px;border-radius:16px;background:var(--ink);color:var(--deep);
+  box-shadow:0 8px 30px #0008;transform:translateY(calc(100% + 40px));transition:transform .35s ease;z-index:10}
+#update.show{transform:none}
+#update p{flex:1}
+#update .main{width:auto;min-height:44px;padding:0 20px;font-size:16px}
+#update .quiet{color:var(--deep);opacity:.6;padding:0 10px}
+@media(prefers-reduced-motion:reduce){#arc,#update{transition:none}}
 </style>
 </head>
 <body>
@@ -165,6 +173,12 @@ li{display:flex;justify-content:space-between;align-items:center;gap:12px;paddin
     </div>
   </div>
 </section>
+
+<div id="update" role="status" aria-live="polite" inert>
+  <p>New version available</p>
+  <button class="main" id="reload">Reload</button>
+  <button class="quiet" id="later" aria-label="Not now">✕</button>
+</div>
 
 <script>
 {
@@ -359,6 +373,7 @@ function render() {
   $('go').textContent = state.status === 'running' ? 'Pause' : state.status === 'paused' ? 'Resume' : 'Begin';
   $('stop').hidden = !busy;
   $('setup').style.display = busy ? 'none' : '';
+  showUpdate();
 
   for (const b of document.querySelectorAll('#presets button'))
     b.setAttribute('aria-pressed', +b.dataset.m === state.minutes);
@@ -532,7 +547,50 @@ $('import').addEventListener('change', async e => {
 /* =========================================================
    7. Offline support: register the service worker
    ========================================================= */
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+// Updates: a new version downloads in the background and waits ("waiting").
+// We then offer Reload, never in the middle of a sit.
+let waiting = null;          // the downloaded new version, if any
+let dismissed = false;       // "Not now" tapped: ask again next launch
+let reloading = false;       // only reload when the person asked to
+
+function showUpdate() {
+  const busy = state.status === 'running' || state.status === 'paused';
+  const show = !!waiting && !dismissed && !busy;
+  const el = $('update');
+  if (el.classList.contains('show') === show) return;
+  el.classList.toggle('show', show);
+  el.inert = !show;
+}
+$('reload').addEventListener('click', () => {
+  reloading = true;
+  waiting?.postMessage('skipWaiting');     // the new version takes over...
+});
+$('later').addEventListener('click', () => { dismissed = true; showUpdate(); });
+
+if ('serviceWorker' in navigator) {
+  // ...and once it has, load the page again from it.
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (reloading) location.reload();
+  });
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    const found = sw => { waiting = sw; showUpdate(); };
+    // Only offer an update if an older version is already running this page
+    // (on first install there is nothing to update).
+    if (reg.waiting && navigator.serviceWorker.controller) found(reg.waiting);
+    reg.addEventListener('updatefound', () => {
+      const sw = reg.installing;
+      sw?.addEventListener('statechange', () => {
+        if (sw.state === 'installed' && navigator.serviceWorker.controller) found(sw);
+      });
+    });
+    // Look for a new version now, whenever the app comes back on screen,
+    // and every hour while it stays open.
+    const check = () => reg.update().catch(() => {});
+    check();
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+    setInterval(check, 3600000);
+  }).catch(() => {});
+}
 
 render();
 renderLog();
