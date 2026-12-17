@@ -170,7 +170,7 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
       <button class="main" id="go">Begin</button>
       <button class="quiet" id="stop" hidden>End sit</button>
     </div>
-    <p class="dim foot">Keep the app open with the screen on: the iPhone pauses apps when the screen locks, and the bells would wait.</p>
+    <p class="dim foot">Keep the app open with the screen on: your phone may pause the app when the screen locks, and the bells would wait.</p>
     </div></div>
 
     <div id="setup" class="card">
@@ -639,7 +639,7 @@ $('reload').addEventListener('click', () => {
 $('later').addEventListener('click', () => { dismissed = true; showUpdate(); });
 
 // Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 18;
+const VERSION = 19;
 $('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {
