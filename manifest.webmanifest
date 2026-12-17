@@ -1,6 +1,6 @@
 {
-  "name": "Meditation timer",
-  "short_name": "Sit",
+  "name": "Just Another Meditation Timer",
+  "short_name": "J.A.M. Timer",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
