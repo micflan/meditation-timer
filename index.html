@@ -83,7 +83,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--glow)}
 #addMark{justify-content:flex-start}
 .chip{display:inline-flex;align-items:center;gap:2px;min-height:36px;padding:0 4px 0 12px;border-radius:999px;background:var(--ring);font-size:14px}
 .chip button{min-width:32px;min-height:32px;color:var(--dim)}
-.foot{max-width:520px;margin:16px auto 0;text-align:center;font-size:13px}
+.foot{max-width:420px;margin:16px auto 0;text-align:center;font-size:13px}
 
 /* ---------- Log ---------- */
 #log{background:var(--deep)}
@@ -113,7 +113,21 @@ li{display:flex;justify-content:space-between;align-items:center;gap:12px;paddin
   header.band{padding-top:calc(env(safe-area-inset-top) + 28px)}
 }
 #version{font-size:13px;margin-top:24px}
-@media(prefers-reduced-motion:reduce){#arc,#update{transition:none}}
+/* ---------- Sitting mode (body.sitting while a sit is running or paused) ---------- */
+body{transition:background-color 1.2s ease}
+body.sitting{background:#000;overflow:hidden}
+#topStrip{transition:background-color 1.2s ease}
+body.sitting #topStrip{background:#000}
+/* Everything but the ring group fades out, then is hidden from taps and screen readers */
+header,#setup,#log{transition:opacity .8s ease,visibility 0s}
+body.sitting :is(header,#setup,#log){opacity:0;visibility:hidden;transition:opacity .8s ease,visibility 0s .8s}
+#focus{position:relative}
+/* The group is centred on screen; the warning hangs below it, outside the centring */
+body.sitting #focusWrap{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:0 16px}
+body.sitting #focus{width:100%;max-width:1000px}
+body.sitting .foot{position:absolute;top:100%;left:0;right:0}
+#setup{margin-top:28px}
+@media(prefers-reduced-motion:reduce){#arc,#update,body,#topStrip,header,#setup,#log{transition:none!important}}
 </style>
 </head>
 <body>
@@ -133,6 +147,9 @@ li{display:flex;justify-content:space-between;align-items:center;gap:12px;paddin
 
 <main class="band">
   <div class="wrap">
+    <!-- The ring, buttons and warning. During a sit this group moves to the
+         centre of the screen and everything else fades away. -->
+    <div id="focusWrap"><div id="focus">
     <div id="dial">
       <svg viewBox="0 0 100 100" aria-hidden="true">
         <circle id="track" cx="50" cy="50" r="45" fill="none" stroke-width="2"/>
@@ -153,6 +170,8 @@ li{display:flex;justify-content:space-between;align-items:center;gap:12px;paddin
       <button class="main" id="go">Begin</button>
       <button class="quiet" id="stop" hidden>End sit</button>
     </div>
+    <p class="dim foot">Keep the app open with the screen on: the iPhone pauses apps when the screen locks, and the bells would wait.</p>
+    </div></div>
 
     <div id="setup" class="card">
       <section>
@@ -177,7 +196,6 @@ li{display:flex;justify-content:space-between;align-items:center;gap:12px;paddin
         </div>
       </section>
     </div>
-    <p class="dim foot">Keep the app open with the screen on: the iPhone pauses apps when the screen locks, and the bells would wait.</p>
   </div>
 </main>
 
@@ -401,7 +419,7 @@ function render() {
 
   $('go').textContent = state.status === 'running' ? 'Pause' : state.status === 'paused' ? 'Resume' : 'Begin';
   $('stop').hidden = !busy;
-  $('setup').style.display = busy ? 'none' : '';
+  setSitting(busy);
   showUpdate();
 
   for (const b of document.querySelectorAll('#presets button'))
@@ -432,6 +450,26 @@ function ownSummary() {
   if (state.midBell) parts.push('Halfway');
   if (state.marks.length) parts.push(state.marks.join(', ') + ' min');
   return parts.join(', ') || 'Start and end';
+}
+
+// Sitting mode on or off. The ring group slides between its place on the
+// page and the centre of the screen: measure where it is, switch the layout,
+// measure again, then animate from the old spot to the new one.
+let sitting = false;
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+function setSitting(on) {
+  if (on === sitting) return;
+  sitting = on;
+  const el = $('focus');
+  const before = el.getBoundingClientRect();
+  document.body.classList.toggle('sitting', on);
+  if (calm.matches) return;
+  const after = el.getBoundingClientRect();
+  el.style.transition = 'none';
+  el.style.transform = `translate(${before.left - after.left}px, ${before.top - after.top}px)`;
+  el.getBoundingClientRect();                  // apply the jump before animating back
+  el.style.transition = 'transform .7s cubic-bezier(.2,.7,.2,1)';
+  el.style.transform = '';
 }
 
 // "Stage 2 of 5" for preset patterns, otherwise just "Sitting".
@@ -597,7 +635,7 @@ $('reload').addEventListener('click', () => {
 $('later').addEventListener('click', () => { dismissed = true; showUpdate(); });
 
 // Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 15;
+const VERSION = 16;
 $('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {
