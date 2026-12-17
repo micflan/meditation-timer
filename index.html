@@ -34,6 +34,8 @@ h2{font-weight:400;font-size:24px;margin:0 0 16px}
   padding:22px 20px max(20px,env(safe-area-inset-bottom));border-radius:22px 22px 0 0;box-shadow:0 -10px 40px #0009;
   transform:translateY(105%);visibility:hidden;transition:transform .45s cubic-bezier(.2,.7,.2,1),visibility 0s .45s}
 #install.show{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+#install{touch-action:none;cursor:grab}   /* the sheet can be dragged; the page doesn't scroll under the finger */
+#install button{cursor:pointer}
 #install::before{content:"";justify-self:center;width:36px;height:5px;margin:-10px 0 2px;border-radius:3px;background:var(--ring)}
 body.sitting #install{transform:translateY(105%);visibility:hidden}
 #install h2{font-size:20px;line-height:1.25;margin:0}
@@ -788,10 +790,45 @@ function showInstall(on) {
 }
 showInstall(false);
 if (!installed && !dismissedInstall) setTimeout(() => showInstall(true), 800);   // a moment after opening
-$('installLater').addEventListener('click', () => {
+function dismissInstall() {
   try { localStorage.setItem('mbInstallDismissed', '1'); } catch (e) {}
   showInstall(false);
-});
+}
+$('installLater').addEventListener('click', dismissInstall);
+
+// Swipe down to close: the sheet follows the finger; a long or quick
+// downward swipe closes it (like Not now), a short one springs back.
+{
+  const sheet = $('install');
+  let startY = 0, startT = 0, dy = 0, dragging = false;
+  sheet.addEventListener('pointerdown', e => {
+    if (e.target.closest('button') || !sheet.classList.contains('show')) return;
+    dragging = true; startY = e.clientY; startT = e.timeStamp; dy = 0;
+    sheet.setPointerCapture(e.pointerId);
+    sheet.style.transition = 'none';           // follow the finger exactly
+  });
+  sheet.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    dy = e.clientY - startY;
+    // Downward moves 1:1; upward only a little, so it feels attached.
+    sheet.style.transform = `translateY(${dy > 0 ? dy : dy / 5}px)`;
+  });
+  const release = e => {
+    if (!dragging) return;
+    dragging = false;
+    const speed = dy / Math.max(1, e.timeStamp - startT);       // pixels per millisecond
+    if (dy > sheet.offsetHeight / 3 || (dy > 30 && speed > 0.5)) {
+      sheet.style.transition = sheet.style.transform = '';      // slide the rest of the way down
+      dismissInstall();
+    } else {
+      sheet.style.transition = 'transform .3s cubic-bezier(.2,.7,.2,1)';
+      sheet.style.transform = '';                               // spring back
+      setTimeout(() => { sheet.style.transition = ''; }, 300);
+    }
+  };
+  sheet.addEventListener('pointerup', release);
+  sheet.addEventListener('pointercancel', release);
+}
 $('installShow').addEventListener('click', () => {
   showInstall(true);
 });
@@ -813,7 +850,7 @@ $('installBtn').addEventListener('click', async () => {
 addEventListener('appinstalled', () => showInstall(false));
 
 // Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 25;
+const VERSION = 26;
 $('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {
