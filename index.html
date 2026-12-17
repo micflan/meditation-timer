@@ -30,7 +30,12 @@ h1 .name svg{width:16px;height:16px;fill:var(--glow)}
 h1 .tag{display:block}
 h2{font-weight:400;font-size:24px;margin:0 0 16px}
 /* Install guide */
-#install{margin:24px 0 0;gap:14px}
+#install{position:fixed;left:0;right:0;bottom:0;z-index:9;max-width:520px;margin:0 auto;gap:14px;
+  padding:22px 20px max(20px,env(safe-area-inset-bottom));border-radius:22px 22px 0 0;box-shadow:0 -10px 40px #0009;
+  transform:translateY(105%);visibility:hidden;transition:transform .45s cubic-bezier(.2,.7,.2,1),visibility 0s .45s}
+#install.show{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+#install::before{content:"";justify-self:center;width:36px;height:5px;margin:-10px 0 2px;border-radius:3px;background:var(--ring)}
+body.sitting #install{transform:translateY(105%);visibility:hidden}
 #install h2{font-size:20px;line-height:1.25;margin:0}
 #install ol{margin:0;padding-left:22px;display:grid;gap:8px}
 #install li{display:list-item;padding:0;border:0}
@@ -140,7 +145,7 @@ body.sitting #focusWrap{position:fixed;inset:0;z-index:6;display:grid;place-item
 body.sitting #focus{width:100%;max-width:1000px}
 body.sitting .foot{position:absolute;top:100%;left:0;right:0}
 #setup{margin-top:28px}
-@media(prefers-reduced-motion:reduce){#arc,#update,body,#topStrip,header,#setup,#log{transition:none!important}}
+@media(prefers-reduced-motion:reduce){#arc,#update,#install,body,#topStrip,header,#setup,#log{transition:none!important}}
 </style>
 </head>
 <body>
@@ -156,16 +161,6 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
       <span class="tag">Just another<br>meditation timer</span>
     </h1>
 
-    <!-- Install guide: shown in a browser (not in the installed app) until dismissed -->
-    <section id="install" class="card" hidden>
-      <h2>Add More Bells to your Home Screen</h2>
-      <p class="dim">It then opens full-screen like an app and works offline. Best done before your first sit: the installed app keeps its own log, separate from the browser's.</p>
-      <ol id="installSteps"></ol>
-      <div class="row" style="justify-content:flex-start">
-        <button class="main" id="installBtn" hidden>Install</button>
-        <button class="pill" id="installLater">Not now</button>
-      </div>
-    </section>
   </div>
 </header>
 
@@ -246,6 +241,17 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
 </section>
 
 <div id="topStrip" aria-hidden="true"></div>
+
+<!-- Install guide: a bottom sheet shown in a browser (not in the installed app) until dismissed -->
+<section id="install" class="card" aria-labelledby="installTitle" inert>
+  <h2 id="installTitle">Add More Bells to your Home Screen</h2>
+  <p class="dim">It opens full-screen and works offline. Best done before your first sit.</p>
+  <ol id="installSteps"></ol>
+  <div class="row" style="justify-content:flex-start">
+    <button class="main" id="installBtn" hidden>Install</button>
+    <button class="pill" id="installLater">Not now</button>
+  </div>
+</section>
 
 <div id="update" role="status" aria-live="polite" inert>
   <p>New version available</p>
@@ -699,15 +705,19 @@ $('installSteps').innerHTML = STEPS.map(t => `<li>${t}</li>`).join('');   // fix
 
 let dismissedInstall = false;
 try { dismissedInstall = localStorage.getItem('mbInstallDismissed') === '1'; } catch (e) {}
-function showInstall(on) { $('install').hidden = !on; $('installShow').hidden = on || installed; }
-showInstall(!installed && !dismissedInstall);
+function showInstall(on) {
+  $('install').classList.toggle('show', on);   // slides up (or down)
+  $('install').inert = !on;
+  $('installShow').hidden = on || installed;
+}
+showInstall(false);
+if (!installed && !dismissedInstall) setTimeout(() => showInstall(true), 800);   // a moment after opening
 $('installLater').addEventListener('click', () => {
   try { localStorage.setItem('mbInstallDismissed', '1'); } catch (e) {}
   showInstall(false);
 });
 $('installShow').addEventListener('click', () => {
   showInstall(true);
-  $('install').scrollIntoView({behavior: calm.matches ? 'auto' : 'smooth', block: 'center'});
 });
 
 // Chrome on Android (and desktop) can install directly: keep its offer for our button.
@@ -727,7 +737,7 @@ $('installBtn').addEventListener('click', async () => {
 addEventListener('appinstalled', () => showInstall(false));
 
 // Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 21;
+const VERSION = 22;
 $('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {
