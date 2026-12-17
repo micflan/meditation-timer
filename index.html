@@ -183,18 +183,13 @@ function saveSettings() {
   try { localStorage.setItem('medSettings', JSON.stringify({minutes, midBell, marks, warm, pattern})); } catch (e) {}
 }
 
-// Stage lengths in whole minutes for a preset pattern.
-// Each part gets an equal whole number of minutes; whatever doesn't divide
-// evenly goes to the last stage. e.g. Metta, 42 min -> 8, 8, 8, 8, 10.
+// Stage lengths in milliseconds for a preset pattern, in exact proportion
+// (not rounded to the minute). e.g. Breathing, 45 min -> 7:30, 7:30, 15:00, 15:00.
 function stageLengths() {
   const parts = PATTERNS[state.pattern].parts;
   if (!parts) return null;
   const sum = parts.reduce((a, b) => a + b, 0);
-  const unit = Math.floor(state.minutes / sum);
-  if (unit < 1) return null;                   // sit too short to divide
-  const lens = parts.map(p => p * unit);
-  lens[lens.length - 1] += state.minutes - sum * unit;
-  return lens;
+  return parts.map(p => Math.round(state.minutes * 60000 * p / sum));
 }
 
 // All the bells for this sit, as milliseconds after the start.
@@ -204,9 +199,8 @@ function bellTimes() {
   const total = state.minutes * 60000;
   if (state.pattern !== 'custom') {
     // A bell at the start of each stage after the first.
-    const lens = stageLengths() || [];
     let at = 0;
-    return lens.slice(0, -1).map(m => (at += m) * 60000);
+    return stageLengths().slice(0, -1).map(ms => (at += ms));
   }
   const times = state.marks.map(m => m * 60000);
   if (state.midBell) times.push(total / 2);
@@ -343,10 +337,8 @@ function render() {
   $('warm').value = state.warm;
   for (const b of document.querySelectorAll('#patterns button'))
     b.setAttribute('aria-pressed', b.dataset.p === state.pattern);
-  const lens = stageLengths();
   $('stages').textContent = state.pattern === 'custom' ? ''
-    : lens ? 'Stages: ' + lens.join(' · ') + ' min'
-    : 'Too short to divide into stages.';
+    : 'Stages: ' + stageLengths().map(fmt).join(' · ');
   $('bells').style.display = state.pattern === 'custom' ? '' : 'none';
   renderBells();
 }
