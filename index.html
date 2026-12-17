@@ -155,8 +155,8 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
         <circle id="track" cx="50" cy="50" r="45" fill="none" stroke-width="2"/>
         <circle id="arc" cx="50" cy="50" r="45" fill="none" stroke-width="2.5" stroke-linecap="round"
                 stroke-dasharray="282.7" stroke-dashoffset="0"/>
-        <!-- Start/end mark: a dot at 12 o'clock, twice the size of the bell dots.
-             (The SVG is rotated a quarter turn, so 12 o'clock is at x=95, y=50.) -->
+        <!-- Progress dot, twice the size of the bell dots. It starts at 12 o'clock
+             and travels round with the time (positioned by render()). -->
         <circle id="startMark" cx="95" cy="50" r="3.6"/>
         <g id="ticks"></g>
       </svg>
@@ -411,6 +411,10 @@ function render() {
   // The ring empties clockwise from 12 o'clock, the same way round as the bell dots.
   // A negative offset slides the drawn stretch forward, leaving a gap behind it.
   $('arc').style.strokeDashoffset = warming ? 0 : -CIRC * (1 - left / total);
+  // The progress dot sits where the ring has emptied to, clockwise from 12 o'clock.
+  const a = 2 * Math.PI * (warming ? 0 : 1 - left / total);
+  $('startMark').setAttribute('cx', 50 + 45 * Math.cos(a));
+  $('startMark').setAttribute('cy', 50 + 45 * Math.sin(a));
   $('status').textContent =
       state.status === 'paused' ? 'Paused'
     : warming ? 'Settling in'
@@ -635,7 +639,7 @@ $('reload').addEventListener('click', () => {
 $('later').addEventListener('click', () => { dismissed = true; showUpdate(); });
 
 // Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 17;
+const VERSION = 18;
 $('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {
