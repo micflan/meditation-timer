@@ -89,6 +89,7 @@ ul{list-style:none;padding:0;margin:0}
 li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 #note{font-size:14px;margin-top:16px}
 .chip.out{opacity:.5}
+#startMark{stroke:var(--ink)}
 .tick{fill:var(--ink)}.tick.rung{fill:var(--ring)}
 /* Update notification: slides up from the bottom */
 #update{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));max-width:480px;margin:0 auto;
@@ -117,6 +118,9 @@ li{display:flex;justify-content:space-between;align-items:center;gap:12px;paddin
         <circle id="track" cx="50" cy="50" r="45" fill="none" stroke-width="2"/>
         <circle id="arc" cx="50" cy="50" r="45" fill="none" stroke-width="2.5" stroke-linecap="round"
                 stroke-dasharray="282.7" stroke-dashoffset="0"/>
+        <!-- Start/end mark: a short bar across the ring at 12 o'clock.
+             (The SVG is rotated a quarter turn, so x here runs up the screen.) -->
+        <line id="startMark" x1="40.5" y1="50" x2="49.5" y2="50" transform="translate(50 0)" stroke-width="1.5" stroke-linecap="round"/>
         <g id="ticks"></g>
       </svg>
       <div id="face">
