@@ -38,12 +38,13 @@ p{margin:0}
 
 /* ---------- Controls ---------- */
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-button,input{font:inherit;font-size:16px;color:var(--ink)}
+button,input,select{font:inherit;font-size:16px;color:var(--ink)}
 button{min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer}
 button[aria-pressed=true]{background:var(--ink);color:var(--deep);border-color:var(--ink)}
 button.main{background:var(--glow);color:var(--deep);border:0;font-weight:600;min-width:140px}
 button:focus-visible,input:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
 button:disabled{opacity:.4;cursor:default}
+#warm{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 #custom{width:84px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:transparent;text-align:center}
 label{display:flex;align-items:center;gap:8px;min-height:44px}
 input[type=checkbox]{width:22px;height:22px;accent-color:var(--glow)}
@@ -96,14 +97,16 @@ li button{min-height:36px;padding:0 12px;font-size:14px;color:var(--dim)}
       <div class="row" id="presets"></div>
       <div class="row">
         <label for="custom">Other length <input id="custom" type="number" min="1" max="180" inputmode="numeric"> min</label>
-        <label><input id="mid" type="checkbox" checked> Bell at halfway</label>
+        <label for="warm">Warm up <select id="warm"></select></label>
       </div>
+      <div class="row" id="patterns" role="group" aria-label="Bell pattern"></div>
+      <p id="stages" class="dim" style="text-align:center"></p>
       <div id="bells">
+        <label><input id="mid" type="checkbox" checked> Bell at halfway</label>
         <div id="marks"></div>
         <form class="row" id="addMark">
           <label for="markIn">Bell at <input id="markIn" type="number" min="1" max="179" inputmode="numeric"> min</label>
           <button type="submit">Add bell</button>
-          <button type="button" id="every">Every 15 min</button>
         </form>
       </div>
     </div>
@@ -138,15 +141,27 @@ li button{min-height:36px;padding:0 12px;font-size:14px;color:var(--dim)}
 /* =========================================================
    1. Settings and timer state
    ========================================================= */
-const PRESETS = [20, 30, 40, 45, 50, 60];      // minutes shown as buttons
+const PRESETS = [15, 20, 30, 40, 45, 50, 60];  // minutes shown as buttons
+const WARMS = [[0, 'None'], [15, '15 sec'], [30, '30 sec'], [60, '1 min'], [120, '2 min'], [180, '3 min'], [300, '5 min']];
+
+// Bell patterns. A preset splits the sit into stages in these proportions:
+// Metta Bhavana is five equal stages; Mindfulness of Breathing is 1:1:2:2.
+const PATTERNS = {
+  custom: {name: 'Your own bells'},
+  metta:  {name: 'Metta Bhavana', parts: [1, 1, 1, 1, 1]},
+  breath: {name: 'Mindfulness of Breathing', parts: [1, 1, 2, 2]}
+};
 const CIRC = 282.7;                            // circumference of the ring (2 × π × 45)
 const $ = id => document.getElementById(id);
 
 // Everything the timer needs to know lives in this one object.
 let state = {
   minutes: 45,        // chosen length
-  midBell: true,      // ring a bell halfway?
+  midBell: true,      // ring a bell halfway? (own bells only)
+  warm: 0,            // seconds of settling time before the first bell
+  pattern: 'custom',  // custom | metta | breath
   status: 'idle',     // idle | running | paused | done
+  phase: 'sit',       // warm (settling in) | sit
   startAt: 0,         // when the sit began (ms since 1970)
   endAt: 0,           // when it will end, while running
   left: 0,            // ms remaining, while paused
@@ -160,9 +175,26 @@ try {
   if (saved.minutes) state.minutes = saved.minutes;
   if (typeof saved.midBell === 'boolean') state.midBell = saved.midBell;
   if (Array.isArray(saved.marks)) state.marks = saved.marks.map(Number).filter(m => m >= 1 && m <= 179);
+  if (WARMS.some(([w]) => w === saved.warm)) state.warm = saved.warm;
+  if (PATTERNS[saved.pattern]) state.pattern = saved.pattern;
 } catch (e) {}
 function saveSettings() {
-  try { localStorage.setItem('medSettings', JSON.stringify({minutes: state.minutes, midBell: state.midBell, marks: state.marks})); } catch (e) {}
+  const {minutes, midBell, marks, warm, pattern} = state;
+  try { localStorage.setItem('medSettings', JSON.stringify({minutes, midBell, marks, warm, pattern})); } catch (e) {}
+}
+
+// Stage lengths in whole minutes for a preset pattern.
+// Each part gets an equal whole number of minutes; whatever doesn't divide
+// evenly goes to the last stage. e.g. Metta, 42 min -> 8, 8, 8, 8, 10.
+function stageLengths() {
+  const parts = PATTERNS[state.pattern].parts;
+  if (!parts) return null;
+  const sum = parts.reduce((a, b) => a + b, 0);
+  const unit = Math.floor(state.minutes / sum);
+  if (unit < 1) return null;                   // sit too short to divide
+  const lens = parts.map(p => p * unit);
+  lens[lens.length - 1] += state.minutes - sum * unit;
+  return lens;
 }
 
 // All the bells for this sit, as milliseconds after the start.
@@ -170,6 +202,12 @@ function saveSettings() {
 // and a mark that falls exactly at halfway only rings once.
 function bellTimes() {
   const total = state.minutes * 60000;
+  if (state.pattern !== 'custom') {
+    // A bell at the start of each stage after the first.
+    const lens = stageLengths() || [];
+    let at = 0;
+    return lens.slice(0, -1).map(m => (at += m) * 60000);
+  }
   const times = state.marks.map(m => m * 60000);
   if (state.midBell) times.push(total / 2);
   return [...new Set(times)].filter(t => t > 0 && t < total).sort((a, b) => a - b);
@@ -220,18 +258,31 @@ document.addEventListener('visibilitychange', () => {
 function begin() {
   if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
   audio.resume?.();
-  state.startAt = Date.now();
-  state.endAt = state.startAt + state.minutes * 60000;
   state.rung = new Set();
   state.status = 'running';
-  bell();
   keepAwake();
+  if (state.warm > 0) {                        // settle in first; no bell yet
+    state.phase = 'warm';
+    state.endAt = Date.now() + state.warm * 1000;
+  } else startSit();
   render();
+}
+// The sit proper: first bell, and the clock for the sit starts now.
+function startSit() {
+  state.phase = 'sit';
+  state.startAt = Date.now();
+  state.endAt = state.startAt + state.minutes * 60000;
+  bell();
 }
 function pause()  { state.left = state.endAt - Date.now(); state.status = 'paused'; render(); }
 function resume() { state.endAt = Date.now() + state.left; state.status = 'running'; keepAwake(); render(); }
 
 function finish(completed) {
+  if (state.phase === 'warm') {                // ended during warm-up: nothing to log
+    state.status = 'idle';
+    wake?.release?.(); wake = null;
+    return render();
+  }
   const plannedMs = state.minutes * 60000;
   const leftMs = state.status === 'paused' ? state.left : Math.max(0, state.endAt - Date.now());
   const sat = completed ? state.minutes : Math.round((plannedMs - leftMs) / 60000);
@@ -245,6 +296,10 @@ function finish(completed) {
 // Runs four times a second: updates the display and rings bells on time.
 setInterval(() => {
   if (state.status !== 'running') return;
+  if (state.phase === 'warm') {                // warm-up over? start the sit
+    if (Date.now() >= state.endAt) startSit();
+    return render();
+  }
   const left = state.endAt - Date.now();
   const total = state.minutes * 60000;
   const elapsed = total - left;
@@ -264,14 +319,19 @@ function fmt(ms) {
 }
 function render() {
   const total = state.minutes * 60000;
+  const busy = state.status === 'running' || state.status === 'paused';
   const left = state.status === 'running' ? state.endAt - Date.now()
              : state.status === 'paused' ? state.left
              : state.status === 'done' ? 0 : total;
-  $('time').textContent = fmt(left);
-  $('arc').style.strokeDashoffset = CIRC * (1 - left / total);
-  $('status').textContent = {idle: 'Ready', running: 'Sitting', paused: 'Paused', done: 'Sit complete'}[state.status];
+  const warming = busy && state.phase === 'warm';
+  $('time').textContent = fmt(left);           // during warm-up: time until the first bell
+  $('arc').style.strokeDashoffset = warming ? 0 : CIRC * (1 - left / total);
+  $('status').textContent =
+      state.status === 'paused' ? 'Paused'
+    : warming ? 'Settling in'
+    : state.status === 'running' ? stageLabel(total - left)
+    : {idle: 'Ready', done: 'Sit complete'}[state.status];
 
-  const busy = state.status === 'running' || state.status === 'paused';
   $('go').textContent = state.status === 'running' ? 'Pause' : state.status === 'paused' ? 'Resume' : 'Begin';
   $('stop').disabled = !busy;
   $('setup').style.display = busy ? 'none' : '';
@@ -280,7 +340,23 @@ function render() {
     b.setAttribute('aria-pressed', +b.dataset.m === state.minutes);
   $('custom').value = PRESETS.includes(state.minutes) ? '' : state.minutes;
   $('mid').checked = state.midBell;
+  $('warm').value = state.warm;
+  for (const b of document.querySelectorAll('#patterns button'))
+    b.setAttribute('aria-pressed', b.dataset.p === state.pattern);
+  const lens = stageLengths();
+  $('stages').textContent = state.pattern === 'custom' ? ''
+    : lens ? 'Stages: ' + lens.join(' · ') + ' min'
+    : 'Too short to divide into stages.';
+  $('bells').style.display = state.pattern === 'custom' ? '' : 'none';
   renderBells();
+}
+
+// "Stage 2 of 5" for preset patterns, otherwise just "Sitting".
+function stageLabel(elapsed) {
+  const lens = stageLengths();
+  if (state.pattern === 'custom' || !lens) return 'Sitting';
+  const stage = bellTimes().filter(t => elapsed >= t).length + 1;
+  return 'Stage ' + stage + ' of ' + lens.length;
 }
 
 // The list of extra bells, and a dot on the ring for every bell.
@@ -316,10 +392,12 @@ $('addMark').addEventListener('submit', e => {
   const m = Math.round(+$('markIn').value);
   if (m >= 1 && m <= 179) { addMarks([m]); $('markIn').value = ''; }
 });
-$('every').addEventListener('click', () => {
-  const list = [];
-  for (let m = 15; m < state.minutes; m += 15) list.push(m);
-  addMarks(list);
+$('warm').innerHTML = WARMS.map(([w, label]) => `<option value="${w}">${label}</option>`).join('');
+$('warm').addEventListener('change', e => { state.warm = +e.target.value; saveSettings(); });
+$('patterns').innerHTML = Object.entries(PATTERNS).map(([k, p]) => `<button data-p="${k}">${p.name}</button>`).join('');
+$('patterns').addEventListener('click', e => {
+  const k = e.target.dataset.p;
+  if (PATTERNS[k]) { state.pattern = k; saveSettings(); render(); }
 });
 $('marks').addEventListener('click', e => {
   const m = +e.target.dataset.del;
