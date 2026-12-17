@@ -97,6 +97,7 @@ label{display:flex;align-items:center;gap:8px;min-height:44px}
 .other{margin-top:6px;color:var(--dim)}
 input[type=checkbox]{width:22px;height:22px;accent-color:var(--glow)}
 #bells{display:grid;gap:8px;margin-top:8px}
+#splitBox{margin-top:14px}
 #marks{display:flex;flex-wrap:wrap;gap:8px}
 #addMark{justify-content:flex-start}
 .chip{display:inline-flex;align-items:center;gap:2px;min-height:36px;padding:0 4px 0 12px;border-radius:999px;background:var(--ring);font-size:14px}
@@ -208,6 +209,10 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
       <section>
         <h3>Bells</h3>
         <div class="list" id="patterns" role="group" aria-label="Bell pattern"></div>
+        <div id="splitBox">
+          <h3>Stage lengths</h3>
+          <div class="seg" id="split" role="group" aria-label="Stage lengths"></div>
+        </div>
         <div id="bells">
           <label><input id="mid" type="checkbox" checked> Bell at halfway</label>
           <div id="marks"></div>
@@ -273,9 +278,16 @@ const PATTERNS = {
   custom: {name: 'Your own bells'},
   metta:  {name: 'Metta Bhavana', parts: [1, 1, 1, 1, 1],
            stages: ['Yourself', 'A good friend', 'A neutral person', 'A difficult person', 'All beings']},
-  breath: {name: 'Mindfulness of Breathing', parts: [1, 1, 2, 2],
+  breath: {name: 'Mindfulness of Breathing', parts: null,     // from BREATH_SPLITS below
            stages: ['Counting after each out-breath', 'Counting before each in-breath',
                     'Following the whole breath', 'The breath at the nostrils']}
+};
+
+// Mindfulness of Breathing can use equal stages (the usual way) or make the
+// last two stages twice as long.
+const BREATH_SPLITS = {
+  equal: {name: 'Equal',           parts: [1, 1, 1, 1]},
+  long:  {name: 'Longer last two', parts: [1, 1, 2, 2]}
 };
 const CIRC = 282.7;                            // circumference of the ring (2 × π × 45)
 const $ = id => document.getElementById(id);
@@ -286,6 +298,7 @@ let state = {
   midBell: true,      // ring a bell halfway? (own bells only)
   warm: 0,            // seconds of settling time before the first bell
   pattern: 'custom',  // custom | metta | breath
+  breathSplit: 'equal', // equal | long (Mindfulness of Breathing only)
   status: 'idle',     // idle | running | paused | done
   phase: 'sit',       // warm (settling in) | sit
   startAt: 0,         // when the sit began (ms since 1970)
@@ -303,16 +316,18 @@ try {
   if (Array.isArray(saved.marks)) state.marks = saved.marks.map(Number).filter(m => m >= 1 && m <= 179);
   if (WARMS.some(([w]) => w === saved.warm)) state.warm = saved.warm;
   if (PATTERNS[saved.pattern]) state.pattern = saved.pattern;
+  if (BREATH_SPLITS[saved.breathSplit]) state.breathSplit = saved.breathSplit;
+  else if (saved.minutes) state.breathSplit = 'long';   // set up before this option existed: keep 1:1:2:2
 } catch (e) {}
 function saveSettings() {
-  const {minutes, midBell, marks, warm, pattern} = state;
-  try { localStorage.setItem('medSettings', JSON.stringify({minutes, midBell, marks, warm, pattern})); } catch (e) {}
+  const {minutes, midBell, marks, warm, pattern, breathSplit} = state;
+  try { localStorage.setItem('medSettings', JSON.stringify({minutes, midBell, marks, warm, pattern, breathSplit})); } catch (e) {}
 }
 
 // Stage lengths in milliseconds for a preset pattern, in exact proportion
 // (not rounded to the minute). e.g. Breathing, 45 min -> 7:30, 7:30, 15:00, 15:00.
 function stageLengths(pattern = state.pattern) {
-  const parts = PATTERNS[pattern].parts;
+  const parts = pattern === 'breath' ? BREATH_SPLITS[state.breathSplit].parts : PATTERNS[pattern].parts;
   if (!parts) return null;
   const sum = parts.reduce((a, b) => a + b, 0);
   return parts.map(p => Math.round(state.minutes * 60000 * p / sum));
@@ -479,6 +494,9 @@ function render() {
       : stageSummary(stageLengths(k));
   }
   $('bells').style.display = state.pattern === 'custom' ? '' : 'none';
+  $('splitBox').hidden = state.pattern !== 'breath';
+  for (const b of document.querySelectorAll('#split button'))
+    b.setAttribute('aria-pressed', b.dataset.s === state.breathSplit);
   renderBells();
 }
 
@@ -562,6 +580,11 @@ $('warm').innerHTML = WARMS.map(([w, label]) => `<button data-w="${w}">${label}<
 $('warm').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (b) { state.warm = +b.dataset.w; saveSettings(); render(); }
+});
+$('split').innerHTML = Object.entries(BREATH_SPLITS).map(([k, v]) => `<button data-s="${k}">${v.name}</button>`).join('');
+$('split').addEventListener('click', e => {
+  const k = e.target.closest('button')?.dataset.s;
+  if (BREATH_SPLITS[k]) { state.breathSplit = k; saveSettings(); render(); }
 });
 $('patterns').innerHTML = Object.entries(PATTERNS).map(([k, p]) =>
   `<button data-p="${k}"><span>${p.name}</span><small></small></button>`).join('');
@@ -737,7 +760,7 @@ $('installBtn').addEventListener('click', async () => {
 addEventListener('appinstalled', () => showInstall(false));
 
 // Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 22;
+const VERSION = 23;
 $('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {
