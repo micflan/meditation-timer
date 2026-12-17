@@ -99,6 +99,9 @@ li{display:flex;justify-content:space-between;align-items:center;gap:12px;paddin
 #update p{flex:1}
 #update .main{width:auto;min-height:44px;padding:0 20px;font-size:16px}
 #update .quiet{color:var(--deep);opacity:.6;padding:0 10px}
+/* Invisible popover that removes the iOS Home Screen top blur (see script) */
+#noBlur{width:0;height:0;padding:0;border:0;opacity:0;pointer-events:none}
+#noBlur::backdrop{background:none;pointer-events:none}
 @media(prefers-reduced-motion:reduce){#arc,#update{transition:none}}
 </style>
 </head>
@@ -177,6 +180,8 @@ li{display:flex;justify-content:space-between;align-items:center;gap:12px;paddin
     </div>
   </div>
 </section>
+
+<div id="noBlur" popover="manual" inert aria-hidden="true"></div>
 
 <div id="update" role="status" aria-live="polite" inert>
   <p>New version available</p>
@@ -549,6 +554,15 @@ $('import').addEventListener('change', async e => {
     store(); renderLog();
   } catch (err) { $('note').textContent = 'That file is not a log backup.'; }
 });
+
+/* =========================================================
+   iOS Home Screen top blur
+   Recent iOS versions draw a blur over the top of Home Screen web apps.
+   Having an open popover (which brings a ::backdrop) on the page stops it,
+   so we open an empty, invisible one that can't be seen or tapped.
+   Idea from github.com/knowler/fuck-you-too-apple-element
+   ========================================================= */
+try { $('noBlur').showPopover(); } catch (e) {}
 
 /* =========================================================
    7. Offline support: register the service worker
