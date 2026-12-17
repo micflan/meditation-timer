@@ -16,6 +16,7 @@
    One calm dusk palette in both light and dark themes. */
 :root{color-scheme:dark;--bg:#22243d;--deep:#181a2e;--ink:#eeeaf6;--dim:#a9a6c4;--ring:#3a3d5e;--glow:#f3b49a;--line:#34375a}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}   /* hidden always wins over layout styles */
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,system-ui,sans-serif;overflow-x:clip}
 .band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left));padding-right:max(5vw,16px,env(safe-area-inset-right))}
@@ -28,6 +29,14 @@ h1 .name{display:flex;align-items:center;gap:7px;margin-bottom:10px;font-size:16
 h1 .name svg{width:16px;height:16px;fill:var(--glow)}
 h1 .tag{display:block}
 h2{font-weight:400;font-size:24px;margin:0 0 16px}
+/* Install guide */
+#install{margin:24px 0 0;gap:14px}
+#install h2{font-size:20px;line-height:1.25;margin:0}
+#install ol{margin:0;padding-left:22px;display:grid;gap:8px}
+#install li{display:list-item;padding:0;border:0}
+#install b{font-weight:600}
+#install .main{width:auto;min-height:44px;padding:0 24px;font-size:16px}
+.ico{width:18px;height:18px;vertical-align:-3px;fill:none;stroke:var(--glow);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 p{margin:0}
 .dim{color:var(--dim)}
 
@@ -146,6 +155,17 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
       </span>
       <span class="tag">Just another<br>meditation timer</span>
     </h1>
+
+    <!-- Install guide: shown in a browser (not in the installed app) until dismissed -->
+    <section id="install" class="card" hidden>
+      <h2>Add More Bells to your Home Screen</h2>
+      <p class="dim">It then opens full-screen like an app and works offline. Best done before your first sit: the installed app keeps its own log, separate from the browser's.</p>
+      <ol id="installSteps"></ol>
+      <div class="row" style="justify-content:flex-start">
+        <button class="main" id="installBtn" hidden>Install</button>
+        <button class="pill" id="installLater">Not now</button>
+      </div>
+    </section>
   </div>
 </header>
 
@@ -221,6 +241,7 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
       <label style="cursor:pointer"><span class="btn">Import log</span><input id="import" type="file" accept="application/json,.json" hidden></label>
     </div>
     <p class="dim" id="version"></p>
+    <button class="quiet" id="installShow" hidden style="padding:0">How to install</button>
   </div>
 </section>
 
@@ -652,8 +673,61 @@ $('reload').addEventListener('click', () => {
 });
 $('later').addEventListener('click', () => { dismissed = true; showUpdate(); });
 
+/* =========================================================
+   Install guide
+   Shown when the page is open in a browser rather than as an installed
+   app, with steps for the device. "Not now" hides it on this device.
+   ========================================================= */
+const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+              (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);   // iPads report as Mac
+const isAndroid = /Android/.test(navigator.userAgent);
+const shareIcon = '<svg class="ico" viewBox="0 0 20 20" aria-label="Share"><path d="M10 2v11M6 6l4-4 4 4M5 9H4v9h12V9h-1"/></svg>';
+const STEPS = isIOS ? [
+    `Tap the Share button ${shareIcon}. In Safari it's in the toolbar, or under the <b>···</b> menu.`,
+    'Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.',
+    'Open More Bells from your Home Screen.'
+  ] : isAndroid ? [
+    'Tap <b>Install</b> below, or open the browser menu <b>⋮</b> and choose <b>Install app</b> or <b>Add to Home screen</b>.',
+    'Open More Bells from your Home Screen.'
+  ] : [
+    'In Chrome or Edge, use the install button at the right of the address bar.',
+    'In Safari on a Mac, choose <b>File › Add to Dock</b>.',
+    'On a phone, open this page in its browser to add it to your Home Screen.'
+  ];
+$('installSteps').innerHTML = STEPS.map(t => `<li>${t}</li>`).join('');   // fixed text, written here
+
+let dismissedInstall = false;
+try { dismissedInstall = localStorage.getItem('mbInstallDismissed') === '1'; } catch (e) {}
+function showInstall(on) { $('install').hidden = !on; $('installShow').hidden = on || installed; }
+showInstall(!installed && !dismissedInstall);
+$('installLater').addEventListener('click', () => {
+  try { localStorage.setItem('mbInstallDismissed', '1'); } catch (e) {}
+  showInstall(false);
+});
+$('installShow').addEventListener('click', () => {
+  showInstall(true);
+  $('install').scrollIntoView({behavior: calm.matches ? 'auto' : 'smooth', block: 'center'});
+});
+
+// Chrome on Android (and desktop) can install directly: keep its offer for our button.
+let installOffer = null;
+addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  installOffer = e;
+  $('installBtn').hidden = false;
+});
+$('installBtn').addEventListener('click', async () => {
+  if (!installOffer) return;
+  installOffer.prompt();
+  await installOffer.userChoice.catch(() => {});
+  installOffer = null;
+  $('installBtn').hidden = true;
+});
+addEventListener('appinstalled', () => showInstall(false));
+
 // Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 20;
+const VERSION = 21;
 $('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {
