@@ -99,9 +99,10 @@ li{display:flex;justify-content:space-between;align-items:center;gap:12px;paddin
 #update p{flex:1}
 #update .main{width:auto;min-height:44px;padding:0 20px;font-size:16px}
 #update .quiet{color:var(--deep);opacity:.6;padding:0 10px}
-/* Invisible popover that removes the iOS Home Screen top blur (see script) */
-#noBlur{width:0;height:0;padding:0;border:0;opacity:0;pointer-events:none}
-#noBlur::backdrop{background:none;pointer-events:none}
+/* Invisible popover that removes the iOS Home Screen top blur (see script).
+   Left at the browser's default size and backdrop, as in the original. */
+#noBlur{opacity:0}
+#version{font-size:13px;margin-top:24px}
 @media(prefers-reduced-motion:reduce){#arc,#update{transition:none}}
 </style>
 </head>
@@ -178,6 +179,7 @@ li{display:flex;justify-content:space-between;align-items:center;gap:12px;paddin
       <button class="pill" id="export">Export log</button>
       <label style="cursor:pointer"><span class="btn">Import log</span><input id="import" type="file" accept="application/json,.json" hidden></label>
     </div>
+    <p class="dim" id="version"></p>
   </div>
 </section>
 
@@ -562,6 +564,7 @@ $('import').addEventListener('change', async e => {
    so we open an empty, invisible one that can't be seen or tapped.
    Idea from github.com/knowler/fuck-you-too-apple-element
    ========================================================= */
+// It's inert, so taps pass straight through it to the page.
 try { $('noBlur').showPopover(); } catch (e) {}
 
 /* =========================================================
@@ -586,6 +589,10 @@ $('reload').addEventListener('click', () => {
   waiting?.postMessage('skipWaiting');     // the new version takes over...
 });
 $('later').addEventListener('click', () => { dismissed = true; showUpdate(); });
+
+// Which version is running. Keep in step with CACHE in sw.js when releasing.
+const VERSION = 13;
+$('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {
   // ...and once it has, load the page again from it.
