@@ -115,8 +115,20 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--glow)}
 
 /* ---------- Log ---------- */
 #log{background:var(--deep)}
-#stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:24px}
-.stat b{display:block;font-size:clamp(28px,6vw,44px);font-weight:200;line-height:1.1;color:var(--glow)}
+/* Stats panel: hidden under the heading until the chevron is tapped.
+   Its row grows from 0 to its full height, so the page eases down. */
+#head{position:relative}
+h1 .name{line-height:24px}
+#statsBtn{position:absolute;top:-10px;right:-12px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+#statsBtn svg{width:20px;height:20px;fill:none;stroke:var(--dim);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.7;transition:transform .35s ease}
+#statsBtn[aria-expanded=true] svg{transform:rotate(180deg)}
+#statsPanel{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;
+  transition:grid-template-rows .45s cubic-bezier(.2,.7,.2,1),opacity .3s ease,visibility 0s .45s}
+#statsPanel.open{grid-template-rows:1fr;opacity:1;visibility:visible;
+  transition:grid-template-rows .45s cubic-bezier(.2,.7,.2,1),opacity .4s ease .1s}
+#statsPanel>div{overflow:hidden}
+#stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px;padding:16px 18px;border-radius:16px;background:var(--deep);font-size:14px;line-height:1.35}
+.stat b{display:block;font-size:clamp(28px,7vw,40px);font-weight:200;line-height:1.1;color:var(--glow)}
 ul{list-style:none;padding:0;margin:0}
 li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 #note{font-size:14px;margin-top:16px}
@@ -155,13 +167,13 @@ body.sitting #focusWrap{position:fixed;inset:0;z-index:6;display:grid;place-item
 body.sitting #focus{width:100%;max-width:1000px}
 body.sitting .foot{position:absolute;top:100%;left:0;right:0}
 #setup{margin-top:28px}
-@media(prefers-reduced-motion:reduce){#arc,#update,#install,#stop,body,#topStrip,header,#setup,#log{transition:none!important}}
+@media(prefers-reduced-motion:reduce){#arc,#update,#install,#stop,body,#topStrip,header,#setup,#log,#statsPanel,#statsBtn svg{transition:none!important}}
 </style>
 </head>
 <body>
 
 <header class="band" style="padding-bottom:0">
-  <div class="wrap">
+  <div class="wrap" id="head">
     <h1>
       <span class="name">
         <!-- a small bell: dome, rim, and clapper -->
@@ -170,6 +182,17 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
       </span>
       <span class="tag">meditation timer</span>
     </h1>
+    <!-- Stats: a small chevron by the name opens a panel under the heading -->
+    <button id="statsBtn" aria-expanded="false" aria-controls="statsPanel" aria-label="Show your stats">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>
+    </button>
+    <div id="statsPanel"><div>
+      <div id="stats">
+        <div class="stat"><b id="sWeek">0</b><span class="dim">minutes in the last 7 days</span></div>
+        <div class="stat"><b id="sCount">0</b><span class="dim">sits in the last 7 days</span></div>
+        <div class="stat"><b id="sStreak">0</b><span class="dim">day streak</span></div>
+      </div>
+    </div></div>
 
   </div>
 </header>
@@ -238,11 +261,6 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
 <section class="band" id="log">
   <div class="wrap">
     <h2>Your sits</h2>
-    <div id="stats">
-      <div class="stat"><b id="sWeek">0</b><span class="dim">minutes in the last 7 days</span></div>
-      <div class="stat"><b id="sCount">0</b><span class="dim">sits in the last 7 days</span></div>
-      <div class="stat"><b id="sStreak">0</b><span class="dim">day streak</span></div>
-    </div>
     <ul id="list"></ul>
     <p class="dim" id="note"></p>
     <div class="row" style="justify-content:flex-start;margin-top:16px">
@@ -657,6 +675,12 @@ $('go').addEventListener('click', () => {
   else begin();
 });
 $('stop').addEventListener('click', () => finish(false));
+$('statsBtn').addEventListener('click', () => {
+  const open = !$('statsPanel').classList.contains('open');
+  $('statsPanel').classList.toggle('open', open);
+  $('statsBtn').setAttribute('aria-expanded', open);
+  $('statsBtn').setAttribute('aria-label', open ? 'Hide your stats' : 'Show your stats');
+});
 
 /* =========================================================
    6. The log — saved on this phone (localStorage)
@@ -850,7 +874,7 @@ $('installBtn').addEventListener('click', async () => {
 addEventListener('appinstalled', () => showInstall(false));
 
 // Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 27;
+const VERSION = 28;
 $('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {

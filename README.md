@@ -19,7 +19,7 @@ A quiet meditation timer that runs in the browser and installs to your phone's H
   - Preset sits show the current stage and its name.
 - **A clear dial**: a ring that empties clockwise, with a dot for each bell and a larger dot that travels with the time.
 - **Sitting mode**: while you sit, everything but the timer fades away and the screen goes black.
-- **Log**: your sits, minutes and sits over the last 7 days, and your day streak. Export and import as a JSON file.
+- **Log**: your sits, plus minutes and sits over the last 7 days and your day streak (tap the chevron by the name). Export and import as a JSON file.
 - **Works offline** once installed, and offers a one-tap reload when a new version is out.
 
 ## Install
