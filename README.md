@@ -1,12 +1,12 @@
-# More Bells
+# Just Bells
 
-*Just another meditation timer.*
+*meditation timer*
 
 A quiet meditation timer that runs in the browser and installs to your phone's Home Screen like an app. No accounts, no tracking, no ads: your log stays on your device.
 
 **Open it:** https://micflan.github.io/more-bells/
 
-![More Bells icon](icon-180.png)
+![Just Bells icon](icon-180.png)
 
 ## Features
 

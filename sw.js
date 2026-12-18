@@ -4,7 +4,7 @@
 // When you change any file, raise the version number below. The app notices
 // the changed sw.js, this worker downloads the new files, then waits. The app
 // shows "New version available"; tapping Reload tells it to take over.
-const CACHE = 'more-bells-v26';   // keep in step with VERSION in index.html
+const CACHE = 'just-bells-v27';   // keep in step with VERSION in index.html
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 // Install: save every file. cache: 'reload' skips the browser's own cache,
