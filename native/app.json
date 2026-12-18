@@ -13,14 +13,14 @@
       "backgroundColor": "#22243d"
     },
     "ios": {
-      "bundleIdentifier": "io.github.micflan.justbells",
+      "bundleIdentifier": "com.mfgfmc.dharma.justbells",
       "supportsTablet": true,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
-      "package": "io.github.micflan.justbells",
+      "package": "com.mfgfmc.dharma.justbells",
       "adaptiveIcon": {
         "backgroundColor": "#22243d",
         "foregroundImage": "./assets/android-icon-foreground.png",

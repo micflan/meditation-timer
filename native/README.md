@@ -71,5 +71,5 @@ eas submit --platform android   # Google Play Console
 - **Apple:** an [Apple Developer Program](https://developer.apple.com/programs/) membership is required even for test builds on your own iPhone (US$99 a year).
 - **Google:** a [Play Console](https://play.google.com/console/signup) account costs a one-off US$25. New personal accounts must run a closed test with testers for 14 days before going public.
 - **Both stores** ask for a privacy policy URL. The app collects nothing, so a short page saying so is enough.
-- **App identifier:** `io.github.micflan.justbells` in `app.json`. It can't change once the app is in a store.
+- **App identifier:** `com.mfgfmc.dharma.justbells` in `app.json`. It can't change once the app is in a store.
 - **Version:** raise `version` in `app.json` for each release. Build numbers go up by themselves.
