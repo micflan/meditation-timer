@@ -57,10 +57,6 @@ The bell sound is synthesised with the Web Audio API, so there are no audio file
 
 To try it locally, serve the folder over HTTP (for example `python3 -m http.server`) and open `http://localhost:8000`.
 
-## Native app
-
-[`native/`](native/) holds an iPhone and Android version, built with Expo (React Native), for the app stores. It keeps ringing bells with the screen locked. See [native/README.md](native/README.md). It doesn't change the web app.
-
 ## Licence
 
 [MIT](LICENSE)
