@@ -804,7 +804,7 @@ function peekStats() {
   if (!sits.length || !peekOn) return;
   peekTimer = setTimeout(() => {
     setStatsPanel(true);
-    peekTimer = setTimeout(() => setStatsPanel(false), 3000);
+    peekTimer = setTimeout(() => setStatsPanel(false), 2000);
   }, 500);
 }
 $('stats').addEventListener('click', () => clearTimeout(peekTimer));
@@ -1258,7 +1258,7 @@ $('installBtn').addEventListener('click', async () => {
 addEventListener('appinstalled', () => showInstall(false));
 
 // Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 37;
+const VERSION = 38;
 $('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {
