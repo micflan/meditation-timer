@@ -21,7 +21,12 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,system-ui,sans-serif;overflow-x:clip}
 .band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left));padding-right:max(5vw,16px,env(safe-area-inset-right))}
 header.band{padding-top:max(24px,env(safe-area-inset-top))}
-main.band{padding-bottom:max(40px,calc(env(safe-area-inset-bottom) + 24px))}
+main.band{padding-bottom:max(40px,calc(env(safe-area-inset-bottom) + 24px));background:var(--deep)}
+/* First screen: exactly the screen's height (more if the stats panel is open).
+   Free space goes equally above and below the timer group; nothing is enlarged. */
+#first{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+#focusBand{flex:1;display:flex;flex-direction:column;padding-top:16px;padding-bottom:max(24px,env(safe-area-inset-bottom))}
+#focusBand>.wrap{flex:1;display:flex;flex-direction:column;justify-content:center;width:100%}
 .wrap{max-width:1000px;margin:0 auto}
 /* Heading: small accent name above a large, thin tagline (same weight as the timer digits) */
 h1{margin:0;font-weight:200;font-size:clamp(34px,9vw,48px);line-height:1.05;letter-spacing:-.01em}
@@ -48,7 +53,7 @@ p{margin:0}
 .dim{color:var(--dim)}
 
 /* ---------- The ring (the timer itself) ---------- */
-#dial{position:relative;width:min(78vw,420px);aspect-ratio:1;margin:24px auto}
+#dial{position:relative;width:min(78vw,420px);aspect-ratio:1;margin:0 auto 24px}
 #dial svg{width:100%;height:100%;transform:rotate(-90deg)}
 #track{stroke:var(--ring)}
 #arc{stroke:var(--glow);transition:stroke-dashoffset .3s linear}
@@ -214,19 +219,22 @@ body.sitting{background:#000;overflow:hidden}
 #topStrip{transition:background-color 1.2s ease}
 body.sitting #topStrip{background:#000}
 /* Everything but the ring group fades out, then is hidden from taps and screen readers */
-header,#setup{transition:opacity .8s ease,visibility 0s}
-body.sitting :is(header,#setup){opacity:0;visibility:hidden;transition:opacity .8s ease,visibility 0s .8s}
+header,main{transition:opacity .8s ease,visibility 0s}
+body.sitting :is(header,main){opacity:0;visibility:hidden;transition:opacity .8s ease,visibility 0s .8s}
 #focus{position:relative}
 /* The group is centred on screen; the warning hangs below it, outside the centring */
 body.sitting #focusWrap{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:0 16px}
 body.sitting #focus{width:100%;max-width:1000px}
 body.sitting .foot{position:absolute;top:100%;left:0;right:0}
-#setup{margin-top:28px}
-@media(prefers-reduced-motion:reduce){#arc,#update,#install,#stop,body,#topStrip,header,#setup,#statsPanel,#statsBtn svg,#sitsView,#sitsView>*{transition:none!important}}
+/* Settings sit straight on the full-width dark band */
+#setup{margin:0 auto;padding:0;background:none;border-radius:0}
+@media(prefers-reduced-motion:reduce){#arc,#update,#install,#stop,body,#topStrip,header,main,#statsPanel,#statsBtn svg,#sitsView,#sitsView>*{transition:none!important}}
 </style>
 </head>
 <body>
 
+<!-- The first screen: heading and timer fill it exactly; the settings start below -->
+<div id="first">
 <header class="band" style="padding-bottom:0">
   <div class="wrap" id="head">
     <h1>
@@ -253,7 +261,7 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
   </div>
 </header>
 
-<main class="band">
+<div class="band" id="focusBand">
   <div class="wrap">
     <!-- The ring, buttons and warning. During a sit this group moves to the
          centre of the screen and everything else fades away. -->
@@ -283,7 +291,12 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
     </div>
     <p class="dim foot">Keep the app open with the screen on: your phone may pause the app when the screen locks, and the bells would wait.</p>
     </div></div>
+  </div>
+</div>
+</div>
 
+<main class="band">
+  <div class="wrap">
     <div id="setup" class="card">
       <section>
         <h3>Length (minutes)</h3>
@@ -1258,7 +1271,7 @@ $('installBtn').addEventListener('click', async () => {
 addEventListener('appinstalled', () => showInstall(false));
 
 // Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 38;
+const VERSION = 39;
 $('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {
