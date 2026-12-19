@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Just Bells: meditation timer</title>
 <!-- Home Screen app settings -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -17,7 +17,8 @@
 :root{color-scheme:dark;--bg:#22243d;--deep:#181a2e;--ink:#eeeaf6;--dim:#a9a6c4;--ring:#3a3d5e;--glow:#f3b49a;--line:#34375a}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}   /* hidden always wins over layout styles */
-html,body{height:100%}
+html,body{height:100%;overscroll-behavior:none}
+html{touch-action:manipulation}   /* no double-tap zoom */
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,system-ui,sans-serif;overflow-x:clip}
 .band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left));padding-right:max(5vw,16px,env(safe-area-inset-right))}
 header.band{padding-top:max(24px,env(safe-area-inset-top))}
@@ -144,7 +145,7 @@ h1 .name{line-height:24px}
 /* ---------- Your sits (full screen) ----------
    Grows out of the stats panel: its clipping shrinks from the panel's
    outline to the whole screen, and back again on close. */
-#sitsView{position:fixed;inset:0;z-index:8;overflow-y:auto;overscroll-behavior:contain;background:var(--deep);
+#sitsView{position:fixed;inset:0;z-index:8;overflow-y:auto;overscroll-behavior:none;background:var(--deep);
   visibility:hidden;clip-path:var(--from,inset(0 round 0));
   transition:clip-path .5s cubic-bezier(.2,.7,.2,1),visibility 0s .5s}
 #sitsView.open{visibility:visible;clip-path:inset(0 round 0);transition:clip-path .5s cubic-bezier(.2,.7,.2,1)}
@@ -1044,7 +1045,30 @@ function openSits() {
 }
 // Closing shrinks the full view back into the small panel it opened from,
 // which stays open.
-$('toSettings').addEventListener('click', () => document.querySelector('main').scrollIntoView({behavior: 'smooth'}));
+// The dots scroll down to the settings, or back up if you're already
+// down there. A gentle, slower scroll than the browser's own.
+let scrollAnim = 0;
+function glideTo(y, ms = 900) {
+  cancelAnimationFrame(scrollAnim);
+  const from = scrollY, to = Math.max(0, Math.min(y, document.documentElement.scrollHeight - innerHeight));
+  const t0 = performance.now();
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;   // ease in and out
+  const step = now => {
+    const t = Math.min(1, (now - t0) / ms);
+    scrollTo(0, from + (to - from) * ease(t));
+    if (t < 1) scrollAnim = requestAnimationFrame(step);
+  };
+  scrollAnim = requestAnimationFrame(step);
+}
+$('toSettings').addEventListener('click', () => {
+  const down = scrollY > innerHeight / 3;
+  glideTo(down ? 0 : document.querySelector('main').offsetTop);
+});
+// A finger on the screen takes over from a glide in progress.
+addEventListener('touchstart', () => cancelAnimationFrame(scrollAnim), {passive: true});
+addEventListener('wheel', () => cancelAnimationFrame(scrollAnim), {passive: true});
+// Safari ignores user-scalable=no, so stop pinch-zoom directly.
+for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, e => e.preventDefault());
 
 function closeSits() {
   if (!view.classList.contains('open')) return;
@@ -1288,7 +1312,7 @@ $('installBtn').addEventListener('click', async () => {
 addEventListener('appinstalled', () => showInstall(false));
 
 // Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 43;
+const VERSION = 44;
 $('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {
