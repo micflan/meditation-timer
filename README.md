@@ -16,7 +16,7 @@ A quiet meditation timer that runs in the browser and installs to your phone's H
   - **Your own bells** at any minutes you choose, plus an optional halfway bell.
   - **Metta Bhavana**: five equal stages.
   - **Mindfulness of Breathing**: four stages, equal or with the last two twice as long.
-  - Preset sits show the current stage and its name.
+  - Before you begin, the dial shows which meditation is chosen; during the sit, the current stage and its name.
 - **Rings on silent**: on iPhone the bells sound even with the silent switch on (starting a sit pauses other audio, such as a podcast).
 - **A clear dial**: a ring that empties clockwise, with a dot for each bell and a larger dot that travels with the time.
 - **One calm screen**: the timer and Begin fill the first screen; the settings sit below. The three dots at the bottom scroll down to them and back up. Picking a meditation brings its own options into view.

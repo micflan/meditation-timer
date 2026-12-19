@@ -681,8 +681,11 @@ function render() {
     : warming ? 'Settling in'
     : state.status === 'running' ? stageLabel(total - left)
     : {idle: 'Ready', done: 'Sit complete'}[state.status];
-  const stages = PATTERNS[state.pattern].stages;
-  $('stageName').textContent = busy && !warming && stages ? stages[stageAt(total - left) - 1] : '';
+  // Under the status: the stage's name during a preset sit; before it starts
+  // (and while settling in), which meditation is chosen.
+  const {name, stages} = PATTERNS[state.pattern];
+  $('stageName').textContent = !stages ? ''
+    : busy && !warming ? stages[stageAt(total - left) - 1] : name;
 
   $('go').textContent = state.status === 'running' ? 'Pause' : state.status === 'paused' ? 'Resume' : 'Begin';
   $('stop').classList.toggle('on', busy);
@@ -1418,7 +1421,7 @@ $('installBtn').addEventListener('click', async () => {
 addEventListener('appinstalled', () => showInstall(false));
 
 // Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 61;
+const VERSION = 62;
 $('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {
