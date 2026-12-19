@@ -29,7 +29,7 @@ A quiet meditation timer that runs in the browser and installs to your phone's H
 
 The page shows these steps itself on a first visit.
 
-**Keep the app open with the screen on while you sit.** Phones may pause web apps when the screen locks, and the bells would wait until you wake it.
+**Keep the app open while you sit.** The app asks the phone to keep the screen on during a sit (on iPhone this works in the Home Screen app from iOS 18.4). If you lock the phone or switch apps, the phone pauses the app and the bells wait until you come back.
 
 ## Privacy
 

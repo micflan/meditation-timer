@@ -140,10 +140,7 @@ h1 .name{line-height:24px}
 #stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 16px;width:100%;margin-top:20px;padding:16px 18px 12px;border-radius:16px;background:var(--deep);font-size:14px;line-height:1.35;text-align:left}
 .stat b{display:block;font-size:clamp(28px,7vw,40px);font-weight:200;line-height:1.1;color:var(--glow)}
 .stat>span{display:block}
-/* "All your sits" sits in the empty space under "day streak", saving a row */
-.stat{grid-row:1}
-.stat:nth-child(1){grid-column:1}.stat:nth-child(2){grid-column:2}.stat:nth-child(3){grid-column:3}
-.moreHint{grid-row:1;grid-column:3;align-self:end;justify-self:end;font-size:13px;white-space:nowrap;margin-right:-4px}
+.moreHint{grid-column:1/-1;justify-self:end;font-size:13px;white-space:nowrap;margin-right:-4px}
 
 /* ---------- Your sits (full screen) ----------
    Grows out of the stats panel: its clipping shrinks from the panel's
@@ -299,7 +296,7 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
       <button class="main" id="go">Begin</button>
       <button class="quiet" id="stop">End sit</button>
     </div>
-    <p class="dim foot">Keep the app open with the screen on: your phone may pause the app when the screen locks, and the bells would wait.</p>
+    <p class="dim foot">Keep Just Bells open during a sit: if you lock your phone or switch apps, the bells will wait until you come back.</p>
     </div></div>
   </div>
   <!-- Hint that the settings are below; tap to scroll down to them. -->
@@ -1315,7 +1312,7 @@ $('installBtn').addEventListener('click', async () => {
 addEventListener('appinstalled', () => showInstall(false));
 
 // Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 48;
+const VERSION = 49;
 $('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {
