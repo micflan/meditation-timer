@@ -735,10 +735,20 @@ function setDim(step) {
   dimStep = step;
   $('dimmer').style.opacity = DIM[step];
 }
+// Listens before the buttons do (capture), so that when the screen is fully
+// dark a tap on a button only brings the light back, without pausing or
+// ending the sit.
 document.addEventListener('click', e => {
-  if (!sitting || e.target.closest('button, a, input, select, label, #update')) return;
+  if (!sitting) return;
+  const onButton = e.target.closest('button, a, input, select, label, #update');
+  if (onButton) {
+    if (DIM[dimStep] < 1) return;
+    e.stopPropagation();
+    e.preventDefault();
+    return setDim(0);
+  }
   setDim((dimStep + 1) % DIM.length);
-});
+}, true);
 
 function setSitting(on) {
   if (on === sitting) return;
@@ -1379,7 +1389,7 @@ $('installBtn').addEventListener('click', async () => {
 addEventListener('appinstalled', () => showInstall(false));
 
 // Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 57;
+const VERSION = 58;
 $('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {
