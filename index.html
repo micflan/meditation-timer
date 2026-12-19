@@ -21,7 +21,7 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,system-ui,sans-serif;overflow-x:clip}
 .band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left));padding-right:max(5vw,16px,env(safe-area-inset-right))}
 header.band{padding-top:max(24px,env(safe-area-inset-top))}
-#log{padding-bottom:max(32px,env(safe-area-inset-bottom))}
+main.band{padding-bottom:max(40px,calc(env(safe-area-inset-bottom) + 24px))}
 .wrap{max-width:1000px;margin:0 auto}
 /* Heading: small accent name above a large, thin tagline (same weight as the timer digits) */
 h1{margin:0;font-weight:200;font-size:clamp(34px,9vw,48px);line-height:1.05;letter-spacing:-.01em}
@@ -114,7 +114,6 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--glow)}
 .foot{max-width:420px;margin:16px auto 0;text-align:center;font-size:13px}
 
 /* ---------- Log ---------- */
-#log{background:var(--deep)}
 /* Stats panel: hidden under the heading until the chevron is tapped.
    Its row grows from 0 to its full height, so the page eases down. */
 #head{position:relative}
@@ -127,8 +126,52 @@ h1 .name{line-height:24px}
 #statsPanel.open{grid-template-rows:1fr;opacity:1;visibility:visible;
   transition:grid-template-rows .45s cubic-bezier(.2,.7,.2,1),opacity .4s ease .1s}
 #statsPanel>div{overflow:hidden}
-#stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px;padding:16px 18px;border-radius:16px;background:var(--deep);font-size:14px;line-height:1.35}
+#stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 16px;width:100%;margin-top:20px;padding:16px 18px 12px;border-radius:16px;background:var(--deep);font-size:14px;line-height:1.35;text-align:left}
 .stat b{display:block;font-size:clamp(28px,7vw,40px);font-weight:200;line-height:1.1;color:var(--glow)}
+.stat>span{display:block}
+.moreHint{grid-column:1/-1;justify-self:end;font-size:13px;margin-top:6px}
+
+/* ---------- Your sits (full screen) ----------
+   Grows out of the stats panel: its clipping shrinks from the panel's
+   outline to the whole screen, and back again on close. */
+#sitsView{position:fixed;inset:0;z-index:8;overflow-y:auto;overscroll-behavior:contain;background:var(--deep);
+  visibility:hidden;clip-path:var(--from,inset(0 round 0));
+  transition:clip-path .5s cubic-bezier(.2,.7,.2,1),visibility 0s .5s}
+#sitsView.open{visibility:visible;clip-path:inset(0 round 0);transition:clip-path .5s cubic-bezier(.2,.7,.2,1)}
+#sitsView>*{opacity:0;transition:opacity .25s ease}
+#sitsView.open>*{opacity:1;transition:opacity .4s ease .15s}
+body.viewing{overflow:hidden}
+.svBar{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;
+  padding:max(16px,calc(env(safe-area-inset-top) + 10px)) max(5vw,16px) 10px;background:var(--deep)}
+.svBar h2{margin:0}
+#sitsClose{width:44px;height:44px;margin-right:-12px;display:grid;place-items:center;border-radius:50%}
+#sitsClose svg{width:22px;height:22px;fill:none;stroke:var(--dim);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.svBody{max-width:640px;margin:0 auto;padding:8px max(5vw,16px) max(40px,calc(env(safe-area-inset-bottom) + 24px));display:grid;gap:32px}
+#tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:560px){#tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{padding:14px 16px;border-radius:14px;background:var(--bg);font-size:14px;line-height:1.35}
+.tile b{display:block;font-size:30px;font-weight:200;line-height:1.15;color:var(--ink)}
+.tile b small{font-size:16px;color:var(--dim);margin:0 3px 0 1px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{fill:var(--dim);font-size:10px;font-variant-numeric:tabular-nums}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .bar{fill:color-mix(in oklab,var(--glow) 55%,var(--deep))}
+.chart .bar.sel{fill:var(--glow)}
+.chart rect.sel{stroke:var(--ink);stroke-width:1.5}
+.chart .hit{fill:transparent;cursor:pointer;outline:none}
+.chart .hit:focus-visible{stroke:var(--glow);stroke-width:1}
+.readout{min-height:1.55em;margin-top:6px;font-size:14px;color:var(--dim)}
+.readout b{color:var(--ink);font-weight:600}
+/* Calendar shades: one hue, from empty to full peach */
+.c0{fill:var(--line);background:var(--line)}
+.c1{fill:color-mix(in oklab,var(--glow) 30%,var(--deep));background:color-mix(in oklab,var(--glow) 30%,var(--deep))}
+.c2{fill:color-mix(in oklab,var(--glow) 52%,var(--deep));background:color-mix(in oklab,var(--glow) 52%,var(--deep))}
+.c3{fill:color-mix(in oklab,var(--glow) 76%,var(--deep));background:color-mix(in oklab,var(--glow) 76%,var(--deep))}
+.c4{fill:var(--glow);background:var(--glow)}
+.legend{display:flex;align-items:center;gap:3px;justify-content:flex-end;margin-top:8px;font-size:12px;color:var(--dim)}
+.legend i{width:11px;height:11px;border-radius:3px}
+.legend i:first-child{margin-left:4px}.legend i:last-child{margin-right:4px}
+#more{padding:0;margin-top:4px}
 ul{list-style:none;padding:0;margin:0}
 li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 #note{font-size:14px;margin-top:16px}
@@ -159,15 +202,15 @@ body.sitting{background:#000;overflow:hidden}
 #topStrip{transition:background-color 1.2s ease}
 body.sitting #topStrip{background:#000}
 /* Everything but the ring group fades out, then is hidden from taps and screen readers */
-header,#setup,#log{transition:opacity .8s ease,visibility 0s}
-body.sitting :is(header,#setup,#log){opacity:0;visibility:hidden;transition:opacity .8s ease,visibility 0s .8s}
+header,#setup{transition:opacity .8s ease,visibility 0s}
+body.sitting :is(header,#setup){opacity:0;visibility:hidden;transition:opacity .8s ease,visibility 0s .8s}
 #focus{position:relative}
 /* The group is centred on screen; the warning hangs below it, outside the centring */
 body.sitting #focusWrap{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:0 16px}
 body.sitting #focus{width:100%;max-width:1000px}
 body.sitting .foot{position:absolute;top:100%;left:0;right:0}
 #setup{margin-top:28px}
-@media(prefers-reduced-motion:reduce){#arc,#update,#install,#stop,body,#topStrip,header,#setup,#log,#statsPanel,#statsBtn svg{transition:none!important}}
+@media(prefers-reduced-motion:reduce){#arc,#update,#install,#stop,body,#topStrip,header,#setup,#statsPanel,#statsBtn svg,#sitsView,#sitsView>*{transition:none!important}}
 </style>
 </head>
 <body>
@@ -187,11 +230,12 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>
     </button>
     <div id="statsPanel"><div>
-      <div id="stats">
-        <div class="stat"><b id="sWeek">0</b><span class="dim">minutes in the last 7 days</span></div>
-        <div class="stat"><b id="sCount">0</b><span class="dim">sits in the last 7 days</span></div>
-        <div class="stat"><b id="sStreak">0</b><span class="dim">day streak</span></div>
-      </div>
+      <button id="stats" aria-label="Open all your sits and stats">
+        <span class="stat"><b id="sWeek">0</b><span class="dim">minutes in the last 7 days</span></span>
+        <span class="stat"><b id="sCount">0</b><span class="dim">sits in the last 7 days</span></span>
+        <span class="stat"><b id="sStreak">0</b><span class="dim">day streak</span></span>
+        <span class="moreHint dim">All your sits ›</span>
+      </button>
     </div></div>
 
   </div>
@@ -258,15 +302,41 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
   </div>
 </main>
 
-<section class="band" id="log">
-  <div class="wrap">
-    <h2>Your sits</h2>
-    <ul id="list"></ul>
-    <p class="dim" id="note"></p>
-    <div class="row" style="justify-content:flex-start;margin-top:16px">
-      <button class="pill" id="export">Export log</button>
-      <label style="cursor:pointer"><span class="btn">Import log</span><input id="import" type="file" accept="application/json,.json" hidden></label>
-    </div>
+<!-- Your sits: opens full-screen from the stats panel -->
+<section id="sitsView" aria-labelledby="sitsTitle" role="dialog" aria-modal="true" inert>
+  <div class="svBar">
+    <h2 id="sitsTitle">Your sits</h2>
+    <button id="sitsClose" aria-label="Close">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 12l5-5 5 5"/></svg>
+    </button>
+  </div>
+  <div class="svBody">
+    <div id="tiles"></div>
+
+    <section class="chart">
+      <h3>Minutes each week</h3>
+      <div id="weeks"></div>
+      <p class="readout" id="weeksOut" aria-live="polite"></p>
+    </section>
+
+    <section class="chart">
+      <h3>Days you sat</h3>
+      <div id="cal"></div>
+      <div class="legend" aria-hidden="true">Less <i class="c0"></i><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i> More</div>
+      <p class="readout" id="calOut" aria-live="polite"></p>
+    </section>
+
+    <section>
+      <h3>All sits</h3>
+      <ul id="list"></ul>
+      <button class="quiet" id="more" hidden>Show more</button>
+      <p class="dim" id="note"></p>
+      <div class="row" style="justify-content:flex-start;margin-top:16px">
+        <button class="pill" id="export">Export log</button>
+        <label style="cursor:pointer"><span class="btn">Import log</span><input id="import" type="file" accept="application/json,.json" hidden></label>
+      </div>
+    </section>
+
     <p class="dim" id="version"></p>
     <button class="quiet" id="installShow" hidden style="padding:0">How to install</button>
   </div>
@@ -705,24 +775,61 @@ function dayKey(ms) {                        // local date, e.g. "2026-12-17"
   const d = new Date(ms);
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
+// Day number for a local date, so consecutive days differ by exactly 1.
+function dayNum(ms) { const d = new Date(ms); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }
+const fromDayNum = n => { const d = new Date(n * 864e5); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); };
+const DAY_FMT = {weekday: 'short', day: 'numeric', month: 'short'};
+const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
+// "61h 20m", or "45 min" under an hour. Units are wrapped for smaller type.
+function hm(min, small = true) {
+  const h = Math.floor(min / 60), m = min % 60;
+  const u = t => small ? `<small>${t}</small>` : t;
+  return h ? `${h}${u('h')} ${m}${u('m')}` : `${m}${u(' min')}`;
+}
+
+let listShown = 20;    // sits listed before "Show more"
 function renderLog() {
   sits.sort((a, b) => b.start - a.start);
-  const weekAgo = Date.now() - 7 * 864e5;
-  const recent = sits.filter(s => s.start >= weekAgo);
-  $('sWeek').textContent = recent.reduce((n, s) => n + s.minutes, 0);
-  $('sCount').textContent = recent.length;
+  const now = Date.now();
+  const recent = sits.filter(s => s.start >= now - 7 * 864e5);
+  const weekMin = recent.reduce((n, s) => n + s.minutes, 0);
 
-  // Streak: count back day by day from today (or yesterday, if not yet sat today).
-  const days = new Set(sits.map(s => dayKey(s.start)));
-  let d = new Date(), streak = 0;
-  if (!days.has(dayKey(d))) d.setDate(d.getDate() - 1);
-  while (days.has(dayKey(d))) { streak++; d.setDate(d.getDate() - 1); }
+  // Streaks, from the set of days with a sit.
+  const days = [...new Set(sits.map(s => dayNum(s.start)))].sort((a, b) => a - b);
+  const daySet = new Set(days);
+  let d = dayNum(now), streak = 0;
+  if (!daySet.has(d)) d--;                       // not yet sat today: count from yesterday
+  while (daySet.has(d)) { streak++; d--; }
+  let best = 0, run = 0;
+  days.forEach((n, i) => { run = i && n === days[i - 1] + 1 ? run + 1 : 1; best = Math.max(best, run); });
+
+  $('sWeek').textContent = weekMin;
+  $('sCount').textContent = recent.length;
   $('sStreak').textContent = streak;
 
-  $('list').replaceChildren(...sits.slice(0, 14).map(s => {
+  // Tiles: all time, then streaks and the last 7 days.
+  const total = sits.reduce((n, s) => n + s.minutes, 0);
+  const longest = sits.reduce((n, s) => Math.max(n, s.minutes), 0);
+  const tiles = [
+    [hm(total), 'total time'],
+    [sits.length, 'sits'],
+    [sits.length ? hm(Math.round(total / sits.length)) : '–', 'average sit'],
+    [sits.length ? hm(longest) : '–', 'longest sit'],
+    [streak, 'day streak'],
+    [best, 'longest streak'],
+    [hm(weekMin), 'in the last 7 days'],
+    [days.length, days.length === 1 ? 'day sat' : 'days sat'],
+  ];
+  $('tiles').innerHTML = tiles.map(([n, label]) =>
+    `<div class="tile"><b>${n}</b><span class="dim">${label}</span></div>`).join('');   // numbers and fixed text only
+
+  renderWeeks();
+  renderCalendar();
+
+  $('list').replaceChildren(...sits.slice(0, listShown).map(s => {
     const li = document.createElement('li');
     const when = document.createElement('span');
-    when.textContent = new Date(s.start).toLocaleString(undefined, {weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
+    when.textContent = new Date(s.start).toLocaleString(undefined, {...DAY_FMT, hour: '2-digit', minute: '2-digit'});
     const len = document.createElement('span');
     len.textContent = s.minutes === s.planned ? s.minutes + ' min' : s.minutes + ' of ' + s.planned + ' min';
     const del = document.createElement('button');
@@ -732,8 +839,141 @@ function renderLog() {
     li.append(when, len, del);
     return li;
   }));
+  $('more').hidden = sits.length <= listShown;
   $('note').textContent = sits.length ? '' : 'No sits yet. Your first one will appear here.';
 }
+$('more').addEventListener('click', () => { listShown += 30; renderLog(); });
+
+/* ---------------------------------------------------------
+   Charts: plain SVG, one colour. Tapping (or hovering, or
+   focusing) a bar or a day shows its numbers in the line below.
+   --------------------------------------------------------- */
+// Hook up a chart's hit areas to its readout line. `say(i)` returns the text.
+function readout(box, out, say, initial) {
+  const show = i => { out.innerHTML = say(i); box.querySelectorAll('[data-i]').forEach(el =>
+    el.classList.toggle('sel', +el.dataset.i === i)); };
+  box.querySelectorAll('.hit').forEach(h => {
+    const i = +h.dataset.hit;
+    h.addEventListener('pointerenter', () => show(i));
+    h.addEventListener('click', () => show(i));
+    h.addEventListener('focus', () => show(i));
+  });
+  show(initial);
+}
+
+// Minutes each week, the last 12 weeks (weeks start on Monday).
+function renderWeeks() {
+  const W = 340, H = 150, left = 30, top = 14, base = 118, n = 12;
+  const today = dayNum(Date.now());
+  const monday = today - ((fromDayNum(today).getDay() + 6) % 7);
+  const weeks = Array.from({length: n}, (_, i) => ({start: monday - (n - 1 - i) * 7, min: 0, count: 0}));
+  for (const s of sits) {
+    const i = n - 1 - Math.floor((monday + 7 - 1 - dayNum(s.start)) / 7);
+    if (i >= 0 && i < n) { weeks[i].min += s.minutes; weeks[i].count++; }
+  }
+  const max = Math.max(...weeks.map(w => w.min));
+  // The scale's top: a round number at or above the tallest bar.
+  const top_ = [60, 90, 120, 180, 240, 300, 360, 480, 600, 900, 1200, 1800, 2400, 3600].find(v => v >= max) || Math.ceil(max / 600) * 600;
+  const slot = (W - left) / n, bw = slot - 4;
+  const y = v => base - (base - top) * v / top_;
+  const fmtDay = n => fromDayNum(n).toLocaleDateString(undefined, {day: 'numeric', month: 'short'});
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Minutes sat each week for the last 12 weeks">`;
+  for (const v of [top_ / 2, top_]) {            // two quiet gridlines, labelled at the left
+    svg += `<line class="grid" x1="${left}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text x="0" y="${y(v) + 3}">${v}</text>`;
+  }
+  svg += `<line class="grid" x1="${left}" x2="${W}" y1="${base}" y2="${base}"/>`;
+  weeks.forEach((w, i) => {
+    const x = left + i * slot + 2;
+    if (w.min) {                                  // bar with rounded top corners, sitting on the baseline
+      const h = Math.max(base - y(w.min), 3), r = Math.min(4, h, bw / 2);
+      svg += `<path data-i="${i}" class="bar" d="M${x} ${base}V${base - h + r}q0 ${-r} ${r} ${-r}h${bw - 2 * r}q${r} 0 ${r} ${r}V${base}z"/>`;
+    }
+    if (i % 4 === 0 || i === n - 1) svg += `<text x="${x + bw / 2}" y="${base + 16}" text-anchor="middle">${i === n - 1 ? 'This week' : fmtDay(w.start)}</text>`;
+    svg += `<rect class="hit" data-hit="${i}" tabindex="0" x="${x - 2}" y="0" width="${slot}" height="${H}" aria-label="Week of ${fmtDay(w.start)}: ${w.min} minutes"/>`;
+  });
+  $('weeks').innerHTML = svg + '</svg>';          // numbers and dates only
+  readout($('weeks'), $('weeksOut'), i => {
+    const w = weeks[i];
+    return `${i === n - 1 ? 'This week' : 'Week of ' + fmtDay(w.start)}: <b>${w.min} min</b>, ${plural(w.count, 'sit')}`;
+  }, n - 1);
+}
+
+// Days you sat, the last 20 weeks: one square a day, darker to brighter with minutes.
+function renderCalendar() {
+  const cols = 20, cell = 12, gap = 3, left = 18, top = 16;
+  const today = dayNum(Date.now());
+  const monday = today - ((fromDayNum(today).getDay() + 6) % 7);
+  const first = monday - (cols - 1) * 7;
+  const byDay = new Map();
+  for (const s of sits) {
+    const n = dayNum(s.start);
+    if (n >= first) { const v = byDay.get(n) || {min: 0, count: 0}; v.min += s.minutes; v.count++; byDay.set(n, v); }
+  }
+  const shade = m => !m ? 0 : m <= 15 ? 1 : m <= 30 ? 2 : m <= 45 ? 3 : 4;
+  const W = left + cols * (cell + gap), H = top + 7 * (cell + gap);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Calendar of the days you sat in the last 20 weeks">`;
+  ['M', '', 'W', '', 'F', '', ''].forEach((t, r) => { if (t) svg += `<text x="0" y="${top + r * (cell + gap) + 9}">${t}</text>`; });
+  let lastMonth = -1;
+  for (let c = 0; c < cols; c++) {
+    const weekStart = fromDayNum(first + c * 7);
+    if (weekStart.getMonth() !== lastMonth) {      // month name above the first week of each month
+      lastMonth = weekStart.getMonth();
+      if (c < cols - 1) svg += `<text x="${left + c * (cell + gap)}" y="10">${weekStart.toLocaleDateString(undefined, {month: 'short'})}</text>`;
+    }
+    for (let r = 0; r < 7; r++) {
+      const n = first + c * 7 + r;
+      if (n > today) continue;
+      const v = byDay.get(n);
+      const x = left + c * (cell + gap), yy = top + r * (cell + gap);
+      svg += `<rect data-i="${n}" class="c${shade(v?.min)}" x="${x}" y="${yy}" width="${cell}" height="${cell}" rx="3"/>` +
+             `<rect class="hit" data-hit="${n}" x="${x - gap / 2}" y="${yy - gap / 2}" width="${cell + gap}" height="${cell + gap}"/>`;
+    }
+  }
+  $('cal').innerHTML = svg + '</svg>';
+  readout($('cal'), $('calOut'), n => {
+    const v = byDay.get(n);
+    const name = n === today ? 'Today' : fromDayNum(n).toLocaleDateString(undefined, DAY_FMT);
+    return v ? `${name}: <b>${v.min} min</b>${v.count > 1 ? ', ' + v.count + ' sits' : ''}` : `${name}: no sit`;
+  }, today);
+}
+
+/* ---------------------------------------------------------
+   Opening and closing the full view. It grows out of the stats
+   panel: the clipping starts at the panel's outline and opens
+   to the whole screen. Back (on Android) closes it too.
+   --------------------------------------------------------- */
+const view = $('sitsView');
+function panelClip() {
+  const r = $('stats').getBoundingClientRect();
+  return `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round 16px)`;
+}
+function openSits() {
+  view.style.transition = 'none';                 // jump to the panel's outline first...
+  view.style.setProperty('--from', panelClip());
+  view.classList.remove('open');
+  view.scrollTop = 0;
+  view.getBoundingClientRect();
+  view.style.transition = '';                     // ...then open from there
+  view.classList.add('open');
+  view.inert = false;
+  document.body.classList.add('viewing');
+  document.querySelector('header').inert = document.querySelector('main').inert = true;
+  history.pushState({sits: true}, '');
+  $('sitsClose').focus({preventScroll: true});
+}
+function closeSits() {
+  if (!view.classList.contains('open')) return;
+  view.style.setProperty('--from', panelClip());  // shrink back into the panel
+  view.classList.remove('open');
+  view.inert = true;
+  document.body.classList.remove('viewing');
+  document.querySelector('header').inert = document.querySelector('main').inert = false;
+  $('stats').focus({preventScroll: true});
+}
+$('stats').addEventListener('click', openSits);
+$('sitsClose').addEventListener('click', () => history.state?.sits ? history.back() : closeSits());
+addEventListener('popstate', closeSits);
+addEventListener('keydown', e => { if (e.key === 'Escape' && view.classList.contains('open')) $('sitsClose').click(); });
 
 // Backup: export the whole log as a file (the iPhone offers to save or share it).
 $('export').addEventListener('click', () => {
@@ -874,7 +1114,7 @@ $('installBtn').addEventListener('click', async () => {
 addEventListener('appinstalled', () => showInstall(false));
 
 // Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 28;
+const VERSION = 29;
 $('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {
