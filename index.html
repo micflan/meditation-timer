@@ -230,6 +230,9 @@ li{display:flex;justify-content:space-between;align-items:center;gap:12px;paddin
 /* ---------- Sitting mode (body.sitting while a sit is running or paused) ---------- */
 body{transition:background-color 1.2s ease}
 body.sitting{background:#000;overflow:hidden}
+/* During a sit, a tap away from the buttons dims the screen a step further
+   (see setDim). Taps pass straight through it, so the buttons always work. */
+#dimmer{position:fixed;inset:0;z-index:7;background:#000;opacity:0;pointer-events:none;transition:opacity .6s ease}
 #topStrip{transition:background-color 1.2s ease}
 body.sitting #topStrip{background:#000}
 /* Everything but the ring group fades out, then is hidden from taps and screen readers */
@@ -404,6 +407,7 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
 </section>
 
 <div id="topStrip" aria-hidden="true"></div>
+<div id="dimmer" aria-hidden="true"></div>
 <div id="screenProbe" aria-hidden="true"></div>
 
 <!-- Install guide: a bottom sheet shown in a browser (not in the installed app) until dismissed -->
@@ -723,9 +727,23 @@ function ownSummary() {
 // measure again, then animate from the old spot to the new one.
 let sitting = false;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
+// Dimming during a sit: each tap away from the buttons steps through these,
+// then back to none. The sit's end always clears it.
+const DIM = [0, .5, .75, 1];
+let dimStep = 0;
+function setDim(step) {
+  dimStep = step;
+  $('dimmer').style.opacity = DIM[step];
+}
+document.addEventListener('click', e => {
+  if (!sitting || e.target.closest('button, a, input, select, label, #update')) return;
+  setDim((dimStep + 1) % DIM.length);
+});
+
 function setSitting(on) {
   if (on === sitting) return;
   sitting = on;
+  if (!on) setDim(0);
   const el = $('focus');
   const before = el.getBoundingClientRect();
   document.body.classList.toggle('sitting', on);
@@ -1361,7 +1379,7 @@ $('installBtn').addEventListener('click', async () => {
 addEventListener('appinstalled', () => showInstall(false));
 
 // Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 56;
+const VERSION = 57;
 $('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {
