@@ -129,7 +129,10 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--glow)}
    Its row grows from 0 to its full height, so the page eases down. */
 #head{position:relative}
 h1 .name{line-height:24px}
-#statsBtn{position:absolute;top:-10px;right:-12px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+#statsBtn{position:absolute;top:-10px;right:-12px;z-index:1;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;
+  transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+/* Open: the chevron moves into the stats box's top right corner (see placeChevron) */
+#statsBtn[aria-expanded=true]{transform:translate(-14px,var(--chevY,0px))}
 #statsBtn svg{width:20px;height:20px;fill:none;stroke:var(--dim);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.7;transition:transform .35s ease}
 #statsBtn[aria-expanded=true] svg{transform:rotate(180deg)}
 #statsPanel{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;
@@ -237,7 +240,7 @@ body.sitting #focus{width:100%;max-width:1000px}
 body.sitting .foot{position:absolute;top:100%;left:0;right:0}
 /* Settings sit straight on the full-width dark band */
 #setup{margin:0 auto;padding:0;background:none;border-radius:0}
-@media(prefers-reduced-motion:reduce){#arc,#update,#install,#stop,body,#topStrip,header,main,#statsPanel,#statsBtn svg,#sitsView,#sitsView>*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){#arc,#update,#install,#stop,body,#topStrip,header,main,#statsPanel,#statsBtn svg,#sitsView,#sitsView>*,#statsBtn{transition:none!important}}
 </style>
 </head>
 <body>
@@ -254,7 +257,8 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
       </span>
       <span class="tag">meditation timer</span>
     </h1>
-    <!-- Stats: a small chevron by the name opens a panel under the heading -->
+    <!-- Stats: a small chevron by the name opens a panel under the heading,
+         then moves into the panel's corner to close it -->
     <button id="statsBtn" aria-expanded="false" aria-controls="statsPanel" aria-label="Show your stats">
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>
     </button>
@@ -806,7 +810,15 @@ function setStatsPanel(open) {
   $('statsPanel').classList.toggle('open', open);
   $('statsBtn').setAttribute('aria-expanded', open);
   $('statsBtn').setAttribute('aria-label', open ? 'Hide your stats' : 'Show your stats');
+  placeChevron();
 }
+// How far down the chevron moves to sit in the box's corner: the box's top
+// (20px below the panel's top) plus a little inset, less the chevron's own top.
+function placeChevron() {
+  const btn = $('statsBtn');
+  btn.style.setProperty('--chevY', ($('statsPanel').offsetTop + 20 + 4 - btn.offsetTop) + 'px');
+}
+addEventListener('resize', placeChevron);
 // The chevron opens and closes the panel; the choice is remembered on this
 // device for next time. (Closing the full Your sits view also folds the
 // panel away, but that isn't saved as a choice.)
@@ -1314,7 +1326,7 @@ $('installBtn').addEventListener('click', async () => {
 addEventListener('appinstalled', () => showInstall(false));
 
 // Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 51;
+const VERSION = 52;
 $('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {
