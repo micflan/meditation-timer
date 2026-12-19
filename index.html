@@ -384,11 +384,6 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
       </div>
     </section>
 
-    <section>
-      <h3>Options</h3>
-      <label><input id="peekOpt" type="checkbox" checked> Show stats briefly when the app opens</label>
-    </section>
-
     <p class="dim" id="version"></p>
     <button class="quiet" id="installShow" hidden style="padding:0;justify-self:start">How to install</button>
   </div>
@@ -803,27 +798,33 @@ function setStatsPanel(open) {
   $('statsBtn').setAttribute('aria-expanded', open);
   $('statsBtn').setAttribute('aria-label', open ? 'Hide your stats' : 'Show your stats');
 }
-$('statsBtn').addEventListener('click', () => { clearTimeout(peekTimer); setStatsPanel(!$('statsPanel').classList.contains('open')); });
-
-// On opening the app, show the stats for a moment, then tuck them away.
-// Skipped when there's nothing to show yet. Any tap on the chevron or the
-// panel cancels the automatic close.
-let peekTimer = 0;
-let peekOn = true;   // the Options switch in Your sits; saved on this device
-try { peekOn = localStorage.getItem('mbPeekStats') !== '0'; } catch (e) {}
-$('peekOpt').checked = peekOn;
-$('peekOpt').addEventListener('change', e => {
-  peekOn = e.target.checked;
-  try { localStorage.setItem('mbPeekStats', peekOn ? '1' : '0'); } catch (e) {}
+// The chevron opens and closes the panel; the choice is remembered on this
+// device for next time. (Closing the full Your sits view also folds the
+// panel away, but that isn't saved as a choice.)
+$('statsBtn').addEventListener('click', () => {
+  const open = !$('statsPanel').classList.contains('open');
+  setStatsPanel(open);
+  try { localStorage.setItem('mbStatsOpen', open ? '1' : '0'); } catch (e) {}
 });
-function peekStats() {
-  if (!sits.length || !peekOn) return;
-  peekTimer = setTimeout(() => {
-    setStatsPanel(true);
-    peekTimer = setTimeout(() => setStatsPanel(false), 2000);
-  }, 500);
+
+// On opening the app: the panel starts as it was last left. With no choice
+// saved yet, it starts open if the screen has room for it without pushing
+// the timer or Begin button off the first screen.
+function startStatsPanel() {
+  let saved = null;
+  try { saved = localStorage.getItem('mbStatsOpen'); } catch (e) {}
+  if (saved === '0') return;
+  const panel = $('statsPanel');
+  panel.style.transition = 'none';               // no animation on launch
+  setStatsPanel(true);
+  if (saved !== '1') {
+    // Does the first screen still fit? It grows past the screen's height if not.
+    const first = $('first');
+    if (first.offsetHeight > parseFloat(getComputedStyle(first).minHeight) + 1) setStatsPanel(false);
+  }
+  panel.getBoundingClientRect();
+  panel.style.transition = '';
 }
-$('stats').addEventListener('click', () => clearTimeout(peekTimer));
 
 /* =========================================================
    6. The log — saved on this phone (localStorage)
@@ -1285,7 +1286,7 @@ $('installBtn').addEventListener('click', async () => {
 addEventListener('appinstalled', () => showInstall(false));
 
 // Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 40;
+const VERSION = 41;
 $('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {
@@ -1315,7 +1316,7 @@ if ('serviceWorker' in navigator) {
 
 render();
 renderLog();
-peekStats();
+startStatsPanel();
 }
 </script>
 </body>
