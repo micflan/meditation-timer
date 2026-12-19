@@ -19,7 +19,7 @@ A quiet meditation timer that runs in the browser and installs to your phone's H
   - Preset sits show the current stage and its name.
 - **A clear dial**: a ring that empties clockwise, with a dot for each bell and a larger dot that travels with the time.
 - **Sitting mode**: while you sit, everything but the timer fades away and the screen goes black.
-- **Your sits**: tap the chevron by the name for the last 7 days and your streak; tap that panel for everything: total and average time, longest sit and streak, minutes each week, a calendar of the days you sat, the full list, export and import as a JSON file, and Clear log (asks first, with Undo).
+- **Your sits**: tap the chevron by the name for the last 7 days and your streak; tap that panel for everything: total and average time, longest sit and streak, minutes each week, a calendar of the days you sat, the full list, export and import as a JSON file (Import also reads Insight Timer's session export), and Clear log (asks first, with Undo).
 - **Works offline** once installed, and offers a one-tap reload when a new version is out.
 
 ## Install

@@ -340,7 +340,7 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
       <p class="dim" id="note"></p>
       <div class="row" style="justify-content:flex-start;margin-top:16px">
         <button class="pill" id="export">Export log</button>
-        <label style="cursor:pointer"><span class="btn">Import log</span><input id="import" type="file" accept="application/json,.json" hidden></label>
+        <label style="cursor:pointer"><span class="btn">Import log</span><input id="import" type="file" accept="application/json,.json,text/csv,.csv" hidden></label>
       </div>
       <!-- Clear log: asks first, and offers Undo until this view closes -->
       <div id="clearBox">
@@ -1014,7 +1014,6 @@ $('export').addEventListener('click', () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
-// Restore: merge a backup file into the log (sits already here are kept).
 // Clear log, after asking. The cleared sits are kept in memory so Undo can
 // bring them back, until the view closes or a new sit is logged.
 let cleared = null;
@@ -1041,17 +1040,61 @@ $('clearUndo').addEventListener('click', () => {
 });
 function forgetCleared() { if (cleared) { cleared = null; clearState(); } }
 
+// Insight Timer's session export (Settings › Features & Preferences ›
+// Session › Export Log), a CSV file like:
+//   Started At,Duration,Preset,Activity
+//   12/09/2026 15:23:30,0:32:13,,Meditation
+// Dates are month/day/year in local time; durations are h:m:s. Every
+// activity is kept (meditation, walking, prayer...); sessions under a
+// minute are skipped, as Just Bells doesn't log those either.
+function fromInsightTimer(text) {
+  const lines = text.trim().split(/\r?\n/);
+  const head = lines.shift().split(',').map(h => h.trim().toLowerCase());
+  const at = head.indexOf('started at'), dur = head.indexOf('duration');
+  if (at < 0 || dur < 0) throw new Error('not an Insight Timer log');
+  let short = 0;
+  const out = [];
+  for (const line of lines) {
+    const col = line.split(',');
+    const d = /^(\d+)\/(\d+)\/(\d+) (\d+):(\d+):(\d+)$/.exec(col[at]?.trim() || '');
+    const t = /^(\d+):(\d+):(\d+)$/.exec(col[dur]?.trim() || '');
+    if (!d || !t) continue;
+    const start = new Date(+d[3], d[1] - 1, +d[2], +d[4], +d[5], +d[6]).getTime();
+    const secs = t[1] * 3600 + t[2] * 60 + +t[3];
+    if (secs < 60) { short++; continue; }
+    const minutes = Math.round(secs / 60);
+    out.push({start, planned: minutes, minutes});
+  }
+  return {list: out, short};
+}
+
+// Restore: merge a backup file, or an Insight Timer export, into the log
+// (sits already here are kept, so importing twice adds nothing new).
 $('import').addEventListener('change', async e => {
   const file = e.target.files[0]; e.target.value = '';
   if (!file) return;
+  const text = await file.text();
+  let incoming, short = 0, from = '';
   try {
-    const incoming = JSON.parse(await file.text())
-      .filter(x => Number.isFinite(x.start) && Number.isFinite(x.minutes) && Number.isFinite(x.planned))
-      .map(x => ({start: x.start, planned: x.planned, minutes: x.minutes}));
-    const have = new Set(sits.map(x => x.start));
-    sits.push(...incoming.filter(x => !have.has(x.start)));
-    store(); renderLog();
-  } catch (err) { $('note').textContent = 'That file is not a log backup.'; }
+    if (text.trimStart().startsWith('[')) {
+      incoming = JSON.parse(text)
+        .filter(x => Number.isFinite(x.start) && Number.isFinite(x.minutes) && Number.isFinite(x.planned))
+        .map(x => ({start: x.start, planned: x.planned, minutes: x.minutes}));
+    } else {
+      ({list: incoming, short} = fromInsightTimer(text));
+      from = ' from Insight Timer';
+    }
+  } catch (err) {
+    $('note').textContent = 'That file is not a log backup or an Insight Timer export.';
+    return;
+  }
+  const have = new Set(sits.map(x => x.start));
+  const added = incoming.filter(x => !have.has(x.start));
+  sits.push(...added);
+  store(); renderLog();
+  $('note').textContent = `Added ${plural(added.length, 'sit')}${from}` +
+    (incoming.length > added.length ? `; ${incoming.length - added.length} already in your log` : '') +
+    (short ? `; ${short} under a minute skipped` : '') + '.';
 });
 
 /* =========================================================
@@ -1170,7 +1213,7 @@ $('installBtn').addEventListener('click', async () => {
 addEventListener('appinstalled', () => showInstall(false));
 
 // Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 31;
+const VERSION = 32;
 $('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {
