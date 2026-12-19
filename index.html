@@ -1044,28 +1044,29 @@ function forgetCleared() { if (cleared) { cleared = null; clearState(); } }
 // Session › Export Log), a CSV file like:
 //   Started At,Duration,Preset,Activity
 //   12/09/2026 15:23:30,0:32:13,,Meditation
-// Dates are month/day/year in local time; durations are h:m:s. Every
-// activity is kept (meditation, walking, prayer...); sessions under a
-// minute are skipped, as Just Bells doesn't log those either.
+// Dates are month/day/year in local time; durations are h:m:s. Only
+// Meditation sessions are kept (not Walking, Prayer and so on), and those
+// under a minute are skipped, as Just Bells doesn't log those either.
 function fromInsightTimer(text) {
   const lines = text.trim().split(/\r?\n/);
   const head = lines.shift().split(',').map(h => h.trim().toLowerCase());
-  const at = head.indexOf('started at'), dur = head.indexOf('duration');
+  const at = head.indexOf('started at'), dur = head.indexOf('duration'), act = head.indexOf('activity');
   if (at < 0 || dur < 0) throw new Error('not an Insight Timer log');
-  let short = 0;
+  let short = 0, other = 0;
   const out = [];
   for (const line of lines) {
     const col = line.split(',');
     const d = /^(\d+)\/(\d+)\/(\d+) (\d+):(\d+):(\d+)$/.exec(col[at]?.trim() || '');
     const t = /^(\d+):(\d+):(\d+)$/.exec(col[dur]?.trim() || '');
     if (!d || !t) continue;
+    if (act >= 0 && (col[act] || '').trim().toLowerCase() !== 'meditation') { other++; continue; }
     const start = new Date(+d[3], d[1] - 1, +d[2], +d[4], +d[5], +d[6]).getTime();
     const secs = t[1] * 3600 + t[2] * 60 + +t[3];
     if (secs < 60) { short++; continue; }
     const minutes = Math.round(secs / 60);
     out.push({start, planned: minutes, minutes});
   }
-  return {list: out, short};
+  return {list: out, short, other};
 }
 
 // Restore: merge a backup file, or an Insight Timer export, into the log
@@ -1074,14 +1075,14 @@ $('import').addEventListener('change', async e => {
   const file = e.target.files[0]; e.target.value = '';
   if (!file) return;
   const text = await file.text();
-  let incoming, short = 0, from = '';
+  let incoming, short = 0, other = 0, from = '';
   try {
     if (text.trimStart().startsWith('[')) {
       incoming = JSON.parse(text)
         .filter(x => Number.isFinite(x.start) && Number.isFinite(x.minutes) && Number.isFinite(x.planned))
         .map(x => ({start: x.start, planned: x.planned, minutes: x.minutes}));
     } else {
-      ({list: incoming, short} = fromInsightTimer(text));
+      ({list: incoming, short, other} = fromInsightTimer(text));
       from = ' from Insight Timer';
     }
   } catch (err) {
@@ -1094,7 +1095,8 @@ $('import').addEventListener('change', async e => {
   store(); renderLog();
   $('note').textContent = `Added ${plural(added.length, 'sit')}${from}` +
     (incoming.length > added.length ? `; ${incoming.length - added.length} already in your log` : '') +
-    (short ? `; ${short} under a minute skipped` : '') + '.';
+    (short ? `; ${short} under a minute skipped` : '') +
+    (other ? `; ${other} other ${other === 1 ? 'activity' : 'activities'} (not Meditation) skipped` : '') + '.';
 });
 
 /* =========================================================
@@ -1213,7 +1215,7 @@ $('installBtn').addEventListener('click', async () => {
 addEventListener('appinstalled', () => showInstall(false));
 
 // Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 32;
+const VERSION = 33;
 $('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {
