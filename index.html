@@ -21,7 +21,7 @@ html,body{height:100%;overscroll-behavior:none}
 html{touch-action:manipulation}   /* no double-tap zoom */
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,system-ui,sans-serif;overflow-x:clip}
 .band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left));padding-right:max(5vw,16px,env(safe-area-inset-right))}
-header.band{padding-top:max(24px,env(safe-area-inset-top))}
+header.band{padding-top:max(24px,env(safe-area-inset-top));padding-bottom:0}
 main.band{padding-bottom:max(40px,calc(env(safe-area-inset-bottom) + 24px));background:var(--deep)}
 /* First screen: exactly the screen's height (more if the stats panel is open).
    Free space goes equally above and below the timer group; nothing is enlarged. */
@@ -29,14 +29,16 @@ main.band{padding-bottom:max(40px,calc(env(safe-area-inset-bottom) + 24px));back
 /* Measures the whole screen in the Home Screen app (see fitFirstScreen) */
 #screenProbe{position:fixed;top:0;bottom:0;left:0;width:0;visibility:hidden;pointer-events:none}
 #focusBand{flex:1;display:flex;flex-direction:column;padding-top:16px;padding-bottom:max(0px,calc(env(safe-area-inset-bottom) - 20px))}
-#toSettings{align-self:center;display:flex;gap:6px;align-items:center;justify-content:center;width:72px;height:32px;padding:0;background:none;border:0;cursor:pointer}
-#toSettings i{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.45}
-#toSettings{color:var(--dim)}
+/* Three small dots: a quiet "more this way" (settings below, all your sits,
+   close Your sits) */
+.dots{display:flex;gap:6px;align-items:center;justify-content:center;color:var(--dim)}
+.dots i{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.45}
+#toSettings,#sitsClose{align-self:center;width:72px;height:32px}
 #focusBand>.wrap{flex:1;display:flex;flex-direction:column;justify-content:center;width:100%}
 .wrap{max-width:1000px;margin:0 auto}
 /* Heading: small accent name above a large, thin tagline (same weight as the timer digits) */
 h1{margin:0;font-weight:200;font-size:clamp(34px,9vw,48px);line-height:1.05;letter-spacing:-.01em}
-h1 .name{display:flex;align-items:center;gap:7px;margin-bottom:2px;font-size:16px;font-weight:600;letter-spacing:0;color:var(--glow)}
+h1 .name{display:flex;align-items:center;gap:7px;margin-bottom:2px;line-height:24px;font-size:16px;font-weight:600;letter-spacing:0;color:var(--glow)}
 h1 .name svg{width:16px;height:16px;fill:var(--glow)}
 h1 .tag{display:block}
 h2{font-weight:400;font-size:24px;margin:0 0 16px}
@@ -46,7 +48,6 @@ h2{font-weight:400;font-size:24px;margin:0 0 16px}
   transform:translateY(105%);visibility:hidden;transition:transform .45s cubic-bezier(.2,.7,.2,1),visibility 0s .45s}
 #install.show{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.2,.7,.2,1)}
 #install{touch-action:none;cursor:grab}   /* the sheet can be dragged; the page doesn't scroll under the finger */
-#install button{cursor:pointer}
 #install::before{content:"";justify-self:center;width:36px;height:5px;margin:-10px 0 2px;border-radius:3px;background:var(--ring)}
 body.sitting #install{transform:translateY(105%);visibility:hidden}
 #install h2{font-size:20px;line-height:1.25;margin:0}
@@ -63,6 +64,8 @@ p{margin:0}
 #dial svg{width:100%;height:100%;transform:rotate(-90deg)}
 #track{stroke:var(--ring)}
 #arc{stroke:var(--glow);transition:stroke-dashoffset .3s linear}
+#startMark{fill:var(--ink)}
+.tick{fill:var(--ink)}.tick.rung{fill:var(--ring)}
 #face{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
 #time{font-size:clamp(48px,14vw,84px);font-weight:200;line-height:1;font-variant-numeric:tabular-nums}
 #status{color:var(--dim);margin-top:8px}
@@ -75,6 +78,7 @@ p{margin:0}
    Each kind of control has its own look:
    main action · segmented choice · list choice · secondary (pill) · quiet text */
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.row.start{justify-content:flex-start}
 button,input{font:inherit;font-size:16px;color:var(--ink)}
 button{border:0;background:none;cursor:pointer;padding:0}
 button:focus-visible,input:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
@@ -92,7 +96,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--glow);outline-o
 #stop.on{max-height:44px;opacity:1;transform:none;visibility:visible;
   transition:max-height .5s ease .15s,opacity .5s ease .35s,transform .6s cubic-bezier(.2,.7,.2,1) .15s}
 
-/* Settings card */
+/* Settings: straight on the full-width dark band; the install sheet is a card */
+#setup{max-width:520px;margin:0 auto;display:grid;gap:24px}
 .card{max-width:520px;margin:28px auto 0;padding:20px;border-radius:20px;background:var(--deep);display:grid;gap:24px}
 h3{margin:0 0 8px;font-size:14px;font-weight:600;color:var(--dim)}
 
@@ -119,38 +124,35 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--glow)}
 #bells{display:grid;gap:8px;margin-top:8px}
 #splitBox{margin-top:14px}
 #marks{display:flex;flex-wrap:wrap;gap:8px}
-#addMark{justify-content:flex-start}
 .chip{display:inline-flex;align-items:center;gap:2px;min-height:36px;padding:0 4px 0 12px;border-radius:999px;background:var(--ring);font-size:14px}
 .chip button{min-width:32px;min-height:32px;color:var(--dim)}
+.chip.out{opacity:.5}
 .foot{max-width:420px;margin:16px auto 0;text-align:center;font-size:13px}
 
-/* ---------- Log ---------- */
-/* Stats panel: hidden under the heading until the chevron is tapped.
-   Its row grows from 0 to its full height, so the page eases down. */
+/* ---------- Stats strip ----------
+   Hidden under the heading until the chevron is tapped. Its row grows from
+   0 to its full height, so the page eases down. */
 #head{position:relative}
-h1 .name{line-height:24px}
 #statsBtn{position:absolute;top:-10px;right:-12px;z-index:1;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;
   transition:transform .45s cubic-bezier(.2,.7,.2,1)}
 /* Open: the chevron moves down into the stats strip's top right corner (see placeChevron) */
 #statsBtn[aria-expanded=true]{transform:translateY(var(--chevY,0px))}
 #statsBtn svg{width:20px;height:20px;fill:none;stroke:var(--dim);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.7;transition:transform .35s ease}
 #statsBtn[aria-expanded=true] svg{transform:rotate(180deg)}
-#statsPanel{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;
+#statsPanel{display:grid;grid-template-rows:0fr;margin-inline:calc(50% - 50vw);opacity:0;visibility:hidden;   /* edge to edge */
   transition:grid-template-rows .45s cubic-bezier(.2,.7,.2,1),opacity .3s ease,visibility 0s .45s}
 #statsPanel.open{grid-template-rows:1fr;opacity:1;visibility:visible;
   transition:grid-template-rows .45s cubic-bezier(.2,.7,.2,1),opacity .4s ease .1s}
-#statsPanel{margin-inline:calc(50% - 50vw)}   /* full width, edge to edge */
 #statsPanel>div{overflow:hidden}
 #stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 16px;width:100%;margin-top:20px;padding:16px max(5vw,16px,env(safe-area-inset-right)) 10px max(5vw,16px,env(safe-area-inset-left));border-radius:0;background:var(--deep);font-size:14px;line-height:1.35;text-align:left}
 .stat b{display:block;font-size:clamp(28px,7vw,40px);font-weight:200;line-height:1.1;color:var(--glow)}
 .stat>span{display:block}
-.moreHint{grid-column:1/-1;justify-self:center;margin-top:4px;display:flex;gap:6px;align-items:center;height:16px;color:var(--dim)}
-.moreHint i{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.45}
+.moreHint{grid-column:1/-1;justify-self:center;margin-top:4px;height:16px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* ---------- Your sits (full screen) ----------
-   Grows out of the stats panel: its clipping shrinks from the panel's
-   outline to the whole screen, and back again on close. */
+   Grows out of the stats strip: its clipping widens from the strip's
+   outline to the whole screen, and shrinks back again on close. */
 #sitsView{position:fixed;inset:0;z-index:8;overflow-y:auto;overscroll-behavior:none;background:var(--deep);
   visibility:hidden;clip-path:var(--from,inset(0 round 0));
   transition:clip-path .5s cubic-bezier(.2,.7,.2,1),visibility 0s .5s}
@@ -158,13 +160,14 @@ h1 .name{line-height:24px}
 #sitsView>*{opacity:0;transition:opacity .25s ease}
 #sitsView.open>*{opacity:1;transition:opacity .4s ease .15s}
 body.viewing{overflow:hidden}
-.svBar{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;
-  padding:max(16px,calc(env(safe-area-inset-top) + 10px)) max(5vw,16px) 10px;background:var(--deep)}
+/* Dots at the top centre close it (as does pulling down from the top) */
+.svBar{position:sticky;top:0;z-index:1;display:flex;flex-direction:column;
+  padding:calc(env(safe-area-inset-top) + 14px) max(5vw,16px) 10px;background:var(--deep)}
 .svBar h2{margin:0}
-/* Three dots at the top centre close the view (as does pulling down from the top) */
-.svBar{flex-direction:column;align-items:stretch;padding-top:calc(env(safe-area-inset-top) + 14px)}
-#sitsClose{order:-1;align-self:center;display:flex;gap:6px;align-items:center;justify-content:center;width:72px;height:32px;margin-bottom:2px;color:var(--dim)}
-#sitsClose i{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.45}
+#sitsClose{margin-bottom:2px}
+#ioRow{margin-top:16px}
+#ioRow label{cursor:pointer}
+#installShow{padding:0;justify-self:start}
 .svBody{max-width:640px;margin:0 auto;padding:8px max(5vw,16px) max(40px,calc(env(safe-area-inset-bottom) + 24px));display:grid;gap:32px}
 #tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(min-width:560px){#tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -199,16 +202,12 @@ body.viewing{overflow:hidden}
 #clearBox{margin-top:12px}
 #clear{padding:0}
 #clearAsk{display:grid;gap:10px;padding:14px 16px;border-radius:14px;background:var(--bg)}
-#clearAsk .row{justify-content:flex-start}
 .pill.warn{border-color:var(--glow);color:var(--glow)}
 #clearDone{display:flex;align-items:center;gap:4px;color:var(--dim)}
 #clearDone .quiet{color:var(--glow);padding:0 8px}
 ul{list-style:none;padding:0;margin:0}
 li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 #note{font-size:14px;margin-top:16px}
-.chip.out{opacity:.5}
-#startMark{fill:var(--ink)}
-.tick{fill:var(--ink)}.tick.rung{fill:var(--ring)}
 /* Update notification: slides up from the bottom */
 #update{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));max-width:480px;margin:0 auto;
   display:flex;align-items:center;gap:8px;padding:10px 10px 10px 18px;border-radius:16px;background:var(--ink);color:var(--deep);
@@ -244,8 +243,6 @@ body.sitting :is(header,main){opacity:0;visibility:hidden;transition:opacity .8s
 body.sitting #focusWrap{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:0 16px}
 body.sitting #focus{width:100%;max-width:1000px}
 body.sitting .foot{position:absolute;top:100%;left:0;right:0}
-/* Settings sit straight on the full-width dark band */
-#setup{margin:0 auto;padding:0;background:none;border-radius:0}
 @media(prefers-reduced-motion:reduce){#arc,#update,#install,#stop,body,#topStrip,header,main,#statsPanel,#statsBtn svg,#sitsView,#sitsView>*,#statsBtn{transition:none!important}}
 </style>
 </head>
@@ -253,7 +250,7 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
 
 <!-- The first screen: heading and timer fill it exactly; the settings start below -->
 <div id="first">
-<header class="band" style="padding-bottom:0">
+<header class="band">
   <div class="wrap" id="head">
     <h1>
       <span class="name">
@@ -263,8 +260,8 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
       </span>
       <span class="tag">meditation timer</span>
     </h1>
-    <!-- Stats: a small chevron by the name opens a panel under the heading,
-         then moves into the panel's corner to close it -->
+    <!-- Stats: a small chevron by the name opens a strip under the heading,
+         and moves down into the strip's corner to close it again -->
     <button id="statsBtn" aria-expanded="false" aria-controls="statsPanel" aria-label="Show your stats">
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>
     </button>
@@ -273,7 +270,7 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
         <span class="stat"><b id="sWeek">0</b><span class="dim">mins, 7 days</span></span>
         <span class="stat"><b id="sCount">0</b><span class="dim">sits, 7 days</span></span>
         <span class="stat"><b id="sStreak">0</b><span class="dim">day streak</span></span>
-        <span class="moreHint"><i></i><i></i><i></i><span class="sr">All your sits</span></span>
+        <span class="moreHint dots"><i></i><i></i><i></i><span class="sr">All your sits</span></span>
       </button>
     </div></div>
 
@@ -312,13 +309,13 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
     </div></div>
   </div>
   <!-- Hint that the settings are below; tap to scroll down to them. -->
-  <button id="toSettings" aria-label="Show settings"><i></i><i></i><i></i></button>
+  <button id="toSettings" class="dots" aria-label="Show settings"><i></i><i></i><i></i></button>
 </div>
 </div>
 
 <main class="band">
   <div class="wrap">
-    <div id="setup" class="card">
+    <div id="setup">
       <section>
         <h3>Length (minutes)</h3>
         <div class="seg" id="presets" role="group" aria-label="Length in minutes"></div>
@@ -338,7 +335,7 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
         <div id="bells">
           <label><input id="mid" type="checkbox" checked> Bell at halfway</label>
           <div id="marks"></div>
-          <form class="row" id="addMark">
+          <form class="row start" id="addMark">
             <label for="markIn">Bell at <input class="num" id="markIn" type="number" min="1" max="179" inputmode="numeric"> min</label>
             <button class="pill" type="submit">Add</button>
           </form>
@@ -348,11 +345,11 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
   </div>
 </main>
 
-<!-- Your sits: opens full-screen from the stats panel -->
+<!-- Your sits: opens full-screen from the stats strip -->
 <section id="sitsView" aria-labelledby="sitsTitle" role="dialog" aria-modal="true" inert>
   <div class="svBar">
+    <button id="sitsClose" class="dots" aria-label="Close"><i></i><i></i><i></i></button>
     <h2 id="sitsTitle">Your sits</h2>
-    <button id="sitsClose" aria-label="Close"><i></i><i></i><i></i></button>
   </div>
   <div class="svBody">
     <div id="tiles"></div>
@@ -375,9 +372,9 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
       <ul id="list"></ul>
       <button class="quiet" id="more" hidden>Show more</button>
       <p class="dim" id="note"></p>
-      <div class="row" style="justify-content:flex-start;margin-top:16px">
+      <div class="row start" id="ioRow">
         <button class="pill" id="export">Export log</button>
-        <label style="cursor:pointer"><span class="btn">Import log</span><input id="import" type="file" accept="application/json,.json,text/csv,.csv" hidden></label>
+        <label><span class="btn">Import log</span><input id="import" type="file" accept="application/json,.json,text/csv,.csv" hidden></label>
         <button id="importInfoBtn" aria-expanded="false" aria-controls="importInfo" aria-label="What can I import?">
           <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6.2v.1"/></svg>
         </button>
@@ -392,7 +389,7 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
         <button class="quiet" id="clear">Clear log</button>
         <div id="clearAsk" hidden>
           <p>Delete all <b id="clearN"></b> from this phone? Export first if you want a copy.</p>
-          <div class="row">
+          <div class="row start">
             <button class="pill warn" id="clearYes">Delete all</button>
             <button class="quiet" id="clearNo">Cancel</button>
           </div>
@@ -402,7 +399,7 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
     </section>
 
     <p class="dim" id="version"></p>
-    <button class="quiet" id="installShow" hidden style="padding:0;justify-self:start">How to install</button>
+    <button class="quiet" id="installShow" hidden>How to install</button>
   </div>
 </section>
 
@@ -415,7 +412,7 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
   <h2 id="installTitle">Add Just Bells to your Home Screen</h2>
   <p class="dim">It opens full-screen and works offline. Best done before your first sit.</p>
   <ol id="installSteps"></ol>
-  <div class="row" style="justify-content:flex-start">
+  <div class="row start">
     <button class="main" id="installBtn" hidden>Install</button>
     <button class="pill" id="installLater">Not now</button>
   </div>
@@ -436,7 +433,8 @@ const PRESETS = [15, 20, 30, 40, 45, 50, 60];  // minutes shown as buttons
 const WARMS = [[0, 'Off'], [15, '15s'], [30, '30s'], [60, '1m'], [120, '2m'], [180, '3m'], [300, '5m']];
 
 // Bell patterns. A preset splits the sit into stages in these proportions:
-// Metta Bhavana is five equal stages; Mindfulness of Breathing is 1:1:2:2.
+// Metta Bhavana is five equal stages; Mindfulness of Breathing is four,
+// split as chosen in BREATH_SPLITS.
 const PATTERNS = {
   custom: {name: 'Your own bells'},
   metta:  {name: 'Metta Bhavana', parts: [1, 1, 1, 1, 1],
@@ -454,6 +452,8 @@ const BREATH_SPLITS = {
 };
 const CIRC = 282.7;                            // circumference of the ring (2 × π × 45)
 const $ = id => document.getElementById(id);
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+              (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);   // iPads report as Mac
 
 // Everything the timer needs to know lives in this one object.
 let state = {
@@ -470,8 +470,9 @@ let state = {
   marks: [],          // extra bells: minutes into the sit, e.g. [10, 25]
   rung: new Set()     // bell times (ms into the sit) already rung this sit
 };
+const isBusy = () => state.status === 'running' || state.status === 'paused';   // a sit is under way
 
-// Remember the chosen length between visits (just a convenience).
+// Remember the chosen settings between visits.
 try {
   const saved = JSON.parse(localStorage.getItem('medSettings') || '{}');
   if (saved.minutes) state.minutes = saved.minutes;
@@ -578,8 +579,7 @@ function ringOnSilent(on) {
     try { navigator.audioSession.type = on ? 'playback' : 'auto'; } catch (e) {}
     return;
   }
-  if (!/iPhone|iPad|iPod/.test(navigator.userAgent) &&
-      !(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return;   // only iOS needs the workaround
+  if (!isIOS) return;                          // only iOS needs the workaround
   if (on) {
     if (!silentPlayer) {
       silentPlayer = new Audio(silentWav());
@@ -632,7 +632,7 @@ function finish(completed) {
   // Back to normal audio once the closing bells have faded (about 17 s),
   // unless another sit has started by then.
   silentOffTimer = setTimeout(() => {
-    if (state.status !== 'running' && state.status !== 'paused') ringOnSilent(false);
+    if (!isBusy()) ringOnSilent(false);
   }, completed ? 18000 : 0);
   render();
 }
@@ -663,7 +663,7 @@ function fmt(ms) {
 }
 function render() {
   const total = state.minutes * 60000;
-  const busy = state.status === 'running' || state.status === 'paused';
+  const busy = isBusy();
   const left = state.status === 'running' ? state.endAt - Date.now()
              : state.status === 'paused' ? state.left
              : state.status === 'done' ? 0 : total;
@@ -794,14 +794,19 @@ function addMarks(list) {
   saveSettings(); render();
 }
 
+function setMinutes(m) {
+  state.minutes = m;
+  if (state.status === 'done') state.status = 'idle';
+  saveSettings(); render();
+}
 $('presets').innerHTML = PRESETS.map(m => `<button data-m="${m}">${m}</button>`).join('');
 $('presets').addEventListener('click', e => {
   const m = +e.target.closest('button')?.dataset.m;
-  if (m) { state.minutes = m; if (state.status === 'done') state.status = 'idle'; saveSettings(); render(); }
+  if (m) setMinutes(m);
 });
 $('custom').addEventListener('change', e => {
   const m = Math.round(+e.target.value);
-  if (m >= 1 && m <= 180) { state.minutes = m; if (state.status === 'done') state.status = 'idle'; saveSettings(); render(); }
+  if (m >= 1 && m <= 180) setMinutes(m);
 });
 $('mid').addEventListener('change', e => { state.midBell = e.target.checked; saveSettings(); render(); });
 $('addMark').addEventListener('submit', e => {
@@ -876,9 +881,8 @@ function placeChevron() {
   btn.style.setProperty('--chevY', ($('statsPanel').offsetTop + 20 + 4 - btn.offsetTop) + 'px');
 }
 addEventListener('resize', placeChevron);
-// The chevron opens and closes the panel; the choice is remembered on this
-// device for next time. (Closing the full Your sits view also folds the
-// panel away, but that isn't saved as a choice.)
+// The chevron opens and closes the strip; the choice is remembered on this
+// device for next time.
 $('statsBtn').addEventListener('click', () => {
   const open = !$('statsPanel').classList.contains('open');
   setStatsPanel(open);
@@ -903,6 +907,34 @@ function startStatsPanel() {
   panel.getBoundingClientRect();
   panel.style.transition = '';
 }
+
+/* ---------------------------------------------------------
+   Scrolling. The dots at the foot of the first screen scroll
+   down to the settings, or back up if you're already down
+   there: a gentle glide, slower than the browser's own.
+   --------------------------------------------------------- */
+let scrollAnim = 0;
+function glideTo(y, ms = 900) {
+  cancelAnimationFrame(scrollAnim);
+  const from = scrollY, to = Math.max(0, Math.min(y, document.documentElement.scrollHeight - innerHeight));
+  const t0 = performance.now();
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;   // ease in and out
+  const step = now => {
+    const t = Math.min(1, (now - t0) / ms);
+    scrollTo(0, from + (to - from) * ease(t));
+    if (t < 1) scrollAnim = requestAnimationFrame(step);
+  };
+  scrollAnim = requestAnimationFrame(step);
+}
+$('toSettings').addEventListener('click', () => {
+  const down = scrollY > innerHeight / 3;
+  glideTo(down ? 0 : document.querySelector('main').offsetTop);
+});
+// A finger on the screen takes over from a glide in progress.
+addEventListener('touchstart', () => cancelAnimationFrame(scrollAnim), {passive: true});
+addEventListener('wheel', () => cancelAnimationFrame(scrollAnim), {passive: true});
+// Safari ignores user-scalable=no, so stop pinch-zoom directly.
+for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, e => e.preventDefault());
 
 /* =========================================================
    6. The log — saved on this phone (localStorage)
@@ -993,7 +1025,7 @@ function renderLog() {
   }));
   $('more').hidden = sits.length <= listShown;
   $('note').textContent = sits.length ? '' : 'No sits yet. Your first one will appear here.';
-  if (typeof clearState === 'function' && $('clearAsk').hidden) clearState();
+  if ($('clearAsk').hidden) clearState();
 }
 $('more').addEventListener('click', () => { listShown += 30; renderLog(); });
 
@@ -1092,7 +1124,7 @@ function renderCalendar() {
 
 /* ---------------------------------------------------------
    Opening and closing the full view. It grows out of the stats
-   panel: the clipping starts at the panel's outline and opens
+   strip: the clipping starts at the strip's outline and opens
    to the whole screen. Back (on Android) closes it too.
    --------------------------------------------------------- */
 const view = $('sitsView');
@@ -1114,36 +1146,11 @@ function openSits() {
   history.pushState({sits: true}, '');
   $('sitsClose').focus({preventScroll: true});
 }
-// Closing shrinks the full view back into the small panel it opened from,
-// which stays open.
-// The dots scroll down to the settings, or back up if you're already
-// down there. A gentle, slower scroll than the browser's own.
-let scrollAnim = 0;
-function glideTo(y, ms = 900) {
-  cancelAnimationFrame(scrollAnim);
-  const from = scrollY, to = Math.max(0, Math.min(y, document.documentElement.scrollHeight - innerHeight));
-  const t0 = performance.now();
-  const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;   // ease in and out
-  const step = now => {
-    const t = Math.min(1, (now - t0) / ms);
-    scrollTo(0, from + (to - from) * ease(t));
-    if (t < 1) scrollAnim = requestAnimationFrame(step);
-  };
-  scrollAnim = requestAnimationFrame(step);
-}
-$('toSettings').addEventListener('click', () => {
-  const down = scrollY > innerHeight / 3;
-  glideTo(down ? 0 : document.querySelector('main').offsetTop);
-});
-// A finger on the screen takes over from a glide in progress.
-addEventListener('touchstart', () => cancelAnimationFrame(scrollAnim), {passive: true});
-addEventListener('wheel', () => cancelAnimationFrame(scrollAnim), {passive: true});
-// Safari ignores user-scalable=no, so stop pinch-zoom directly.
-for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, e => e.preventDefault());
-
+// Closing shrinks the full view back into the strip it opened from, which
+// stays open. Undo for a cleared log isn't offered after this.
 function closeSits() {
   if (!view.classList.contains('open')) return;
-  forgetCleared();
+  cleared = null;
   clearState();
   view.style.setProperty('--from', panelClip());
   view.classList.remove('open');
@@ -1229,7 +1236,6 @@ $('importInfoBtn').addEventListener('click', () => {
   $('importInfo').hidden = !open;
   $('importInfoBtn').setAttribute('aria-expanded', open);
 });
-function forgetCleared() { if (cleared) { cleared = null; clearState(); } }
 
 // Insight Timer's session export (Settings › Features & Preferences ›
 // Session › Export Log), a CSV file like:
@@ -1300,8 +1306,7 @@ let dismissed = false;       // "Not now" tapped: ask again next launch
 let reloading = false;       // only reload when the person asked to
 
 function showUpdate() {
-  const busy = state.status === 'running' || state.status === 'paused';
-  const show = !!waiting && !dismissed && !busy;
+  const show = !!waiting && !dismissed && !isBusy();
   const el = $('update');
   if (el.classList.contains('show') === show) return;
   el.classList.toggle('show', show);
@@ -1330,8 +1335,6 @@ function fitFirstScreen() {
 }
 fitFirstScreen();
 addEventListener('resize', fitFirstScreen);
-const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-              (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);   // iPads report as Mac
 const isAndroid = /Android/.test(navigator.userAgent);
 const shareIcon = '<svg class="ico" viewBox="0 0 20 20" aria-label="Share"><path d="M10 2v11M6 6l4-4 4 4M5 9H4v9h12V9h-1"/></svg>';
 const STEPS = isIOS ? [
@@ -1396,9 +1399,7 @@ $('installLater').addEventListener('click', dismissInstall);
   sheet.addEventListener('pointerup', release);
   sheet.addEventListener('pointercancel', release);
 }
-$('installShow').addEventListener('click', () => {
-  showInstall(true);
-});
+$('installShow').addEventListener('click', () => showInstall(true));
 
 // Chrome on Android (and desktop) can install directly: keep its offer for our button.
 let installOffer = null;
@@ -1417,7 +1418,7 @@ $('installBtn').addEventListener('click', async () => {
 addEventListener('appinstalled', () => showInstall(false));
 
 // Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 60;
+const VERSION = 61;
 $('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {
