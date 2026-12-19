@@ -745,12 +745,12 @@ $('go').addEventListener('click', () => {
   else begin();
 });
 $('stop').addEventListener('click', () => finish(false));
-$('statsBtn').addEventListener('click', () => {
-  const open = !$('statsPanel').classList.contains('open');
+function setStatsPanel(open) {
   $('statsPanel').classList.toggle('open', open);
   $('statsBtn').setAttribute('aria-expanded', open);
   $('statsBtn').setAttribute('aria-label', open ? 'Hide your stats' : 'Show your stats');
-});
+}
+$('statsBtn').addEventListener('click', () => setStatsPanel(!$('statsPanel').classList.contains('open')));
 
 /* =========================================================
    6. The log — saved on this phone (localStorage)
@@ -961,14 +961,22 @@ function openSits() {
   history.pushState({sits: true}, '');
   $('sitsClose').focus({preventScroll: true});
 }
+// Closing also folds the small panel away. That happens at once, hidden
+// behind the full view, which then shrinks into the chevron.
 function closeSits() {
   if (!view.classList.contains('open')) return;
-  view.style.setProperty('--from', panelClip());  // shrink back into the panel
+  const panel = $('statsPanel');
+  panel.style.transition = 'none';
+  setStatsPanel(false);
+  panel.getBoundingClientRect();
+  panel.style.transition = '';
+  const r = $('statsBtn').getBoundingClientRect();
+  view.style.setProperty('--from', `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round 22px)`);
   view.classList.remove('open');
   view.inert = true;
   document.body.classList.remove('viewing');
   document.querySelector('header').inert = document.querySelector('main').inert = false;
-  $('stats').focus({preventScroll: true});
+  $('statsBtn').focus({preventScroll: true});
 }
 $('stats').addEventListener('click', openSits);
 $('sitsClose').addEventListener('click', () => history.state?.sits ? history.back() : closeSits());
@@ -1114,7 +1122,7 @@ $('installBtn').addEventListener('click', async () => {
 addEventListener('appinstalled', () => showInstall(false));
 
 // Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 29;
+const VERSION = 30;
 $('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {
