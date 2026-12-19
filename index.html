@@ -782,7 +782,20 @@ function setStatsPanel(open) {
   $('statsBtn').setAttribute('aria-expanded', open);
   $('statsBtn').setAttribute('aria-label', open ? 'Hide your stats' : 'Show your stats');
 }
-$('statsBtn').addEventListener('click', () => setStatsPanel(!$('statsPanel').classList.contains('open')));
+$('statsBtn').addEventListener('click', () => { clearTimeout(peekTimer); setStatsPanel(!$('statsPanel').classList.contains('open')); });
+
+// On opening the app, show the stats for a moment, then tuck them away.
+// Skipped when there's nothing to show yet. Any tap on the chevron or the
+// panel cancels the automatic close.
+let peekTimer = 0;
+function peekStats() {
+  if (!sits.length) return;
+  peekTimer = setTimeout(() => {
+    setStatsPanel(true);
+    peekTimer = setTimeout(() => setStatsPanel(false), 3000);
+  }, 500);
+}
+$('stats').addEventListener('click', () => clearTimeout(peekTimer));
 
 /* =========================================================
    6. The log — saved on this phone (localStorage)
@@ -1233,7 +1246,7 @@ $('installBtn').addEventListener('click', async () => {
 addEventListener('appinstalled', () => showInstall(false));
 
 // Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 35;
+const VERSION = 36;
 $('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {
@@ -1263,6 +1276,7 @@ if ('serviceWorker' in navigator) {
 
 render();
 renderLog();
+peekStats();
 }
 </script>
 </body>
