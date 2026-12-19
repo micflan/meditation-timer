@@ -17,17 +17,22 @@ A quiet meditation timer that runs in the browser and installs to your phone's H
   - **Metta Bhavana**: five equal stages.
   - **Mindfulness of Breathing**: four stages, equal or with the last two twice as long.
   - Preset sits show the current stage and its name.
+- **Rings on silent**: on iPhone the bells sound even with the silent switch on (starting a sit pauses other audio, such as a podcast).
 - **A clear dial**: a ring that empties clockwise, with a dot for each bell and a larger dot that travels with the time.
-- **Sitting mode**: while you sit, everything but the timer fades away and the screen goes black. Tap anywhere but the buttons to dim the timer too: 50%, 75%, fully dark, then back. When it’s fully dark, a tap on a button only brings the light back.
-- **Your sits**: tap the chevron by the name for the last 7 days and your streak; tap that panel for everything: total and average time, longest sit and streak, minutes each week, a calendar of the days you sat, the full list, export and import as a JSON file (Import also reads Insight Timer's session export, keeping its Meditation sessions), and Clear log (asks first, with Undo).
-- **Works offline** once installed, and offers a one-tap reload when a new version is out.
+- **One calm screen**: the timer and Begin fill the first screen; the settings sit below. The three dots at the bottom scroll down to them and back up. Picking a meditation brings its own options into view.
+- **Sitting mode**: while you sit, everything but the timer fades away and the screen goes black. Tap anywhere but the buttons to dim the timer too: 50%, 75%, fully dark, then back. When it's fully dark, a tap on a button only brings the light back.
+- **Your stats at a glance**: the chevron by the name opens a strip with your minutes and sits in the last 7 days and your day streak. It starts open if the screen has room, and remembers whether you leave it open or closed.
+- **Your sits**: tap the strip for the full view: total, average and longest sit, current and longest streak, days sat, minutes each week (12 weeks), a calendar of the days you sat (20 weeks), and every sit, each removable. Close it with the dots at the top, or pull down from the top.
+  - **Export** the log as a JSON file, and **Import** it again on another device. Import also reads Insight Timer's session export (Settings › Features & Preferences › Session › Export Log), keeping its Meditation sessions. Sits already in the log are skipped.
+  - **Clear log** asks first, and offers Undo until you close the view.
+- **Works offline** once installed, and offers a one-tap reload when a new version is out (never during a sit).
 
 ## Install
 
 - **iPhone / iPad:** open the link in Safari, tap **Share**, then **Add to Home Screen**.
 - **Android:** open the link in Chrome and tap **Install**, or choose **Add to Home screen** from the ⋮ menu.
 
-The page shows these steps itself on a first visit.
+The page shows these steps itself on a first visit, and, until it’s installed, from **How to install** at the bottom of Your sits.
 
 **Keep the app open while you sit.** The app asks the phone to keep the screen on during a sit (on iPhone this works in the Home Screen app from iOS 18.4). If you lock the phone or switch apps, the phone pauses the app and the bells wait until you come back.
 
