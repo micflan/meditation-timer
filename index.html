@@ -172,6 +172,11 @@ body.viewing{overflow:hidden}
 .legend i{width:11px;height:11px;border-radius:3px}
 .legend i:first-child{margin-left:4px}.legend i:last-child{margin-right:4px}
 #more{padding:0;margin-top:4px}
+#importInfoBtn{width:40px;height:40px;display:grid;place-items:center;border-radius:50%}
+#importInfoBtn svg{width:20px;height:20px;fill:none;stroke:var(--dim);stroke-width:1.6;stroke-linecap:round}
+#importInfoBtn[aria-expanded=true] svg{stroke:var(--glow)}
+#importInfo{display:grid;gap:8px;margin-top:10px;padding:14px 16px;border-radius:14px;background:var(--bg);font-size:15px;line-height:1.45}
+#importInfo b{font-weight:600}
 #clearBox{margin-top:12px}
 #clear{padding:0}
 #clearAsk{display:grid;gap:10px;padding:14px 16px;border-radius:14px;background:var(--bg)}
@@ -341,6 +346,14 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
       <div class="row" style="justify-content:flex-start;margin-top:16px">
         <button class="pill" id="export">Export log</button>
         <label style="cursor:pointer"><span class="btn">Import log</span><input id="import" type="file" accept="application/json,.json,text/csv,.csv" hidden></label>
+        <button id="importInfoBtn" aria-expanded="false" aria-controls="importInfo" aria-label="What can I import?">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6.2v.1"/></svg>
+        </button>
+      </div>
+      <div id="importInfo" hidden>
+        <p><b>Either kind of file will work:</b> a Just Bells backup (from Export log), or an Insight Timer session export.</p>
+        <p>In Insight Timer, open the menu, then <b>Settings › Features &amp; Preferences › Session › Export Log</b>. It emails you a CSV file: save it to Files, then choose it here.</p>
+        <p class="dim">Only Meditation sessions are added, and sits already in your log are skipped.</p>
       </div>
       <!-- Clear log: asks first, and offers Undo until this view closes -->
       <div id="clearBox">
@@ -1038,6 +1051,11 @@ $('clearUndo').addEventListener('click', () => {
   cleared = null;
   store(); renderLog(); clearState();
 });
+$('importInfoBtn').addEventListener('click', () => {
+  const open = $('importInfo').hidden;
+  $('importInfo').hidden = !open;
+  $('importInfoBtn').setAttribute('aria-expanded', open);
+});
 function forgetCleared() { if (cleared) { cleared = null; clearState(); } }
 
 // Insight Timer's session export (Settings › Features & Preferences ›
@@ -1215,7 +1233,7 @@ $('installBtn').addEventListener('click', async () => {
 addEventListener('appinstalled', () => showInstall(false));
 
 // Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 33;
+const VERSION = 34;
 $('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {
