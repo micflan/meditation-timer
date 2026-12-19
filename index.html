@@ -172,6 +172,13 @@ body.viewing{overflow:hidden}
 .legend i{width:11px;height:11px;border-radius:3px}
 .legend i:first-child{margin-left:4px}.legend i:last-child{margin-right:4px}
 #more{padding:0;margin-top:4px}
+#clearBox{margin-top:12px}
+#clear{padding:0}
+#clearAsk{display:grid;gap:10px;padding:14px 16px;border-radius:14px;background:var(--bg)}
+#clearAsk .row{justify-content:flex-start}
+.pill.warn{border-color:var(--glow);color:var(--glow)}
+#clearDone{display:flex;align-items:center;gap:4px;color:var(--dim)}
+#clearDone .quiet{color:var(--glow);padding:0 8px}
 ul{list-style:none;padding:0;margin:0}
 li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 #note{font-size:14px;margin-top:16px}
@@ -335,10 +342,22 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
         <button class="pill" id="export">Export log</button>
         <label style="cursor:pointer"><span class="btn">Import log</span><input id="import" type="file" accept="application/json,.json" hidden></label>
       </div>
+      <!-- Clear log: asks first, and offers Undo until this view closes -->
+      <div id="clearBox">
+        <button class="quiet" id="clear">Clear log</button>
+        <div id="clearAsk" hidden>
+          <p>Delete all <b id="clearN"></b> from this phone? Export first if you want a copy.</p>
+          <div class="row">
+            <button class="pill warn" id="clearYes">Delete all</button>
+            <button class="quiet" id="clearNo">Cancel</button>
+          </div>
+        </div>
+        <p id="clearDone" hidden>Log cleared. <button class="quiet" id="clearUndo">Undo</button></p>
+      </div>
     </section>
 
     <p class="dim" id="version"></p>
-    <button class="quiet" id="installShow" hidden style="padding:0">How to install</button>
+    <button class="quiet" id="installShow" hidden style="padding:0;justify-self:start">How to install</button>
   </div>
 </section>
 
@@ -768,7 +787,7 @@ function store() {
   try { localStorage.setItem(KEY, JSON.stringify(sits)); }
   catch (e) { $('note').textContent = 'That sit could not be saved: storage is full or unavailable.'; }
 }
-function logSit(sit) { sits.push(sit); store(); renderLog(); }
+function logSit(sit) { cleared = null; sits.push(sit); store(); renderLog(); }
 function removeSit(s) { sits = sits.filter(x => x !== s); store(); renderLog(); }
 
 function dayKey(ms) {                        // local date, e.g. "2026-12-17"
@@ -841,6 +860,7 @@ function renderLog() {
   }));
   $('more').hidden = sits.length <= listShown;
   $('note').textContent = sits.length ? '' : 'No sits yet. Your first one will appear here.';
+  if (typeof clearState === 'function' && $('clearAsk').hidden) clearState();
 }
 $('more').addEventListener('click', () => { listShown += 30; renderLog(); });
 
@@ -965,6 +985,8 @@ function openSits() {
 // behind the full view, which then shrinks into the chevron.
 function closeSits() {
   if (!view.classList.contains('open')) return;
+  forgetCleared();
+  clearState();
   const panel = $('statsPanel');
   panel.style.transition = 'none';
   setStatsPanel(false);
@@ -993,6 +1015,32 @@ $('export').addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
 // Restore: merge a backup file into the log (sits already here are kept).
+// Clear log, after asking. The cleared sits are kept in memory so Undo can
+// bring them back, until the view closes or a new sit is logged.
+let cleared = null;
+function clearState(ask = false) {
+  $('clear').hidden = ask || !sits.length || !!cleared;
+  $('clearAsk').hidden = !ask;
+  $('clearDone').hidden = !cleared;
+}
+$('clear').addEventListener('click', () => {
+  $('clearN').textContent = plural(sits.length, 'sit');
+  clearState(true);
+  $('clearNo').focus();
+});
+$('clearNo').addEventListener('click', () => clearState());
+$('clearYes').addEventListener('click', () => {
+  cleared = sits; sits = []; listShown = 20;
+  store(); renderLog(); clearState();
+});
+$('clearUndo').addEventListener('click', () => {
+  const have = new Set(sits.map(x => x.start));   // keep any sit logged since
+  sits.push(...cleared.filter(x => !have.has(x.start)));
+  cleared = null;
+  store(); renderLog(); clearState();
+});
+function forgetCleared() { if (cleared) { cleared = null; clearState(); } }
+
 $('import').addEventListener('change', async e => {
   const file = e.target.files[0]; e.target.value = '';
   if (!file) return;
@@ -1122,7 +1170,7 @@ $('installBtn').addEventListener('click', async () => {
 addEventListener('appinstalled', () => showInstall(false));
 
 // Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 30;
+const VERSION = 31;
 $('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {
