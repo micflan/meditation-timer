@@ -27,7 +27,10 @@ main.band{padding-bottom:max(40px,calc(env(safe-area-inset-bottom) + 24px));back
 #first{min-height:100vh;min-height:100svh;min-height:var(--screen,100svh);display:flex;flex-direction:column}
 /* Measures the whole screen in the Home Screen app (see fitFirstScreen) */
 #screenProbe{position:fixed;top:0;bottom:0;left:0;width:0;visibility:hidden;pointer-events:none}
-#focusBand{flex:1;display:flex;flex-direction:column;padding-top:16px;padding-bottom:max(24px,env(safe-area-inset-bottom))}
+#focusBand{flex:1;display:flex;flex-direction:column;padding-top:16px;padding-bottom:env(safe-area-inset-bottom)}
+#toSettings{align-self:center;display:flex;gap:6px;align-items:center;justify-content:center;width:64px;height:40px;margin-top:4px;padding:0;background:none;border:0;cursor:pointer}
+#toSettings i{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.45}
+#toSettings{color:var(--dim)}
 #focusBand>.wrap{flex:1;display:flex;flex-direction:column;justify-content:center;width:100%}
 .wrap{max-width:1000px;margin:0 auto}
 /* Heading: small accent name above a large, thin tagline (same weight as the timer digits) */
@@ -222,6 +225,7 @@ body.sitting{background:#000;overflow:hidden}
 body.sitting #topStrip{background:#000}
 /* Everything but the ring group fades out, then is hidden from taps and screen readers */
 header,main{transition:opacity .8s ease,visibility 0s}
+body.sitting #toSettings{opacity:0;visibility:hidden}
 body.sitting :is(header,main){opacity:0;visibility:hidden;transition:opacity .8s ease,visibility 0s .8s}
 #focus{position:relative}
 /* The group is centred on screen; the warning hangs below it, outside the centring */
@@ -294,6 +298,8 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
     <p class="dim foot">Keep the app open with the screen on: your phone may pause the app when the screen locks, and the bells would wait.</p>
     </div></div>
   </div>
+  <!-- Hint that the settings are below; tap to scroll down to them. -->
+  <button id="toSettings" aria-label="Show settings"><i></i><i></i><i></i></button>
 </div>
 </div>
 
@@ -1036,19 +1042,15 @@ function openSits() {
   history.pushState({sits: true}, '');
   $('sitsClose').focus({preventScroll: true});
 }
-// Closing also folds the small panel away. That happens at once, hidden
-// behind the full view, which then shrinks into the chevron.
+// Closing shrinks the full view back into the small panel it opened from,
+// which stays open.
+$('toSettings').addEventListener('click', () => document.querySelector('main').scrollIntoView({behavior: 'smooth'}));
+
 function closeSits() {
   if (!view.classList.contains('open')) return;
   forgetCleared();
   clearState();
-  const panel = $('statsPanel');
-  panel.style.transition = 'none';
-  setStatsPanel(false);
-  panel.getBoundingClientRect();
-  panel.style.transition = '';
-  const r = $('statsBtn').getBoundingClientRect();
-  view.style.setProperty('--from', `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round 22px)`);
+  view.style.setProperty('--from', panelClip());
   view.classList.remove('open');
   view.inert = true;
   document.body.classList.remove('viewing');
@@ -1286,7 +1288,7 @@ $('installBtn').addEventListener('click', async () => {
 addEventListener('appinstalled', () => showInstall(false));
 
 // Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 41;
+const VERSION = 42;
 $('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {
