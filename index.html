@@ -134,7 +134,10 @@ h1 .name{line-height:24px}
 /* Open: the chevron moves into the stats box's top right corner (see placeChevron) */
 #statsBtn[aria-expanded=true]{transform:translate(-14px,var(--chevY,0px))}
 #statsBtn svg{width:20px;height:20px;fill:none;stroke:var(--dim);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.7;transition:transform .35s ease}
-#statsBtn[aria-expanded=true] svg{transform:rotate(180deg)}
+/* A chevron when closed; a cross once it's in the open box */
+#statsBtn path{transition:opacity .3s ease}
+#statsBtn .x,#statsBtn[aria-expanded=true] .chev{opacity:0}
+#statsBtn[aria-expanded=true] .x{opacity:1}
 #statsPanel{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;
   transition:grid-template-rows .45s cubic-bezier(.2,.7,.2,1),opacity .3s ease,visibility 0s .45s}
 #statsPanel.open{grid-template-rows:1fr;opacity:1;visibility:visible;
@@ -260,7 +263,7 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
     <!-- Stats: a small chevron by the name opens a panel under the heading,
          then moves into the panel's corner to close it -->
     <button id="statsBtn" aria-expanded="false" aria-controls="statsPanel" aria-label="Show your stats">
-      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path class="chev" d="M5 8l5 5 5-5"/><path class="x" d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg>
     </button>
     <div id="statsPanel"><div>
       <button id="stats" aria-label="Open all your sits and stats">
@@ -1326,7 +1329,7 @@ $('installBtn').addEventListener('click', async () => {
 addEventListener('appinstalled', () => showInstall(false));
 
 // Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 52;
+const VERSION = 53;
 $('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {
