@@ -261,8 +261,8 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
     </button>
     <div id="statsPanel"><div>
       <button id="stats" aria-label="Open all your sits and stats">
-        <span class="stat"><b id="sWeek">0</b><span class="dim">minutes in the last 7 days</span></span>
-        <span class="stat"><b id="sCount">0</b><span class="dim">sits in the last 7 days</span></span>
+        <span class="stat"><b id="sWeek">0</b><span class="dim">mins, 7 days</span></span>
+        <span class="stat"><b id="sCount">0</b><span class="dim">sits, 7 days</span></span>
         <span class="stat"><b id="sStreak">0</b><span class="dim">day streak</span></span>
         <span class="moreHint dim">All your sits ›</span>
       </button>
@@ -1315,7 +1315,7 @@ $('installBtn').addEventListener('click', async () => {
 addEventListener('appinstalled', () => showInstall(false));
 
 // Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 47;
+const VERSION = 48;
 $('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {
