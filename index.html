@@ -369,6 +369,11 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
       </div>
     </section>
 
+    <section>
+      <h3>Options</h3>
+      <label><input id="peekOpt" type="checkbox" checked> Show stats briefly when the app opens</label>
+    </section>
+
     <p class="dim" id="version"></p>
     <button class="quiet" id="installShow" hidden style="padding:0;justify-self:start">How to install</button>
   </div>
@@ -788,8 +793,15 @@ $('statsBtn').addEventListener('click', () => { clearTimeout(peekTimer); setStat
 // Skipped when there's nothing to show yet. Any tap on the chevron or the
 // panel cancels the automatic close.
 let peekTimer = 0;
+let peekOn = true;   // the Options switch in Your sits; saved on this device
+try { peekOn = localStorage.getItem('mbPeekStats') !== '0'; } catch (e) {}
+$('peekOpt').checked = peekOn;
+$('peekOpt').addEventListener('change', e => {
+  peekOn = e.target.checked;
+  try { localStorage.setItem('mbPeekStats', peekOn ? '1' : '0'); } catch (e) {}
+});
 function peekStats() {
-  if (!sits.length) return;
+  if (!sits.length || !peekOn) return;
   peekTimer = setTimeout(() => {
     setStatsPanel(true);
     peekTimer = setTimeout(() => setStatsPanel(false), 3000);
@@ -1246,7 +1258,7 @@ $('installBtn').addEventListener('click', async () => {
 addEventListener('appinstalled', () => showInstall(false));
 
 // Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 36;
+const VERSION = 37;
 $('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {
