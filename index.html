@@ -442,7 +442,7 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
 /* =========================================================
    1. Settings and timer state
    ========================================================= */
-const PRESETS = [10, 15, 20, 30, 40, 50, 60];  // minutes shown as buttons
+const PRESETS = [10, 15, 20, 30, 40, 45, 60];  // minutes shown as buttons
 const WARMS = [[0, 'Off'], [15, '15s'], [30, '30s'], [60, '1m'], [120, '2m'], [180, '3m'], [300, '5m']];
 
 // Bell patterns. A preset splits the sit into stages in these proportions:
@@ -1430,7 +1430,7 @@ $('installBtn').addEventListener('click', async () => {
 addEventListener('appinstalled', () => showInstall(false));
 
 // Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 65;
+const VERSION = 66;
 $('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {
