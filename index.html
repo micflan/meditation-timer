@@ -242,6 +242,18 @@ body.sitting :is(header,main){opacity:0;visibility:hidden;transition:opacity .8s
 body.sitting #focusWrap{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:0 16px}
 body.sitting #focus{width:100%;max-width:1000px}
 body.sitting .foot{position:absolute;top:100%;left:0;right:0}
+/* "Tap screen to dim": shown during a sit, halfway between the note and the
+   bottom of the screen (see placeDimHint). One dot per dimming step, from
+   bright to dark; the current step is ringed. */
+#dimHint{position:fixed;left:0;right:0;z-index:6;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;gap:10px;
+  font-size:13px;color:var(--dim);pointer-events:none;opacity:0;visibility:hidden;transition:opacity .8s ease,visibility 0s .8s}
+body.sitting #dimHint{opacity:1;visibility:visible;transition:opacity .8s ease .4s}
+#dimHint span{display:flex;gap:8px;margin-left:2px}
+#dimHint i{width:9px;height:9px;border-radius:50%;background:var(--ink)}
+#dimHint i:nth-child(2){opacity:.5}
+#dimHint i:nth-child(3){opacity:.25}
+#dimHint i:nth-child(4){opacity:.1}
+#dimHint i.on{box-shadow:0 0 0 2px #000,0 0 0 3px var(--dim)}
 /* ---------- Wide screens ----------
    The app keeps a phone-like column, framed by a darker surround, rather
    than stretching across a computer screen. */
@@ -418,6 +430,7 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
 
 <div id="topStrip" aria-hidden="true"></div>
 <div id="dimmer" aria-hidden="true"></div>
+<p id="dimHint" aria-hidden="true">Tap screen to dim: <span><i class="on"></i><i></i><i></i><i></i></span></p>
 <div id="screenProbe" aria-hidden="true"></div>
 
 <!-- Install guide: a bottom sheet shown in a browser (not in the installed app) until dismissed -->
@@ -750,7 +763,20 @@ let dimStep = 0;
 function setDim(step) {
   dimStep = step;
   $('dimmer').style.opacity = DIM[step];
+  document.querySelectorAll('#dimHint i').forEach((dot, i) => dot.classList.toggle('on', i === step));
 }
+// The hint sits halfway between the bottom of the note under the buttons and
+// the bottom of the screen. Measured from the layout (offsets ignore the
+// group's slide into place), and again whenever the group changes size, as
+// when End sit opens up.
+function placeDimHint() {
+  if (!sitting) return;
+  const note = document.querySelector('.foot'), focus = $('focus');
+  const noteBottom = focus.offsetTop + note.offsetTop + note.offsetHeight;   // the group's frame is the whole screen
+  $('dimHint').style.top = (noteBottom + innerHeight) / 2 + 'px';
+}
+addEventListener('resize', placeDimHint);
+new ResizeObserver(placeDimHint).observe($('focus'));
 // Listens before the buttons do (capture), so that when the screen is fully
 // dark a tap on a button only brings the light back, without pausing or
 // ending the sit.
@@ -773,6 +799,7 @@ function setSitting(on) {
   const el = $('focus');
   const before = el.getBoundingClientRect();
   document.body.classList.toggle('sitting', on);
+  placeDimHint();
   if (calm.matches) return;
   const after = el.getBoundingClientRect();
   el.style.transition = 'none';
@@ -1430,7 +1457,7 @@ $('installBtn').addEventListener('click', async () => {
 addEventListener('appinstalled', () => showInstall(false));
 
 // Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 69;
+const VERSION = 70;
 $('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {
