@@ -360,7 +360,7 @@ body.sitting #dimHint{opacity:1;visibility:visible;transition:opacity .8s ease .
           <div class="seg" id="split" role="group" aria-label="Stage lengths"></div>
         </div>
         <div id="bells">
-          <label><input id="mid" type="checkbox" checked> Bell at halfway</label>
+          <label><input id="mid" type="checkbox"> Bell at halfway</label>
           <div id="marks"></div>
           <form class="row start" id="addMark">
             <label for="markIn">Bell at <input class="num" id="markIn" type="number" min="1" max="179" inputmode="numeric"> min</label>
@@ -486,7 +486,7 @@ const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
 // Everything the timer needs to know lives in this one object.
 let state = {
   minutes: 45,        // chosen length
-  midBell: true,      // ring a bell halfway? (own bells only)
+  midBell: false,     // ring a bell halfway? (own bells only)
   warm: 60,           // seconds of settling time before the first bell
   pattern: 'breath',  // custom | metta | breath
   breathSplit: 'equal', // equal | long (Mindfulness of Breathing only)
@@ -1459,7 +1459,7 @@ $('installBtn').addEventListener('click', async () => {
 addEventListener('appinstalled', () => showInstall(false));
 
 // Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 72;
+const VERSION = 73;
 $('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {
