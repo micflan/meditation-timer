@@ -307,7 +307,7 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
       </svg>
       <div id="face">
         <div id="readout">
-          <div id="time" role="timer" aria-live="off">40:00</div>
+          <div id="time" role="timer" aria-live="off">45:00</div>
           <div id="status">Ready</div>
           <div id="stageName" aria-live="polite"></div>
         </div>
@@ -470,9 +470,9 @@ const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
 
 // Everything the timer needs to know lives in this one object.
 let state = {
-  minutes: 40,        // chosen length
+  minutes: 45,        // chosen length
   midBell: true,      // ring a bell halfway? (own bells only)
-  warm: 0,            // seconds of settling time before the first bell
+  warm: 60,           // seconds of settling time before the first bell
   pattern: 'custom',  // custom | metta | breath
   breathSplit: 'equal', // equal | long (Mindfulness of Breathing only)
   status: 'idle',     // idle | running | paused | done
@@ -1430,7 +1430,7 @@ $('installBtn').addEventListener('click', async () => {
 addEventListener('appinstalled', () => showInstall(false));
 
 // Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 66;
+const VERSION = 67;
 $('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {
