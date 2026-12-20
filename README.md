@@ -51,7 +51,7 @@ Plain HTML, CSS and JavaScript, with no frameworks and no build step.
 | `index.html` | The whole app: layout, styles and script, in commented sections. |
 | `sw.js` | Service worker: keeps an offline copy and fetches new versions. |
 | `manifest.webmanifest` | App name, icons and colours for installing. |
-| `icon-*.png` | App icons. |
+| `icon-*.png`, `favicon.*` | App icons, and the browser tab icon. |
 
 The bell sound is synthesised with the Web Audio API, so there are no audio files.
 
