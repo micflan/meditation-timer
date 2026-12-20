@@ -10,7 +10,7 @@ A quiet meditation timer that runs in the browser and installs to your phone's H
 
 ## Features
 
-- **Any length**: presets from 15 to 60 minutes, or your own.
+- **Any length**: presets from 10 to 60 minutes, or your own.
 - **Warm up**: optional settling time (15 seconds to 5 minutes) before the first bell.
 - **Bells**: a bell to begin, three to end, and in between:
   - **Your own bells** at any minutes you choose, plus an optional halfway bell.
