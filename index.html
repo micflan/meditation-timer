@@ -463,13 +463,13 @@ const WARMS = [[0, 'Off'], [15, '15s'], [30, '30s'], [60, '1m'], [120, '2m'], [1
 // Bell patterns. A preset splits the sit into stages in these proportions:
 // Metta Bhavana is five equal stages; Mindfulness of Breathing is four,
 // split as chosen in BREATH_SPLITS.
-const PATTERNS = {
-  custom: {name: 'Your own bells'},
-  metta:  {name: 'Metta Bhavana', parts: [1, 1, 1, 1, 1],
-           stages: ['Yourself', 'A good friend', 'A neutral person', 'A difficult person', 'All beings']},
+const PATTERNS = {                             // listed in this order
   breath: {name: 'Mindfulness of Breathing', parts: null,     // from BREATH_SPLITS below
            stages: ['Counting after each out-breath', 'Counting before each in-breath',
-                    'Following the whole breath', 'The breath at the nostrils']}
+                    'Following the whole breath', 'The breath at the nostrils']},
+  metta:  {name: 'Metta Bhavana', parts: [1, 1, 1, 1, 1],
+           stages: ['Yourself', 'A good friend', 'A neutral person', 'A difficult person', 'All beings']},
+  custom: {name: 'Your own bells'}
 };
 
 // Mindfulness of Breathing can use equal stages (the usual way) or make the
@@ -1459,7 +1459,7 @@ $('installBtn').addEventListener('click', async () => {
 addEventListener('appinstalled', () => showInstall(false));
 
 // Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 71;
+const VERSION = 72;
 $('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {
