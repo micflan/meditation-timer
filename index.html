@@ -170,7 +170,6 @@ body.viewing{overflow:hidden}
 #installShow{padding:0;justify-self:start}
 .svBody{max-width:640px;margin:0 auto;padding:8px max(5vw,16px) max(40px,calc(env(safe-area-inset-bottom) + 24px));display:grid;gap:32px}
 #tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-@media(min-width:560px){#tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .tile{padding:14px 16px;border-radius:14px;background:var(--bg);font-size:14px;line-height:1.35}
 .tile b{display:block;font-size:30px;font-weight:200;line-height:1.15;color:var(--ink)}
 .tile b small{font-size:16px;color:var(--dim);margin:0 3px 0 1px}
@@ -243,6 +242,20 @@ body.sitting :is(header,main){opacity:0;visibility:hidden;transition:opacity .8s
 body.sitting #focusWrap{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:0 16px}
 body.sitting #focus{width:100%;max-width:1000px}
 body.sitting .foot{position:absolute;top:100%;left:0;right:0}
+/* ---------- Wide screens ----------
+   The app keeps a phone-like column, framed by a darker surround, rather
+   than stretching across a computer screen. */
+@media(min-width:600px){
+  body{background:#10111d}
+  #first,main.band{max-width:520px;margin-inline:auto}
+  #first{background:var(--bg);transition:background-color 1.2s ease}
+  body.sitting #first{background:transparent}
+  .band{padding-left:28px;padding-right:28px}
+  #statsPanel{margin-inline:-28px}
+  #stats{padding-inline:28px}
+  #sitsView{left:calc(50% - 260px);right:calc(50% - 260px)}
+  .svBar,.svBody{padding-inline:28px}
+}
 @media(prefers-reduced-motion:reduce){#arc,#update,#install,#stop,body,#topStrip,header,main,#statsPanel,#statsBtn svg,#sitsView,#sitsView>*,#statsBtn{transition:none!important}}
 </style>
 </head>
@@ -1131,9 +1144,11 @@ function renderCalendar() {
    to the whole screen. Back (on Android) closes it too.
    --------------------------------------------------------- */
 const view = $('sitsView');
+// The strip's outline, measured from the view's own edges (the view is the
+// whole screen on a phone, a centred column on a wide screen).
 function panelClip() {
-  const r = $('stats').getBoundingClientRect();
-  return `inset(${r.top}px ${Math.max(0, innerWidth - r.right)}px ${innerHeight - r.bottom}px ${Math.max(0, r.left)}px round 0px)`;
+  const r = $('stats').getBoundingClientRect(), v = view.getBoundingClientRect();
+  return `inset(${r.top - v.top}px ${Math.max(0, v.right - r.right)}px ${v.bottom - r.bottom}px ${Math.max(0, r.left - v.left)}px round 0px)`;
 }
 function openSits() {
   view.style.transition = 'none';                 // jump to the panel's outline first...
@@ -1421,7 +1436,7 @@ $('installBtn').addEventListener('click', async () => {
 addEventListener('appinstalled', () => showInstall(false));
 
 // Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 62;
+const VERSION = 63;
 $('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {
