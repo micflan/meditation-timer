@@ -4,7 +4,7 @@
 
 A quiet meditation timer that runs in the browser and installs to your phone's Home Screen like an app. No accounts, no tracking, no ads: your log stays on your device.
 
-**Open it:** https://micflan.github.io/more-bells/
+**Open it:** https://justbellstimer.com/
 
 ![Just Bells icon](icon-180.png)
 
