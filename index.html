@@ -68,11 +68,14 @@ p{margin:0}
 .tick{fill:var(--ink)}.tick.rung{fill:var(--ring)}
 #face{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
 #time{font-size:clamp(48px,14vw,84px);font-weight:200;line-height:1;font-variant-numeric:tabular-nums}
-#status{color:var(--dim);margin-top:8px}
-/* Stage name hangs below the status, so the digits stay put when it appears */
-#readout{position:relative}
-#stageName{position:absolute;top:100%;left:50%;transform:translateX(-50%);width:min(52vw,230px);
-  margin-top:6px;font-size:15px;line-height:1.3;color:var(--glow);text-wrap:balance}
+/* Under the digits: the meditation (or stage) name, then the status. They
+   hang below the digits, which keep the place they'd have with the status
+   alone, so nothing shifts when a name appears or wraps to two lines. */
+#readout{position:relative;padding-bottom:calc(1.55em + 8px)}
+#under{position:absolute;top:calc(100% - 1.55em);left:50%;transform:translateX(-50%);width:min(52vw,230px)}
+#stageName{margin-bottom:4px;font-size:15px;line-height:1.3;color:var(--glow);text-wrap:balance}
+#stageName:empty{display:none}
+#status{color:var(--dim)}
 
 /* ---------- Controls ----------
    Each kind of control has its own look:
@@ -308,8 +311,10 @@ body.sitting .foot{position:absolute;top:100%;left:0;right:0}
       <div id="face">
         <div id="readout">
           <div id="time" role="timer" aria-live="off">45:00</div>
-          <div id="status">Ready</div>
-          <div id="stageName" aria-live="polite"></div>
+          <div id="under">
+            <div id="stageName" aria-live="polite"></div>
+            <div id="status">Ready</div>
+          </div>
         </div>
       </div>
     </div>
@@ -473,7 +478,7 @@ let state = {
   minutes: 45,        // chosen length
   midBell: true,      // ring a bell halfway? (own bells only)
   warm: 60,           // seconds of settling time before the first bell
-  pattern: 'custom',  // custom | metta | breath
+  pattern: 'breath',  // custom | metta | breath
   breathSplit: 'equal', // equal | long (Mindfulness of Breathing only)
   status: 'idle',     // idle | running | paused | done
   phase: 'sit',       // warm (settling in) | sit
@@ -1430,7 +1435,7 @@ $('installBtn').addEventListener('click', async () => {
 addEventListener('appinstalled', () => showInstall(false));
 
 // Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 67;
+const VERSION = 68;
 $('version').textContent = 'Version ' + VERSION;
 
 if ('serviceWorker' in navigator) {
