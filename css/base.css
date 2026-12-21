@@ -3,13 +3,13 @@
    One calm dusk palette in both light and dark themes. */
 :root {
   color-scheme: dark;
-  --bg: #22243d;
-  --deep: #181a2e;
-  --ink: #eeeaf6;
-  --dim: #a9a6c4;
-  --ring: #3a3d5e;
+  --bg: #242534;
+  --deep: #191b27;
+  --ink: #edebf2;
+  --dim: #a9a8ba;
+  --ring: #3c3f52;
   --glow: #f3b49a;
-  --line: #34375a;
+  --line: #36394e;
 }
 * {
   box-sizing: border-box;
@@ -259,7 +259,7 @@ main.band {
    than stretching across a computer screen. */
 @media (min-width: 600px) {
   body {
-    background: #10111d;
+    background: #111219;
   }
   #first,
   main.band,
