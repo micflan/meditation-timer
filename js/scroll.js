@@ -1,8 +1,8 @@
 // Scrolling, as a gentle glide, slower than the browser's own. The down
 // chevron at the foot of the first screen scrolls to the settings, and is shown
-// only while the page is at the top; the up chevrons below the settings and
-// at the foot of the page scroll back up to the timer (the one below the
-// settings points down to your data at first). The page snaps to its
+// only while the page is at the top. The chevron below the settings points
+// down to your data at first, then up, back to the timer; With metta, at the
+// foot of the page, goes back to the timer too. The page snaps to its
 // sections (see base.css). Until you've been down to the settings twice, the
 // chevron nudges on opening the app, to show there's more below.
 import {$, reducedMotion} from './util.js';
@@ -37,8 +37,9 @@ export function glideTo(y, ms = 900) {
 }
 
 export function setupScroll() {
-  $('toSettings').addEventListener('click', () => glideTo(settingsInView()));
-  $('pageTop').addEventListener('click', () => glideTo(0));
+  $('toSettings').addEventListener('click', () => glideTo(inView(document.querySelector('main'))));
+  $('metta').addEventListener('click', () => glideTo(0));
+  setupMettaMark();
   setupSettingsChevron();
 
   const down = $('toSettings');
@@ -48,11 +49,24 @@ export function setupScroll() {
 
   hintAtSettings();
 
-  // The settings snap by their top if they're taller than the screen.
-  const main = document.querySelector('main');
-  const fit = () => main.classList.toggle('tall', settingsTall());
-  new ResizeObserver(fit).observe(main);
-  new ResizeObserver(fit).observe($('firstProbe'));
+  // The settings and the section below them snap by their top if they're
+  // taller than the screen.
+  const sections = document.querySelectorAll('main, footer');
+  const fit = () => sections.forEach(el => el.classList.toggle('tall', isTall(el)));
+  for (const el of [...sections, $('firstProbe')]) new ResizeObserver(fit).observe(el);
+
+  // Inside a section taller than the screen, snapping is off, so it scrolls
+  // freely; it comes back on once the screen spans two sections, which then
+  // settle as usual. (Left on, iOS keeps pulling a tall section back to its
+  // top.)
+  const inside = () => {
+    const top = scrollY;
+    const bottom = scrollY + innerHeight;
+    const covered = [...sections].some(el => el.offsetTop <= top + 1 && el.offsetTop + el.offsetHeight >= bottom - 1);
+    document.documentElement.classList.toggle('inside', covered);
+  };
+  addEventListener('scroll', inside, {passive: true});
+  addEventListener('resize', inside);
 
   // A finger on the screen takes over from a glide in progress.
   addEventListener('touchstart', stopGlide, {passive: true});
@@ -62,19 +76,20 @@ export function setupScroll() {
   for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, e => e.preventDefault());
 }
 
-// Where to scroll to show the settings: with their bottom at the bottom of
-// the screen, or, if they're taller than the screen, their top at the top.
-function settingsInView() {
-  const main = document.querySelector('main');
-  if (!settingsTall()) return main.offsetTop + main.offsetHeight - innerHeight;
-  return main.offsetTop - parseFloat(getComputedStyle(main).scrollMarginTop); // just below the status bar in the Home Screen app (see base.css)
+// Where to scroll to show a section: with its bottom at the bottom of the
+// screen, or, if it's taller than the screen, its top at the top (just below
+// the status bar in the Home Screen app, see base.css). The same points the
+// page snaps to.
+function inView(el) {
+  if (!isTall(el)) return el.offsetTop + el.offsetHeight - innerHeight;
+  return el.offsetTop - parseFloat(getComputedStyle(el).scrollMarginTop);
 }
 
 // Measured against the screen with a browser's toolbars showing, which
 // doesn't change as they slide away: measured against the screen as it is,
 // the answer could flip while scrolling, and the page jump to the other
 // snapping point.
-const settingsTall = () => document.querySelector('main').offsetHeight > $('firstProbe').offsetHeight;
+const isTall = el => el.offsetHeight > $('firstProbe').offsetHeight;
 
 // The chevron at the foot of the settings: each time it comes into view it
 // points down, to your data below, then after a few seconds turns up, back
@@ -94,8 +109,21 @@ function setupSettingsChevron() {
   }).observe(chev);
   chev.addEventListener('click', () => {
     const down = chev.classList.contains('down');
-    glideTo(down ? document.documentElement.scrollHeight : 0); // the bottom of the page, or the top
+    glideTo(down ? inView(document.querySelector('footer')) : 0); // your data, or the top
   });
+}
+
+// With metta, at the foot of the page: a moment after it comes into view its
+// heart turns into an up chevron, then back into a heart.
+function setupMettaMark() {
+  const metta = $('metta');
+  let timers = [];
+  new IntersectionObserver(([e]) => {
+    timers.forEach(clearTimeout);
+    metta.classList.remove('up');
+    if (!e.isIntersecting) return;
+    timers = [setTimeout(() => metta.classList.add('up'), 1000), setTimeout(() => metta.classList.remove('up'), 2800)];
+  }).observe(metta);
 }
 
 // A visit is counted each time the page goes from the timer down to the

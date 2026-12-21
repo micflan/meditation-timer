@@ -1,14 +1,16 @@
-// The full-screen view, Your sits. It grows out of the stats strip: its
-// clipping starts at that outline and opens to the whole screen, then shrinks
-// back into it on close.
+// The full-screen view, Your sits. It grows out of what opened it (the stats
+// under the heading, or View stats): its clipping starts at that outline and opens to the whole
+// screen, then shrinks back into it on close.
 import {$, withoutTransition} from './util.js';
 import {forgetCleared} from './log.js';
+import {KEYS, readJSON, writeJSON} from './storage.js';
 
 const sitsView = $('sitsView');
 const isOpen = view => view.classList.contains('open');
 
 export function setupViews() {
-  $('stats').addEventListener('click', openSits);
+  $('glance').addEventListener('click', () => openSits());
+  $('glanceHint').hidden = readJSON(KEYS.sitsOpened, 0) >= 2;
   $('sitsClose').addEventListener('click', closeSits);
   pullToClose(sitsView, closeSits);
   addEventListener('keydown', e => {
@@ -16,17 +18,24 @@ export function setupViews() {
   });
 }
 
-/* ---------- Your sits ----------
-   Shrinks back into the stats strip, which stays open. */
+/* ---------- Your sits ---------- */
 
-function openSits() {
-  showView(sitsView, $('stats'));
+let openedFrom; // what opened it: it shrinks back into that on closing
+
+// From the stats under the heading, or from View stats below the settings.
+export function openSits(from = $('glance')) {
+  openedFrom = from;
+  showView(sitsView, from);
+  // The hint chevrons go once Your sits has been opened twice.
+  const opened = readJSON(KEYS.sitsOpened, 0) + 1;
+  if (opened <= 2) writeJSON(KEYS.sitsOpened, opened);
+  if (opened >= 2) $('glanceHint').hidden = true;
 }
 
 function closeSits() {
   if (!isOpen(sitsView)) return;
   forgetCleared(); // Undo for a cleared log isn't offered after this
-  hideView(sitsView, $('stats'), $('statsBtn'));
+  hideView(sitsView, openedFrom, openedFrom);
 }
 
 /* ---------- Opening and closing ---------- */

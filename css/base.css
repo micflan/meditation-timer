@@ -208,9 +208,10 @@ h3 {
   white-space: nowrap;
 }
 /* ---------- Swiping between sections ----------
-   The page settles on a section after each swipe or scroll: the timer, the
-   settings (bottom to the bottom of the screen, or top to the top if they're
-   taller, see scroll.js), or the foot of the page. A glide from the chevrons
+   The page settles on a section after each swipe or scroll: the timer by its
+   top, and the settings and the section below them by their bottom, at the
+   bottom of the screen, or, if taller than the screen, by their top (.tall,
+   see scroll.js). A glide from the chevrons
    turns snapping off while it runs. */
 html {
   scroll-snap-type: y mandatory;
@@ -219,20 +220,21 @@ html {
 html::-webkit-scrollbar {
   display: none;
 }
-html.gliding {
+/* Off during a glide, and while the screen is wholly inside a section taller
+   than it, so that it can be scrolled freely (scroll.js) */
+html.gliding,
+html.inside {
   scroll-snap-type: none;
 }
 #first {
   scroll-snap-align: start;
 }
-main.band {
-  scroll-snap-align: end;
-}
-main.band.tall {
-  scroll-snap-align: start;
-}
+main.band,
 footer.band {
   scroll-snap-align: end;
+}
+.band.tall {
+  scroll-snap-align: start;
 }
 #first,
 main.band {
@@ -240,14 +242,15 @@ main.band {
 }
 /* In the Home Screen app on iPhone the page runs under the status bar, but
    iOS snaps to a screen that stops short of the bottom by the status bar's
-   height. These margins move the settings' snapping points to the real
-   screen: their bottom to its bottom, or their top to just under the status
-   bar. (In a browser the inset at the top is 0.) */
+   height. These margins move the snapping points to the real screen: a
+   section's bottom to its bottom, or its top to just under the status bar.
+   (In a browser the inset at the top is 0.) */
 @media (display-mode: standalone) {
-  main.band {
+  main.band,
+  footer.band {
     scroll-margin-bottom: calc(-1 * env(safe-area-inset-top));
   }
-  main.band.tall {
+  .band.tall {
     scroll-margin-top: env(safe-area-inset-top);
   }
 }

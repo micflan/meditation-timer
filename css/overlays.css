@@ -122,6 +122,60 @@ body.sitting #install {
   opacity: 0.6;
   padding: 0 10px;
 }
+/* ---------- Clear all data? ----------
+   Over the whole screen. On a phone it keeps to the part above the keyboard
+   (--vvTop and --vvHeight, from the visual viewport: options.js), with the
+   question in the middle of it. */
+#clearSiteAsk {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: var(--vvTop, 0px);
+  height: var(--vvHeight, 100%);
+  z-index: 11;
+  display: grid;
+  align-content: center;
+  overflow-y: auto;
+  padding: max(20px, env(safe-area-inset-top)) max(5vw, 20px) max(20px, env(safe-area-inset-bottom));
+  background: var(--deep);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.25s ease,
+    visibility 0s 0.25s;
+}
+#clearSiteAsk.open {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.25s ease;
+}
+#clearSiteAsk > div {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+}
+#clearSiteAsk h2 {
+  margin: 0;
+}
+#clearSiteAsk label {
+  font-size: 15px;
+  color: var(--dim);
+}
+#clearSiteAsk label b {
+  color: var(--ink);
+}
+#clearSiteWord {
+  min-height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--bg); /* 16px text: iPhone zooms in on smaller text boxes */
+}
+body.askingClear {
+  overflow: hidden;
+}
 /* Solid strip behind the clock and battery in the Home Screen app.
    iOS blurs whatever scrolls under the top of the screen; with a plain strip
    there, the blur has nothing to show. In Safari the strip isn't needed. */
@@ -151,6 +205,7 @@ body.sitting #topStrip {
 }
 @media (prefers-reduced-motion: reduce) {
   #install,
+  #clearSiteAsk,
   #update,
   #topStrip {
     transition: none !important;

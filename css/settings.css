@@ -126,12 +126,23 @@ input[type='checkbox'] {
 .endChev {
   margin: 32px auto 0;
 }
-/* ---------- Below the settings: your data, and about the app ---------- */
+/* ---------- Below the settings: the app's options, and your data ---------- */
 #moreBody {
   max-width: 520px;
   margin: 0 auto;
   display: grid;
   gap: 28px;
+}
+/* Smaller text here than in the settings: options at 15px, paragraphs at
+   14px */
+#moreBody {
+  font-size: 15px;
+}
+#moreBody button {
+  font-size: inherit;
+}
+#moreBody p {
+  font-size: 14px;
 }
 /* Grouped lists, one row per action, notes in small print below */
 .group {
@@ -147,9 +158,9 @@ input[type='checkbox'] {
   justify-content: space-between;
   gap: 12px;
   width: 100%;
-  min-height: 52px;
+  min-height: 48px;
   margin: 0;
-  padding: 10px 16px;
+  padding: 9px 16px;
   background: var(--deep);
   color: var(--ink);
   text-align: left;
@@ -165,7 +176,7 @@ input[type='checkbox'] {
 .group small {
   display: block;
   margin-top: 1px;
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1.35;
   color: var(--dim);
 }
@@ -174,27 +185,87 @@ input[type='checkbox'] {
   color: var(--dim);
   font-variant-numeric: tabular-nums;
 }
+/* Clear all data (it asks for "delete" over the whole screen: overlays.css) */
+.clearAll {
+  margin-top: 20px;
+}
 #ioNote:empty {
   display: none;
 }
 #ioNote {
   margin-top: 12px;
-  font-size: 14px;
 }
 .lede {
   margin-bottom: 12px;
 }
-.fine {
-  margin-top: 12px;
-}
-.fine b {
-  font-weight: 600;
-}
-.metta {
-  text-align: center;
-  font-size: 14px;
+/* With metta, and its heart, which turns into an up chevron for a moment:
+   the heart shrinks and fades as the chevron's two strokes grow in its place,
+   and back again */
+#metta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
   color: var(--dim);
 }
-.metta span {
+#moreBody #metta {
+  font-size: 14px; /* like the paragraphs */
+}
+#metta .mark {
+  position: relative;
+  display: inline-block;
+  width: 16px;
+  height: 16px;
   color: var(--glow);
+}
+#metta .heart {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+}
+#metta .mark i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 2px;
+  margin: -1px 0 0 -4px;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0;
+}
+#metta .mark i:nth-child(2) {
+  transform: translateX(-2.8px) rotate(-45deg) scale(0.2);
+}
+#metta .mark i:nth-child(3) {
+  transform: translateX(2.8px) rotate(45deg) scale(0.2);
+}
+#metta .heart,
+#metta .mark i {
+  transition:
+    transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.4s ease;
+}
+#metta.up .heart {
+  transform: scale(0.3);
+  opacity: 0;
+}
+#metta.up .mark i {
+  opacity: 1;
+}
+#metta.up .mark i:nth-child(2) {
+  transform: translateX(-2.8px) rotate(-45deg);
+}
+#metta.up .mark i:nth-child(3) {
+  transform: translateX(2.8px) rotate(45deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  #metta .heart,
+  #metta .mark i {
+    transition: none;
+  }
 }

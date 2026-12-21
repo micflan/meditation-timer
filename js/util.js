@@ -9,6 +9,44 @@ export const isAndroid = /Android/.test(navigator.userAgent);
 // The person has asked their device for less motion.
 export const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
+// Show or hide an element by growing it into place, or shrinking it away:
+// its height, padding and top margin ease from nothing (or to nothing) as it
+// fades. Without `animate`, or with less motion asked for, it just appears
+// or goes. A change of mind halfway turns it round from where it is.
+const GROWN = ['height', 'paddingTop', 'paddingBottom', 'marginTop', 'opacity'];
+const sizeOf = el => {
+  const cs = getComputedStyle(el);
+  return Object.fromEntries(GROWN.map(p => [p, cs[p]]));
+};
+
+export function reveal(el, show, animate = true) {
+  if (show === (el._shown ?? !el.hidden)) return;
+  el._shown = show;
+  const now = el._grow ? sizeOf(el) : null; // halfway: start from here
+  el._grow?.cancel();
+  el.style.overflow = '';
+  el.style.minHeight = '';
+  el.hidden = false;
+  if (!animate || reducedMotion.matches || !el.animate) {
+    el.hidden = !show;
+    return;
+  }
+  const open = sizeOf(el); // its natural size
+  const shut = {height: '0px', paddingTop: '0px', paddingBottom: '0px', marginTop: '0px', opacity: 0};
+  el.style.overflow = 'hidden';
+  el.style.minHeight = '0';
+  el._grow = el.animate([now ?? (show ? shut : open), show ? open : shut], {
+    duration: 350,
+    easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)'
+  });
+  el._grow.onfinish = () => {
+    el._grow = null;
+    el.style.overflow = '';
+    el.style.minHeight = '';
+    el.hidden = !show;
+  };
+}
+
 // Jump straight to a new look without animating, then let transitions run
 // again for whatever changes next.
 export function withoutTransition(el, change) {

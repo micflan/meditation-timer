@@ -1,111 +1,56 @@
-/* ---------- Stats strip ----------
-   Hidden under the heading until the chevron is tapped. Its row grows from
-   0 to its full height, so the page eases down. */
-#head {
-  position: relative;
-}
-#statsBtn {
-  position: absolute;
-  top: -10px;
-  right: -12px;
-  z-index: 1;
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-/* Open: the chevron moves down into the stats strip's top right corner (see placeChevron) */
-#statsBtn[aria-expanded='true'] {
-  transform: translateY(var(--chevY, 0px));
-}
-#statsBtn svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: var(--dim);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.7;
-  transition: transform 0.35s ease;
-}
-#statsBtn[aria-expanded='true'] svg {
-  transform: rotate(180deg);
-}
-#statsPanel {
-  display: grid;
-  grid-template-rows: 0fr;
-  margin-inline: calc(50% - 50vw);
-  opacity: 0;
-  visibility: hidden; /* edge to edge */
-  transition:
-    grid-template-rows 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
-    opacity 0.3s ease,
-    visibility 0s 0.45s;
-}
-#statsPanel.open {
-  grid-template-rows: 1fr;
-  opacity: 1;
-  visibility: visible;
-  transition:
-    grid-template-rows 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
-    opacity 0.4s ease 0.1s;
-}
-#statsPanel > div {
-  overflow: hidden;
-}
-#stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px 16px;
-  width: 100%;
-  margin-top: 20px;
-  padding: 16px max(5vw, 16px, env(safe-area-inset-right)) 12px max(5vw, 16px, env(safe-area-inset-left));
-  border-radius: 0;
-  background: var(--deep);
+/* ---------- Stats at a glance ----------
+   A line of figures under the heading; a tap opens Your sits. On opening the
+   app, until Your sits has been opened twice, three small chevrons after it
+   pulse once, one after another, and are gone. */
+#glance {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 4px 0 0;
+  padding: 6px 0;
   font-size: 14px;
-  line-height: 1.35;
+  color: var(--dim);
   text-align: left;
+  font-variant-numeric: tabular-nums;
 }
-.stat b {
-  display: block;
-  font-size: clamp(28px, 7vw, 40px);
-  font-weight: 200;
-  line-height: 1.1;
+#glance:active {
+  opacity: 0.7;
+}
+#glance b {
+  font-weight: 500;
   color: var(--glow);
 }
-.stat > span {
-  display: block;
+#glanceHint {
+  display: inline-flex;
+  font-size: 20px;
+  line-height: 1;
 }
-/* A quiet label in the strip's bottom right says a tap opens Your sits;
-   the strip darkens a little while it's pressed */
-.statsMore {
-  grid-column: 1/-1;
-  justify-self: end;
-  margin-top: 4px;
-  font-size: 13px;
-  color: var(--dim);
+/* Unseen but for one pulse, one chevron after another */
+#glanceHint i {
+  font-style: normal;
+  opacity: 0;
+  animation: hint 3.4s ease-in-out 1s;
 }
-#stats {
-  transition: background-color 0.15s ease;
+#glanceHint i:nth-child(2) {
+  animation-delay: 1.35s;
 }
-#stats:active {
-  background: color-mix(in oklab, var(--ring) 35%, var(--deep));
+#glanceHint i:nth-child(3) {
+  animation-delay: 1.7s;
 }
-@media (min-width: 600px) {
-  #statsPanel {
-    margin-inline: -28px;
+@keyframes hint {
+  0%,
+  75%,
+  100% {
+    opacity: 0;
+    transform: none;
   }
-  #stats {
-    padding-inline: 28px;
+  35% {
+    opacity: 1;
+    transform: translateX(2px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #statsPanel,
-  #statsBtn,
-  #statsBtn svg {
-    transition: none !important;
+  #glanceHint {
+    display: none;
   }
 }

@@ -2,10 +2,10 @@
 // started, the planned minutes, and the minutes actually sat. It never
 // leaves the device, except in a backup the person exports.
 //
-// Also draws Your sits (figures, charts, the list) and the stats strip, and
-// handles Clear log.
+// Also draws Your sits (figures, charts, the list) and the line of stats
+// under the heading, and handles Clear log.
 import {$, plural, hm, DAY, DAY_FMT, dayNum} from './util.js';
-import {KEYS, readJSON, writeJSON} from './storage.js';
+import {KEYS, readJSON, writeJSON, readFlag} from './storage.js';
 import {renderWeeks, renderCalendar} from './charts.js';
 
 let sits = []; // newest first, once rendered
@@ -25,6 +25,7 @@ function store() {
 }
 
 export function logSit(sit) {
+  if (readFlag(KEYS.statsUnrecorded)) return; // Record stats is off
   cleared = null; // Undo for a cleared log isn't offered after a new sit
   sits.push(sit);
   store();
@@ -99,10 +100,13 @@ export function renderLog() {
   const weekMin = sum(recent);
   const {streak, best, days} = streaks(now);
 
-  // The stats strip
-  $('sWeek').textContent = weekMin;
-  $('sCount').textContent = recent.length;
-  $('sStreak').textContent = streak;
+  // At a glance, under the heading: "42 mins · 5 sits in 7 days · 3 day streak"
+  const fig = (n, one, many) => `<b>${n}</b> ${n === 1 ? one : many}`;
+  $('glanceText').innerHTML = [
+    fig(weekMin, 'min', 'mins'),
+    fig(recent.length, 'sit', 'sits') + ' in 7 days',
+    fig(streak, 'day streak', 'day streak')
+  ].join(' · ');
 
   // Your sits: tiles, all time first, then streaks and the last 7 days
   const total = sum(sits);

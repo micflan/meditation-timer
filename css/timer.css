@@ -1,5 +1,5 @@
 /* The first screen: the ring, Begin, and sitting mode. */
-/* First screen: exactly the screen's height (more if the stats panel is open).
+/* First screen: exactly the screen's height.
    Free space goes equally above and below the timer group; nothing is enlarged. */
 #first {
   min-height: 100vh;

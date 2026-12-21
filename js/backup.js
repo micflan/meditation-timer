@@ -2,10 +2,10 @@
 // Timer's session export).
 import {$, plural, dayKey} from './util.js';
 import {KEYS, readFlag, writeFlag} from './storage.js';
+import {showStatsOptions} from './options.js';
 import {settingsNow, applySettings, saveSettings} from './state.js';
 import {allSits, addSits} from './log.js';
 import {render} from './render.js';
-import {statsOpen, setStatsPanel} from './statsStrip.js';
 import {VERSION} from './version.js';
 
 export function setupBackup() {
@@ -32,8 +32,9 @@ function exportBackup() {
     version: VERSION,
     exported: new Date().toISOString(),
     settings: settingsNow(),
-    statsOpen: statsOpen(),
     installDismissed: readFlag(KEYS.installDismissed),
+    statsHidden: readFlag(KEYS.statsHidden),
+    statsUnrecorded: readFlag(KEYS.statsUnrecorded),
     sits: allSits()
   };
   const blob = new Blob([JSON.stringify(backup, null, 1)], {type: 'application/json'});
@@ -89,11 +90,10 @@ function restoreSettings(backup) {
   applySettings(backup.settings);
   saveSettings();
   render();
-  if (typeof backup.statsOpen === 'boolean') {
-    setStatsPanel(backup.statsOpen);
-    writeFlag(KEYS.statsOpen, backup.statsOpen);
-  }
   if (typeof backup.installDismissed === 'boolean') writeFlag(KEYS.installDismissed, backup.installDismissed);
+  if (typeof backup.statsHidden === 'boolean') writeFlag(KEYS.statsHidden, backup.statsHidden);
+  if (typeof backup.statsUnrecorded === 'boolean') writeFlag(KEYS.statsUnrecorded, backup.statsUnrecorded);
+  showStatsOptions();
 }
 
 // Insight Timer's session export (Settings › Features & Preferences ›

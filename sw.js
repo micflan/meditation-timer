@@ -4,7 +4,7 @@
 // When you change any file, raise the version number below. The app notices
 // the changed sw.js, this worker downloads the new files, then waits. The app
 // shows "New version available"; tapping Reload tells it to take over.
-const CACHE = 'just-bells-v85'; // keep in step with VERSION in js/version.js
+const CACHE = 'just-bells-v87'; // keep in step with VERSION in js/version.js
 
 // Every file the app needs. A file missing here won't be there offline, so
 // add any new file to this list.
@@ -32,11 +32,11 @@ const FILES = [
   'js/controls.js',
   'js/install.js',
   'js/log.js',
+  'js/options.js',
   'js/render.js',
   'js/scroll.js',
   'js/sitting.js',
   'js/state.js',
-  'js/statsStrip.js',
   'js/storage.js',
   'js/timer.js',
   'js/updates.js',

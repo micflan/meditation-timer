@@ -41,22 +41,13 @@
         <span class="tag">meditation timer</span>
       </h1>
 
-      <!-- Stats: a small chevron by the name opens a strip under the heading,
-           and moves down into the strip's corner to close it again.
-           Tapping the strip opens Your sits. -->
-      <button id="statsBtn" aria-expanded="false" aria-controls="statsPanel" aria-label="Show your stats">
-        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>
+      <!-- Your last 7 days at a glance (unless turned off below the settings);
+           a tap opens Your sits. Small chevrons after it pulse once on
+           opening, until Your sits has been opened twice. -->
+      <button id="glance" aria-haspopup="dialog">
+        <span id="glanceText"></span>
+        <span id="glanceHint" aria-hidden="true"><i>›</i><i>›</i><i>›</i></span>
       </button>
-      <div id="statsPanel">
-        <div>
-          <button id="stats" aria-label="Open all your sits and stats">
-            <span class="stat"><b id="sWeek">0</b><span class="dim">mins, 7 days</span></span>
-            <span class="stat"><b id="sCount">0</b><span class="dim">sits, 7 days</span></span>
-            <span class="stat"><b id="sStreak">0</b><span class="dim">day streak</span></span>
-            <span class="statsMore" aria-hidden="true">All sits ›</span>
-          </button>
-        </div>
-      </div>
     </div>
   </header>
 
@@ -141,31 +132,27 @@
   </div>
 </main>
 
-<!-- Below the settings: your data, and about the app -->
+<!-- Below the settings: the app's options, and your data -->
 <footer class="band" id="moreBand">
   <div class="wrap">
     <div id="moreBody">
       <section>
-        <h3>Your data</h3>
-        <p class="lede">Everything is kept only on this device. Export a backup to keep a copy, or to move it to another device.</p>
-        <div class="group">
-          <button id="export">
-            <span>Export backup<small>Your settings and every sit, as one file</small></span>
-            <span class="go" aria-hidden="true">›</span>
-          </button>
-          <label>
-            <span>Import<small>A Just Bells backup or an Insight Timer session export</small></span>
-            <span class="go" aria-hidden="true">›</span>
-            <input id="import" type="file" accept="application/json,.json,text/csv,.csv" hidden>
-          </label>
-        </div>
-        <p id="ioNote" aria-live="polite"></p>
-        <p class="fine">From Insight Timer: open the menu, then <b>Settings › Features &amp; Preferences › Session › Export Log</b>, and import the CSV file it saves. Only Meditation sessions are added. Sits already in your log are skipped.</p>
-      </section>
-
-      <section>
         <h3>App</h3>
         <div class="group">
+          <label>
+            <span>Display stats<small>Your last 7 days, under the name</small></span>
+            <input id="showStats" type="checkbox">
+          </label>
+          <!-- shown only while Display stats is off -->
+          <label id="recordStatsRow" hidden>
+            <span>Record stats<small>Keep a log of your sits on this device</small></span>
+            <input id="recordStats" type="checkbox">
+          </label>
+          <!-- shown only while Display stats is off and Record stats is on -->
+          <button id="viewStats" hidden>
+            <span>View stats</span>
+            <span class="go" aria-hidden="true">›</span>
+          </button>
           <!-- shown only until the app is installed -->
           <button id="installShow" hidden>
             <span>How to install</span>
@@ -182,17 +169,46 @@
         </div>
       </section>
 
-      <p class="metta">With metta <span aria-hidden="true">♥︎</span></p>
+      <section>
+        <h3>Your data</h3>
+        <p class="lede">Everything is kept only on this device. Export a backup to keep a copy, or to move it to another device.</p>
+        <div class="group">
+          <button id="export">
+            <span>Export backup<small>Your settings and every sit, as one file</small></span>
+            <span class="go" aria-hidden="true">›</span>
+          </button>
+          <label>
+            <span>Import<small>A Just Bells backup or an Insight Timer session export</small></span>
+            <span class="go" aria-hidden="true">›</span>
+            <input id="import" type="file" accept="application/json,.json,text/csv,.csv" hidden>
+          </label>
+        </div>
+        <p id="ioNote" aria-live="polite"></p>
+
+        <!-- Clear all data: asks for the word "delete" first, over the whole screen (options.js) -->
+        <div class="group clearAll">
+          <button id="clearSite" aria-haspopup="dialog">
+            <span>Clear all data<small>Your settings, every sit, and the offline files</small></span>
+            <span class="go" aria-hidden="true">›</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- A tap goes back to the timer: the heart turns into an up chevron for a
+           moment each time it comes into view (scroll.js) -->
+      <button id="metta" aria-label="With metta. Back to the timer">
+        With metta
+        <span class="mark" aria-hidden="true"><span class="heart">♥︎</span><i></i><i></i></span>
+      </button>
     </div>
-    <button id="pageTop" class="chev up endChev" aria-label="Back to the timer"><i></i><i></i></button>
   </div>
 </footer>
 
-<!-- Your sits: opens full-screen from the stats strip -->
+<!-- Your sits: opens full-screen from the chevron by the name -->
 <section id="sitsView" class="view" aria-labelledby="sitsTitle" role="dialog" aria-modal="true" inert>
   <div class="svBar">
-    <button id="sitsClose" class="closeX" aria-label="Close"><i></i><i></i><i></i></button>
     <h2 id="sitsTitle">Your sits</h2>
+    <button id="sitsClose" aria-label="Close"><i></i><i></i></button>
   </div>
   <div class="svBody">
     <div id="tiles"></div>
@@ -246,6 +262,19 @@
   <div class="row start">
     <button class="main" id="installBtn" hidden>Install</button>
     <button class="pill" id="installLater">Not now</button>
+  </div>
+</section>
+
+<!-- Clear all data? Over the whole screen, and above the keyboard on a phone -->
+<section id="clearSiteAsk" role="dialog" aria-modal="true" aria-labelledby="clearSiteTitle" inert>
+  <div>
+    <h2 id="clearSiteTitle">Clear all data?</h2>
+    <label for="clearSiteWord">This deletes everything Just Bells keeps on this device, your settings and every sit, and starts afresh. To go ahead, type <b>delete</b>:</label>
+    <input id="clearSiteWord" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="row start">
+      <button class="pill warn" id="clearSiteYes" disabled>Delete everything</button>
+      <button class="quiet" id="clearSiteNo">Cancel</button>
+    </div>
   </div>
 </section>
 
