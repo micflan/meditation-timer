@@ -263,14 +263,14 @@ input[type='checkbox'] {
 .lede {
   margin-bottom: 12px;
 }
-/* With metta, and its heart, which turns into an up chevron for a moment:
-   the heart shrinks and fades as the chevron's two strokes grow in its place,
-   and back again */
+/* With metta, and its heart, which turns for a moment into a Dharma wheel:
+   the heart shrinks and fades as the wheel grows in its place, turning as it
+   comes, and back again. */
 #metta {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 7px;
   width: 100%;
   min-height: 44px;
   color: var(--dim);
@@ -280,9 +280,9 @@ input[type='checkbox'] {
 }
 #metta .mark {
   position: relative;
-  display: inline-block;
-  width: 16px;
-  height: 16px;
+  display: block;
+  width: 22px;
+  height: 22px;
   color: var(--glow);
 }
 #metta .heart {
@@ -290,47 +290,35 @@ input[type='checkbox'] {
   inset: 0;
   display: grid;
   place-items: center;
+  font-size: 21px;
   line-height: 1;
 }
-#metta .mark i {
+#metta .wheel {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 8px;
-  height: 2px;
-  margin: -1px 0 0 -4px;
-  border-radius: 1px;
-  background: currentColor;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
   opacity: 0;
-}
-#metta .mark i:nth-child(2) {
-  transform: translateX(-2.8px) rotate(-45deg) scale(0.2);
-}
-#metta .mark i:nth-child(3) {
-  transform: translateX(2.8px) rotate(45deg) scale(0.2);
+  transform: scale(0.3) rotate(-90deg);
 }
 #metta .heart,
-#metta .mark i {
+#metta .wheel {
   transition:
-    transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
-    opacity 0.4s ease;
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.5s ease;
 }
-#metta.up .heart {
+#metta.turning .heart {
   transform: scale(0.3);
   opacity: 0;
 }
-#metta.up .mark i {
+#metta.turning .wheel {
   opacity: 1;
-}
-#metta.up .mark i:nth-child(2) {
-  transform: translateX(-2.8px) rotate(-45deg);
-}
-#metta.up .mark i:nth-child(3) {
-  transform: translateX(2.8px) rotate(45deg);
+  transform: none;
 }
 @media (prefers-reduced-motion: reduce) {
   #metta .heart,
-  #metta .mark i {
+  #metta .wheel {
     transition: none;
   }
 }

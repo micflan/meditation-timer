@@ -114,15 +114,18 @@ function setupSettingsChevron() {
 }
 
 // With metta, at the foot of the page: a moment after it comes into view its
-// heart turns into an up chevron, then back into a heart.
+// heart turns into a Dharma wheel, then back into a heart.
 function setupMettaMark() {
   const metta = $('metta');
   let timers = [];
   new IntersectionObserver(([e]) => {
     timers.forEach(clearTimeout);
-    metta.classList.remove('up');
+    metta.classList.remove('turning');
     if (!e.isIntersecting) return;
-    timers = [setTimeout(() => metta.classList.add('up'), 1000), setTimeout(() => metta.classList.remove('up'), 2800)];
+    timers = [
+      setTimeout(() => metta.classList.add('turning'), 1000),
+      setTimeout(() => metta.classList.remove('turning'), 2800)
+    ];
   }).observe(metta);
 }
 
