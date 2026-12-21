@@ -58,7 +58,8 @@ Plain HTML, CSS and JavaScript, with no frameworks, no dependencies and no build
 | `js/` | The script, as JavaScript modules. `main.js` starts the app and lists what each of the others does. |
 | `sw.js` | Service worker: keeps an offline copy and fetches new versions. |
 | `manifest.webmanifest` | App name, icons and colours for installing. |
-| `icon-*.png`, `favicon.*` | App icons, and the browser tab icon. |
+| `icon.svg`, `icon-*.png` | The app icon: `icon.svg` is the master; `icon-512/192/180.png` are it rendered at those sizes (with any SVG renderer, such as resvg, Inkscape or rsvg-convert) for the manifest and iPhone. |
+| `favicon.svg`, `favicon-32.png` | The browser tab icon, and the same as a PNG for browsers without SVG icons. |
 
 The bell sound is synthesised with the Web Audio API, so there are no audio files.
 

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- The app icon (master for icon-180/192/512.png; see README). Full-bleed:
+       the phone rounds the corners. The ring is the dial two-thirds full,
+       emptying clockwise from 12 o'clock; the bell is the one in the heading. -->
+  <rect width="512" height="512" fill="#242534"/>
+  <circle cx="256" cy="256" r="153.5" fill="none" stroke="#3c3f52" stroke-width="20"/>
+  <circle cx="256" cy="256" r="153.5" fill="none" stroke="#f3b49a" stroke-width="25" stroke-linecap="round"
+          stroke-dasharray="643.0 964.5" transform="rotate(30 256 256)"/>
+  <g fill="#edebf2" transform="translate(199.20 194.94) scale(7.1)">
+    <path d="M8 1.5a1 1 0 0 1 1 1v.6c2.3.5 3.8 2.5 3.8 4.9v2.5l1.4 1.6v.9H1.8V12l1.4-1.6V8c0-2.4 1.5-4.4 3.8-4.9v-.6a1 1 0 0 1 1-1z"/>
+    <circle cx="8" cy="14.3" r="1.4"/>
+  </g>
+</svg>
