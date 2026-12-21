@@ -136,44 +136,57 @@
   <div class="wrap">
     <div id="moreBody">
       <section>
-        <div class="group">
-          <button id="viewStats">
-            <span>View stats <span class="paused" hidden>(paused)</span></span>
+        <!-- Stats and Your data: each a card that folds open, one at a time
+             (the shared name; animated by options.js); the app's details
+             below are always there -->
+        <details class="fold" name="more">
+          <summary>
+            <span>Stats <span class="paused" hidden>(paused)</span></span>
             <span class="go" aria-hidden="true">›</span>
-          </button>
-          <label id="recordStatsRow">
-            <span>Record stats<small>Keep a local log of your sits on this device</small></span>
-            <input id="recordStats" type="checkbox">
-          </label>
-          <!-- turned off, and greyed out, while Record stats is off -->
-          <label id="showStatsRow">
-            <span>Display mini-stats<small>Your last 7 days, under the name</small></span>
-            <input id="showStats" type="checkbox">
-          </label>
-        </div>
-        <div class="group clearAll">
-          <button id="export">
-            <span>Export backup<small>Your settings and every sit, as one file</small></span>
-            <span class="go" aria-hidden="true">›</span>
-          </button>
-          <label>
-            <span>Import<small>A backup from this timer or an Insight Timer session export</small></span>
-            <span class="go" aria-hidden="true">›</span>
-            <input id="import" type="file" accept="application/json,.json,text/csv,.csv" hidden>
-          </label>
-        </div>
-        <p id="ioNote" aria-live="polite"></p>
+          </summary>
+          <div class="foldBody group">
+            <button id="viewStats">
+              <span>View stats <span class="paused" hidden>(paused)</span></span>
+              <span class="go" aria-hidden="true">›</span>
+            </button>
+            <label id="recordStatsRow">
+              <span>Record stats<small>Keep a local log of your sits on this device</small></span>
+              <input id="recordStats" type="checkbox">
+            </label>
+            <!-- turned off, and greyed out, while Record stats is off -->
+            <label id="showStatsRow">
+              <span>Display mini-stats<small>Your last 7 days, under the name</small></span>
+              <input id="showStats" type="checkbox">
+            </label>
+          </div>
+        </details>
 
-        <p class="dim foot">All data is stored locally on your device.</p>
-
-        <!-- Clear all data: asks for the word "delete" first, over the whole screen (options.js) -->
-        <div class="group clearAll">
-          <button id="clearSite" aria-haspopup="dialog">
-            <span>Clear all data<small>Your settings, every sit, and the offline files</small></span>
+        <details class="fold" name="more">
+          <summary>
+            <span>Your data</span>
             <span class="go" aria-hidden="true">›</span>
-          </button>
-        </div>
-        <div class="group clearAll">
+          </summary>
+          <div class="foldBody group">
+            <button id="export">
+              <span>Export backup<small>Your settings and every sit, as one file</small></span>
+              <span class="go" aria-hidden="true">›</span>
+            </button>
+            <label>
+              <span>Import<small>A backup from this timer or an Insight Timer session export</small></span>
+              <span class="go" aria-hidden="true">›</span>
+              <input id="import" type="file" accept="application/json,.json,text/csv,.csv" hidden>
+            </label>
+            <p id="ioNote" aria-live="polite"></p>
+            <!-- Clear all data: asks for the word "delete" first, over the whole screen (options.js) -->
+            <button id="clearSite" aria-haspopup="dialog">
+              <span>Clear all data<small>Your settings, every sit, and the offline files</small></span>
+              <span class="go" aria-hidden="true">›</span>
+            </button>
+            <p class="note">All data is stored locally on your device.</p>
+          </div>
+        </details>
+
+        <div class="group about">
           <!-- shown only until the app is installed -->
           <button id="installShow" hidden>
             <span>How to install</span>
@@ -181,6 +194,10 @@
           </button>
           <a href="https://github.com/micflan/meditation-timer" target="_blank" rel="noopener">
             <span>Code on GitHub</span>
+            <span class="go" aria-hidden="true">↗</span>
+          </a>
+          <a href="https://dublinbuddhistcentre.org/" target="_blank" rel="noopener">
+            <span>Buddhism in Dublin</span>
             <span class="go" aria-hidden="true">↗</span>
           </a>
           <div>

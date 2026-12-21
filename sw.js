@@ -5,7 +5,7 @@
 // the changed sw.js, this worker downloads the new files, then waits. The app
 // shows "New version available"; tapping Reload tells it to take over.
 const APP = 'meditation'; // keep in step with APP in js/storage.js
-const CACHE = APP + '-v94'; // keep in step with VERSION in js/version.js
+const CACHE = APP + '-v96'; // keep in step with VERSION in js/version.js
 
 // Every file the app needs. A file missing here won't be there offline, so
 // add any new file to this list.

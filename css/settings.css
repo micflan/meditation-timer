@@ -194,15 +194,71 @@ input[type='checkbox'] {
   color: var(--dim);
   font-weight: 400;
 }
-/* Clear all data (it asks for "delete" over the whole screen: overlays.css) */
-.clearAll {
-  margin-top: 20px;
+/* ---------- Stats, Your data: fold open and closed ----------
+   Each is one card: the heading is its top row, and the options open below
+   it, divided like the rows of a group. The heading's chevron turns down
+   when open. Opening one closes the other, and options.js grows and shrinks
+   them into place. */
+.fold {
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--line); /* shows through as the dividers */
+}
+.fold > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 9px 16px;
+  background: var(--deep);
+  cursor: pointer;
+  list-style: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+.fold > summary:active {
+  background: var(--ring);
+}
+.fold > summary:focus-visible {
+  outline: 2px solid var(--glow);
+  outline-offset: -2px; /* inside the card, which clips */
+  border-radius: 14px;
+}
+.fold > summary .go {
+  color: var(--dim);
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.fold[open]:not(.closing) > summary .go {
+  transform: rotate(90deg);
+}
+.fold + .fold {
+  margin-top: 10px;
+}
+.foldBody.group {
+  border-radius: 0;
+  border-top: 1px solid var(--line);
+}
+/* Notes among the options: small print, not tappable */
+.foldBody > p {
+  display: block;
+  min-height: 0;
+  padding: 10px 16px;
+  color: var(--dim);
+  cursor: default;
+}
+#moreBody .foldBody > p {
+  font-size: 13px;
+}
+/* How to install, the code, Buddhism in Dublin, the version: always there */
+.about {
+  margin-top: 24px;
 }
 #ioNote:empty {
   display: none;
-}
-#ioNote {
-  margin-top: 12px;
 }
 .lede {
   margin-bottom: 12px;

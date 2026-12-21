@@ -1,6 +1,6 @@
-// Options below the settings: Display mini-stats, Record stats, View stats,
-// and Clear all data.
-import {$} from './util.js';
+// Options below the settings: the Stats and Your data sections that fold open
+// and closed, Display mini-stats, Record stats, View stats, and Clear all data.
+import {$, reducedMotion} from './util.js';
 import {KEYS, clearOwnData, readFlag, writeFlag} from './storage.js';
 import {openSits} from './views.js';
 
@@ -16,7 +16,49 @@ export function setupOptions() {
   });
   $('viewStats').addEventListener('click', () => openSits($('viewStats')));
 
+  setupFolds();
+
   setupClearAll();
+}
+
+// Stats and Your data: opening one closes the other, and each grows or
+// shrinks into place. (Without this script the browser still keeps one
+// open at a time, by their shared name, but without the animation.)
+function setupFolds() {
+  const folds = [...document.querySelectorAll('details.fold')];
+  for (const fold of folds) {
+    fold.removeAttribute('name'); // so the browser doesn't snap the other shut
+    fold.querySelector('summary').addEventListener('click', e => {
+      e.preventDefault();
+      const opening = !fold.open || fold.classList.contains('closing');
+      for (const other of folds) if (other !== fold && other.open) setFold(other, false);
+      setFold(fold, opening);
+    });
+  }
+}
+
+function setFold(fold, open) {
+  const body = fold.querySelector('.foldBody');
+  const from = fold.open ? body.getBoundingClientRect().height : 0; // from where it is, if mid-way
+  body.getAnimations().forEach(a => a.cancel());
+  fold.classList.toggle('closing', !open);
+  fold.open = true; // open while closing too, so it shows as it shrinks
+  const to = open ? body.scrollHeight : 0;
+  const anim = body.animate(
+    [
+      {height: from + 'px', opacity: from ? 1 : 0},
+      {height: to + 'px', opacity: open ? 1 : 0}
+    ],
+    {duration: reducedMotion.matches ? 0 : 420, easing: 'cubic-bezier(0.25, 0.8, 0.25, 1)'}
+  );
+  body.style.overflow = 'hidden';
+  anim.onfinish = () => {
+    body.style.overflow = '';
+    if (!open) {
+      fold.open = false;
+      fold.classList.remove('closing');
+    }
+  };
 }
 
 // Both are on unless turned off. With Display mini-stats off, the line under
