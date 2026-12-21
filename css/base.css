@@ -184,6 +184,33 @@ h3 {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+/* ---------- Swiping between sections ----------
+   The page settles on a section after each swipe or scroll: the timer, the
+   settings (bottom to the bottom of the screen, or top to the top if they're
+   taller, see scroll.js), or the foot of the page. A glide from the dots or
+   the up chevrons turns snapping off while it runs. */
+html {
+  scroll-snap-type: y mandatory;
+}
+html.gliding {
+  scroll-snap-type: none;
+}
+#first {
+  scroll-snap-align: start;
+}
+main.band {
+  scroll-snap-align: end;
+}
+main.band.tall {
+  scroll-snap-align: start;
+}
+footer.band {
+  scroll-snap-align: end;
+}
+#first,
+main.band {
+  scroll-snap-stop: always; /* a quick swipe moves one section, not two */
+}
 /* ---------- Wide screens ----------
    The app keeps a phone-like column, framed by a darker surround, rather
    than stretching across a computer screen. */
