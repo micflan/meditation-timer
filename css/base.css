@@ -187,13 +187,9 @@ h3 {
 /* ---------- Swiping between sections ----------
    The page settles on a section after each swipe or scroll: the timer, the
    settings (bottom to the bottom of the screen, or top to the top if they're
-   taller, see scroll.js), or the foot of the page. A glide from the dots or
-   the up chevrons turns snapping off while it runs. */
+   taller, see scroll.js), or the foot of the page. */
 html {
   scroll-snap-type: y mandatory;
-}
-html.gliding {
-  scroll-snap-type: none;
 }
 #first {
   scroll-snap-align: start;

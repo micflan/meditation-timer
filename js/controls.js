@@ -107,5 +107,5 @@ function scrollForOptions() {
     scrolledFrom = null;
   }
   to = Math.min(to, Math.max(0, max));
-  if (Math.abs(to - scrollY) > 1) glideTo(to, 600);
+  if (Math.abs(to - scrollY) > 1) glideTo(to);
 }

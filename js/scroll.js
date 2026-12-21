@@ -1,36 +1,18 @@
-// Scrolling, as a gentle glide, slower than the browser's own. The dots at
-// the foot of the first screen scroll down to the settings, and are shown
-// only while the page is at the top; the up chevrons below the settings and
-// at the foot of the page scroll back up to the timer. The page snaps to its
-// sections (see base.css). Until you've been down to the settings twice, the
-// dots wave on opening the app, to show there's more below.
-import {$} from './util.js';
+// Scrolling. The dots at the foot of the first screen scroll down to the
+// settings, and are shown only while the page is at the top; the up chevrons
+// below the settings and at the foot of the page scroll back up to the timer.
+// The page snaps to its sections (see base.css). Until you've been down to
+// the settings twice, the dots wave on opening the app, to show there's more
+// below.
+import {$, reducedMotion} from './util.js';
 import {KEYS, readJSON, writeJSON} from './storage.js';
 
-let glide = 0; // the animation frame of a glide in progress
-
-// Snapping would catch each step of a glide, so it's off while one runs.
-const snapping = on => document.documentElement.classList.toggle('gliding', !on);
-
-function stopGlide() {
-  cancelAnimationFrame(glide);
-  snapping(true);
-}
-
-export function glideTo(y, ms = 900) {
-  cancelAnimationFrame(glide);
-  snapping(false);
-  const from = scrollY;
-  const to = Math.max(0, Math.min(y, document.documentElement.scrollHeight - innerHeight));
-  const t0 = performance.now();
-  const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2); // in and out
-  const step = now => {
-    const t = Math.min(1, (now - t0) / ms);
-    scrollTo(0, from + (to - from) * ease(t));
-    if (t < 1) glide = requestAnimationFrame(step);
-    else snapping(true);
-  };
-  glide = requestAnimationFrame(step);
+// The browser's own smooth scroll: it heads straight for the snapping point
+// nearest y, wherever the browser puts it. (A scroll of our own had to guess,
+// and in the Home Screen app on iPhone, where the page runs under the status
+// bar, it guessed short and the page then jumped the rest of the way.)
+export function glideTo(y) {
+  scrollTo({top: y, behavior: reducedMotion.matches ? 'auto' : 'smooth'});
 }
 
 export function setupScroll() {
@@ -49,10 +31,6 @@ export function setupScroll() {
   const fit = () => main.classList.toggle('tall', settingsTall());
   new ResizeObserver(fit).observe(main);
   new ResizeObserver(fit).observe($('firstProbe'));
-
-  // A finger on the screen takes over from a glide in progress.
-  addEventListener('touchstart', stopGlide, {passive: true});
-  addEventListener('wheel', stopGlide, {passive: true});
 
   // Safari ignores user-scalable=no, so stop pinch-zoom directly.
   for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, e => e.preventDefault());
