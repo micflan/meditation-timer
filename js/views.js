@@ -5,8 +5,8 @@ import {$, withoutTransition} from './util.js';
 import {forgetCleared} from './log.js';
 import {clearBackupNote} from './backup.js';
 
-const sitsView = () => $('sitsView');
-const moreView = () => $('moreView');
+const sitsView = $('sitsView');
+const moreView = $('moreView');
 const isOpen = view => view.classList.contains('open');
 
 export function setupViews() {
@@ -14,8 +14,8 @@ export function setupViews() {
   $('sitsClose').addEventListener('click', closeSits);
   $('moreBtn').addEventListener('click', openMore);
   $('moreClose').addEventListener('click', closeMore);
-  pullToClose(sitsView(), closeSits);
-  pullToClose(moreView(), closeMore);
+  pullToClose(sitsView, closeSits);
+  pullToClose(moreView, closeMore);
   addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
     closeSits();
@@ -27,13 +27,13 @@ export function setupViews() {
    Shrinks back into the stats strip, which stays open. */
 
 function openSits() {
-  showView(sitsView(), $('stats'));
+  showView(sitsView, $('stats'));
 }
 
 function closeSits() {
-  if (!isOpen(sitsView())) return;
+  if (!isOpen(sitsView)) return;
   forgetCleared(); // Undo for a cleared log isn't offered after this
-  hideView(sitsView(), $('stats'), $('statsBtn'));
+  hideView(sitsView, $('stats'), $('statsBtn'));
 }
 
 /* ---------- More ----------
@@ -44,14 +44,14 @@ const BUTTON_ROUND = 22; // the More button's corner radius
 
 function openMore() {
   const r = $('moreBtn').getBoundingClientRect();
-  moreView().style.setProperty('--mx', r.left + 'px');
-  moreView().style.setProperty('--my', r.top + 'px');
+  moreView.style.setProperty('--mx', r.left + 'px');
+  moreView.style.setProperty('--my', r.top + 'px');
   clearBackupNote();
-  showView(moreView(), $('moreBtn'), BUTTON_ROUND);
+  showView(moreView, $('moreBtn'), BUTTON_ROUND);
 }
 
 function closeMore() {
-  if (isOpen(moreView())) hideView(moreView(), $('moreBtn'), $('moreBtn'), BUTTON_ROUND);
+  if (isOpen(moreView)) hideView(moreView, $('moreBtn'), $('moreBtn'), BUTTON_ROUND);
 }
 
 /* ---------- Opening and closing ---------- */

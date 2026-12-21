@@ -1,6 +1,6 @@
 // Drawing the screen from the state: the ring, the buttons under it, and the
-// settings controls. Called after anything changes, and four times a second
-// during a sit.
+// settings controls. render() redraws everything, after anything changes;
+// renderDial() redraws just the ring and buttons, four times a second during a sit.
 import {$, fmt} from './util.js';
 import {state, isBusy, totalMs, PRESETS, PATTERNS, stageLengths, bellTimes, stageAt} from './state.js';
 import {setSitting} from './sitting.js';
@@ -23,7 +23,7 @@ export function render() {
   showUpdate();
 }
 
-function renderDial() {
+export function renderDial() {
   const total = totalMs();
   const busy = isBusy();
   const warming = busy && state.phase === 'warm';

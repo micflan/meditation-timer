@@ -38,6 +38,7 @@ export function setupInstall() {
   $('installSteps').innerHTML = installSteps() // fixed text, written here
     .map(t => `<li>${t}</li>`)
     .join('');
+  $('installShow').hidden = installed; // How to install, in More: only until it's installed
   showInstall(false);
   if (!installed && !readFlag(KEYS.installDismissed)) setTimeout(() => showInstall(true), 800); // a moment after opening
 
@@ -51,7 +52,6 @@ export function setupInstall() {
 function showInstall(on) {
   $('install').classList.toggle('show', on); // slides up (or down)
   $('install').inert = !on;
-  $('installShow').hidden = installed; // How to install, in More: only until it's installed
 }
 
 function dismissInstall() {

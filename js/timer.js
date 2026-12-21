@@ -7,7 +7,7 @@ import {$} from './util.js';
 import {state, isBusy, bellTimes, totalMs} from './state.js';
 import {bell, ringOnSilent, wakeAudio} from './bell.js';
 import {logSit} from './log.js';
-import {render} from './render.js';
+import {render, renderDial} from './render.js';
 
 export function setupTimer() {
   $('go').addEventListener('click', () => {
@@ -83,14 +83,15 @@ function finish(completed) {
   }
   if (sat >= 1) logSit({start: state.startAt, planned: state.minutes, minutes: sat});
   state.status = completed ? 'done' : 'idle';
-  // Back to normal audio once the closing bells have faded (about 17 s),
-  // unless another sit has started by then.
-  silentOffTimer = setTimeout(
-    () => {
+  // Back to normal audio: straight away if ended early, otherwise once the
+  // closing bells have faded (about 17 s), unless another sit has started by then.
+  if (completed) {
+    silentOffTimer = setTimeout(() => {
       if (!isBusy()) ringOnSilent(false);
-    },
-    completed ? 18000 : 0
-  );
+    }, 18000);
+  } else {
+    ringOnSilent(false);
+  }
   render();
 }
 
@@ -100,7 +101,7 @@ function tick() {
   if (state.phase === 'warm') {
     // Warm-up over? Start the sit.
     if (Date.now() >= state.endAt) startSit();
-    return render();
+    return renderDial();
   }
   const left = state.endAt - Date.now();
   const elapsed = totalMs() - left;
@@ -112,7 +113,7 @@ function tick() {
     bell();
   }
   if (left <= 0) finish(true);
-  else render();
+  else renderDial();
 }
 
 /* ---------- Keeping the screen awake (where the browser allows it) ---------- */
