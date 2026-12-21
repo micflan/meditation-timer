@@ -1,7 +1,6 @@
-/* ---------- Full-screen views: Your sits, More ----------
-   Each grows out of what opened it (the stats strip, the More button): its
-   clipping widens from that outline to the whole screen, and shrinks back
-   again on close. */
+/* ---------- Full-screen view: Your sits ----------
+   It grows out of the stats strip: its clipping widens from that outline to
+   the whole screen, and shrinks back again on close. */
 .view {
   position: fixed;
   inset: 0;
@@ -93,70 +92,6 @@ body.viewing {
 .view.open .closeX i:nth-child(3) {
   transform: rotate(-45deg);
 }
-/* More: a down chevron at the bottom right of the settings opens it. Its
-   close button sits in the same spot on screen (see openMore) and is the
-   same chevron: as the view opens it turns a quarter turn while its two
-   strokes slide together and lengthen into an X, and back again as it
-   closes. */
-.chev {
-  position: relative;
-  width: 56px;
-  height: 44px;
-  color: var(--dim);
-}
-.chev i {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 12px;
-  height: 2px;
-  margin: -1px 0 0 -6px;
-  border-radius: 1px;
-  background: currentColor;
-  opacity: 0.8;
-  transition: 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
-  transition-property: transform, width, margin, opacity;
-}
-.chev i:nth-child(1) {
-  transform: translateX(-4.2px) rotate(45deg);
-}
-.chev i:nth-child(2) {
-  transform: translateX(4.2px) rotate(-45deg);
-}
-.view.open .chev i {
-  width: 22px;
-  margin-left: -11px;
-  opacity: 0.85;
-  transition-delay: 0.2s;
-}
-.view.open .chev i:nth-child(1) {
-  transform: translateX(0) rotate(45deg);
-}
-.view.open .chev i:nth-child(2) {
-  transform: translateX(0) rotate(-45deg);
-}
-/* Fixed where the More button was; it doesn't fade with the rest of the view,
-   so at the start of opening it lies exactly over the button */
-.view > #moreClose,
-.view.open > #moreClose {
-  position: fixed;
-  left: var(--mx, auto);
-  top: var(--my, auto);
-  z-index: 2;
-  border-radius: 22px;
-  opacity: 1;
-  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.view.open > #moreClose {
-  transform: rotate(90deg);
-  transition-delay: 0.2s;
-}
-#moreView .svBar {
-  padding-top: calc(env(safe-area-inset-top) + 28px);
-}
-#moreView .svBody {
-  padding-bottom: max(96px, calc(env(safe-area-inset-bottom) + 80px));
-} /* clear of the close button */
 /* ---------- Your sits ---------- */
 .svBody {
   max-width: 640px;
@@ -322,72 +257,6 @@ body.viewing {
   font-size: 14px;
   margin-top: 16px;
 }
-/* ---------- More ---------- */
-/* More: grouped lists, one row per action, notes in small print below */
-.group {
-  display: grid;
-  gap: 1px;
-  border-radius: 14px;
-  overflow: hidden;
-  background: var(--line);
-} /* the gaps are the dividers */
-.group > * {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  min-height: 52px;
-  margin: 0;
-  padding: 10px 16px;
-  background: var(--bg);
-  color: var(--ink);
-  text-align: left;
-  text-decoration: none;
-  cursor: pointer;
-}
-.group > div {
-  cursor: default;
-}
-.group > :is(button, label, a):active {
-  background: var(--ring);
-}
-.group small {
-  display: block;
-  margin-top: 1px;
-  font-size: 13px;
-  line-height: 1.35;
-  color: var(--dim);
-}
-.group .go {
-  flex: none;
-  color: var(--dim);
-  font-variant-numeric: tabular-nums;
-}
-#ioNote:empty {
-  display: none;
-}
-#ioNote {
-  margin-top: 12px;
-  font-size: 14px;
-}
-.lede {
-  margin-bottom: 12px;
-}
-.fine {
-  margin-top: 12px;
-}
-.fine b {
-  font-weight: 600;
-}
-.metta {
-  text-align: center;
-  font-size: 14px;
-  color: var(--dim);
-}
-.metta span {
-  color: var(--glow);
-}
 @media (min-width: 600px) {
   .view {
     left: calc(50% - 260px);
@@ -401,9 +270,7 @@ body.viewing {
 @media (prefers-reduced-motion: reduce) {
   .view,
   .view > *,
-  .closeX i,
-  .chev i,
-  .view > #moreClose {
+  .closeX i {
     transition: none !important;
   }
 }

@@ -94,7 +94,8 @@
         </div>
       </div>
     </div>
-    <!-- Hint that the settings are below; tap to scroll down to them. -->
+    <!-- Hint that the settings are below; tap to scroll down to them. Shown
+         only while the page is scrolled to the top. -->
     <button id="toSettings" class="dots" aria-label="Show settings"><i></i><i></i><i></i></button>
   </div>
 </div>
@@ -117,8 +118,7 @@
       <section>
         <h3>Bells</h3>
         <div class="list" id="patterns" role="group" aria-label="Bell pattern"></div>
-        <!-- The chosen meditation's own options. Both always take up room, so
-             the page keeps its height when switching meditations. -->
+        <!-- The chosen meditation's own options; the others' are hidden. -->
         <div id="options">
           <div id="splitBox">
             <h3>Stage lengths</h3>
@@ -136,12 +136,56 @@
       </section>
     </div>
 
-    <!-- More: backup, install, about. Opens full-screen, like Your sits. -->
-    <div id="pageFoot">
-      <button id="moreBtn" class="chev" aria-label="More: backup, install and about"><i></i><i></i></button>
-    </div>
+    <button class="chev up toTop" aria-label="Back to the timer"><i></i><i></i></button>
   </div>
 </main>
+
+<!-- Below the settings: your data, and about the app -->
+<footer class="band" id="moreBand">
+  <div class="wrap">
+    <div id="moreBody">
+      <section>
+        <h3>Your data</h3>
+        <p class="lede">Everything is kept only on this device. Export a backup to keep a copy, or to move it to another device.</p>
+        <div class="group">
+          <button id="export">
+            <span>Export backup<small>Your settings and every sit, as one file</small></span>
+            <span class="go" aria-hidden="true">›</span>
+          </button>
+          <label>
+            <span>Import<small>A Just Bells backup or an Insight Timer session export</small></span>
+            <span class="go" aria-hidden="true">›</span>
+            <input id="import" type="file" accept="application/json,.json,text/csv,.csv" hidden>
+          </label>
+        </div>
+        <p id="ioNote" aria-live="polite"></p>
+        <p class="fine">From Insight Timer: open the menu, then <b>Settings › Features &amp; Preferences › Session › Export Log</b>, and import the CSV file it saves. Only Meditation sessions are added. Sits already in your log are skipped.</p>
+      </section>
+
+      <section>
+        <h3>App</h3>
+        <div class="group">
+          <!-- shown only until the app is installed -->
+          <button id="installShow" hidden>
+            <span>How to install</span>
+            <span class="go" aria-hidden="true">›</span>
+          </button>
+          <a href="https://github.com/micflan/just-bells" target="_blank" rel="noopener">
+            <span>Code on GitHub</span>
+            <span class="go" aria-hidden="true">↗</span>
+          </a>
+          <div>
+            <span>Version</span>
+            <span class="go" id="version"></span>
+          </div>
+        </div>
+      </section>
+
+      <p class="metta">With metta <span aria-hidden="true">♥︎</span></p>
+    </div>
+    <button class="chev up toTop" aria-label="Back to the timer"><i></i><i></i></button>
+  </div>
+</footer>
 
 <!-- Your sits: opens full-screen from the stats strip -->
 <section id="sitsView" class="view" aria-labelledby="sitsTitle" role="dialog" aria-modal="true" inert>
@@ -174,7 +218,7 @@
       <div id="clearBox">
         <button class="quiet" id="clear">Clear log</button>
         <div id="clearAsk" hidden>
-          <p>Delete all <b id="clearN"></b> from this phone? To keep a copy, export a backup first (from the chevron at the bottom of the settings).</p>
+          <p>Delete all <b id="clearN"></b> from this phone? To keep a copy, export a backup first (below the settings).</p>
           <div class="row start">
             <button class="pill warn" id="clearYes">Delete all</button>
             <button class="quiet" id="clearNo">Cancel</button>
@@ -183,55 +227,6 @@
         <p id="clearDone" hidden>Log cleared. <button class="quiet" id="clearUndo">Undo</button></p>
       </div>
     </section>
-  </div>
-</section>
-
-<!-- More: opens full-screen from the button at the bottom of the settings.
-     Its close button is placed over that button (see views.js). -->
-<section id="moreView" class="view" aria-labelledby="moreTitle" role="dialog" aria-modal="true" inert>
-  <button id="moreClose" class="chev" aria-label="Close"><i></i><i></i></button>
-  <div class="svBar">
-    <h2 id="moreTitle">More</h2>
-  </div>
-  <div class="svBody">
-    <section>
-      <h3>Your data</h3>
-      <p class="lede">Everything is kept only on this device. Export a backup to keep a copy, or to move it to another device.</p>
-      <div class="group">
-        <button id="export">
-          <span>Export backup<small>Your settings and every sit, as one file</small></span>
-          <span class="go" aria-hidden="true">›</span>
-        </button>
-        <label>
-          <span>Import<small>A Just Bells backup or an Insight Timer session export</small></span>
-          <span class="go" aria-hidden="true">›</span>
-          <input id="import" type="file" accept="application/json,.json,text/csv,.csv" hidden>
-        </label>
-      </div>
-      <p id="ioNote" aria-live="polite"></p>
-      <p class="fine">From Insight Timer: open the menu, then <b>Settings › Features &amp; Preferences › Session › Export Log</b>, and import the CSV file it saves. Only Meditation sessions are added. Sits already in your log are skipped.</p>
-    </section>
-
-    <section>
-      <h3>App</h3>
-      <div class="group">
-        <!-- shown only until the app is installed -->
-        <button id="installShow" hidden>
-          <span>How to install</span>
-          <span class="go" aria-hidden="true">›</span>
-        </button>
-        <a href="https://github.com/micflan/just-bells" target="_blank" rel="noopener">
-          <span>Code on GitHub</span>
-          <span class="go" aria-hidden="true">↗</span>
-        </a>
-        <div>
-          <span>Version</span>
-          <span class="go" id="version"></span>
-        </div>
-      </div>
-    </section>
-
-    <p class="metta">With metta <span aria-hidden="true">♥︎</span></p>
   </div>
 </section>
 

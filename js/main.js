@@ -8,12 +8,12 @@
 //   render.js     drawing the ring and the settings from the state
 //   controls.js   the settings below the timer
 //   sitting.js    the dark, centred screen during a sit
-//   scroll.js     gliding between the timer and the settings
+//   scroll.js     gliding between the timer, the settings and back
 //   statsStrip.js the strip of figures under the heading
 //   log.js        the log of sits, Your sits, Clear log
 //   charts.js     the two charts in Your sits
-//   views.js      opening and closing Your sits and More
-//   backup.js     export and import, in More
+//   views.js      opening and closing Your sits
+//   backup.js     export and import, below the settings
 //   install.js    the install guide
 //   updates.js    offline support and "New version available"
 import {loadSettings} from './state.js';

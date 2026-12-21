@@ -1,4 +1,4 @@
-/* The settings below the timer. */
+/* The settings below the timer, and the section below them. */
 /* Settings: straight on the full-width dark band; the install sheet is a card */
 #setup {
   max-width: 520px;
@@ -86,18 +86,10 @@ input[type='checkbox'] {
   height: 22px;
   accent-color: var(--glow);
 }
-/* A meditation's own options (stage lengths, your bells) share one spot:
-   both are always laid out, and the space is as tall as the taller one, so
-   the page keeps its height when you switch between meditations. */
-#options {
-  display: grid;
-  align-items: start;
-}
-#options > * {
-  grid-area: 1/1;
-}
+/* A meditation's own options (stage lengths, your bells): only the chosen
+   one's take up room, so there's no empty space below the others. */
 #options > .off {
-  visibility: hidden;
+  display: none;
 }
 #bells {
   display: grid;
@@ -130,14 +122,101 @@ input[type='checkbox'] {
 .chip.out {
   opacity: 0.5;
 }
-/* More: the chevron at the bottom right of the settings opens it (see views.css) */
-#pageFoot {
-  max-width: 520px;
-  margin: 48px auto 0;
-  display: flex;
-  justify-content: flex-end;
+/* Up chevrons at the foot of the settings and of the page: back to the timer */
+.chev {
+  position: relative;
+  display: block;
+  width: 56px;
+  height: 44px;
+  margin: 32px auto 0;
+  color: var(--dim);
 }
-#moreBtn {
-  margin-right: -14px;
-  border-radius: 22px;
+.chev i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 2px;
+  margin: -1px 0 0 -6px;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0.8;
+}
+.chev.up i:nth-child(1) {
+  transform: translateX(-4.2px) rotate(-45deg);
+}
+.chev.up i:nth-child(2) {
+  transform: translateX(4.2px) rotate(45deg);
+}
+/* ---------- Below the settings: your data, and about the app ---------- */
+#moreBody {
+  max-width: 520px;
+  margin: 0 auto;
+  display: grid;
+  gap: 28px;
+}
+/* Grouped lists, one row per action, notes in small print below */
+.group {
+  display: grid;
+  gap: 1px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--line);
+} /* the gaps are the dividers */
+.group > * {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  margin: 0;
+  padding: 10px 16px;
+  background: var(--deep);
+  color: var(--ink);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.group > div {
+  cursor: default;
+}
+.group > :is(button, label, a):active {
+  background: var(--ring);
+}
+.group small {
+  display: block;
+  margin-top: 1px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--dim);
+}
+.group .go {
+  flex: none;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+#ioNote:empty {
+  display: none;
+}
+#ioNote {
+  margin-top: 12px;
+  font-size: 14px;
+}
+.lede {
+  margin-bottom: 12px;
+}
+.fine {
+  margin-top: 12px;
+}
+.fine b {
+  font-weight: 600;
+}
+.metta {
+  text-align: center;
+  font-size: 14px;
+  color: var(--dim);
+}
+.metta span {
+  color: var(--glow);
 }

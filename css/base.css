@@ -46,8 +46,11 @@ header.band {
   padding-bottom: 0;
 }
 main.band {
-  padding-bottom: max(40px, calc(env(safe-area-inset-bottom) + 24px));
+  padding-bottom: 24px;
   background: var(--deep);
+}
+footer.band {
+  padding-bottom: max(24px, calc(env(safe-area-inset-bottom) + 12px));
 }
 .wrap {
   max-width: 1000px;
@@ -189,7 +192,8 @@ h3 {
     background: #10111d;
   }
   #first,
-  main.band {
+  main.band,
+  footer.band {
     max-width: 520px;
     margin-inline: auto;
   }

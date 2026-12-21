@@ -23,12 +23,25 @@
   display: flex;
   flex-direction: column;
   padding-top: 16px;
-  padding-bottom: max(0px, calc(env(safe-area-inset-bottom) - 20px));
+  /* the same as at the foot of the page (footer.band), so the dots sit as
+     high above the bottom as the up chevron there */
+  padding-bottom: max(24px, calc(env(safe-area-inset-bottom) + 12px));
 }
 #toSettings {
   align-self: center;
   width: 72px;
-  height: 32px;
+  height: 44px; /* as tall as the up chevrons */
+  transition:
+    opacity 0.3s ease,
+    visibility 0s;
+}
+/* Shown only while the page is scrolled to the top */
+#toSettings.away {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s ease,
+    visibility 0s 0.3s;
 }
 /* The wave: each dot swells and brightens in turn, three times, slowly. */
 #toSettings.wave i {
@@ -182,7 +195,8 @@ body.sitting {
 }
 /* Everything but the ring group fades out, then is hidden from taps and screen readers */
 header,
-main {
+main,
+footer {
   transition:
     opacity 0.8s ease,
     visibility 0s;
@@ -191,7 +205,7 @@ body.sitting #toSettings {
   opacity: 0;
   visibility: hidden;
 }
-body.sitting :is(header, main) {
+body.sitting :is(header, main, footer) {
   opacity: 0;
   visibility: hidden;
   transition:
@@ -280,7 +294,8 @@ body.sitting #dimHint {
   #stop,
   body,
   header,
-  main {
+  main,
+  footer {
     transition: none !important;
   }
 }

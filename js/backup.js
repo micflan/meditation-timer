@@ -1,4 +1,4 @@
-// Your data, in More: export a backup file, and import one (or Insight
+// Your data, below the settings: export a backup file, and import one (or Insight
 // Timer's session export).
 import {$, plural, dayKey} from './util.js';
 import {KEYS, readFlag, writeFlag} from './storage.js';
@@ -19,7 +19,6 @@ export function setupBackup() {
 
 // The line under Export and Import that says what an import did.
 const note = text => ($('ioNote').textContent = text);
-export const clearBackupNote = () => note('');
 
 /* ---------- Export ----------
    Everything Just Bells keeps on this device, as one file (the iPhone offers

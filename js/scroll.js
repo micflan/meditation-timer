@@ -1,6 +1,7 @@
-// Scrolling. The dots at the foot of the first screen scroll down to the
-// settings, or back up if you're already down there: a gentle glide, slower
-// than the browser's own. Until you've been down to the settings twice, the
+// Scrolling, as a gentle glide, slower than the browser's own. The dots at
+// the foot of the first screen scroll down to the settings, and are shown
+// only while the page is at the top; the up chevrons below the settings and
+// at the foot of the page scroll back up to the timer. Until you've been down to the settings twice, the
 // dots wave on opening the app, to show there's more below.
 import {$} from './util.js';
 import {KEYS, readJSON, writeJSON} from './storage.js';
@@ -22,10 +23,13 @@ export function glideTo(y, ms = 900) {
 }
 
 export function setupScroll() {
-  $('toSettings').addEventListener('click', () => {
-    const down = scrollY > innerHeight / 3;
-    glideTo(down ? 0 : document.querySelector('main').offsetTop);
-  });
+  $('toSettings').addEventListener('click', () => glideTo(settingsInView()));
+  for (const up of document.querySelectorAll('.toTop')) up.addEventListener('click', () => glideTo(0));
+
+  const dots = $('toSettings');
+  const placeDots = () => dots.classList.toggle('away', scrollY > 2);
+  addEventListener('scroll', placeDots, {passive: true});
+  placeDots();
 
   hintAtSettings();
 
@@ -36,6 +40,13 @@ export function setupScroll() {
 
   // Safari ignores user-scalable=no, so stop pinch-zoom directly.
   for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, e => e.preventDefault());
+}
+
+// Where to scroll to show the settings: with their bottom at the bottom of
+// the screen, or, if they're taller than the screen, their top at the top.
+function settingsInView() {
+  const main = document.querySelector('main');
+  return main.offsetHeight > innerHeight ? main.offsetTop : main.offsetTop + main.offsetHeight - innerHeight;
 }
 
 // A visit is counted each time the page goes from the timer down to the

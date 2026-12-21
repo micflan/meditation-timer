@@ -19,12 +19,12 @@ A quiet meditation timer that runs in the browser and installs to your phone's H
   - Before you begin, the dial shows which meditation is chosen; during the sit, the current stage and its name.
 - **Rings on silent**: on iPhone the bells sound even with the silent switch on (starting a sit pauses other audio, such as a podcast).
 - **A clear dial**: a ring that empties clockwise, with a dot for each bell and a larger dot that travels with the time.
-- **One calm screen**: the timer and Begin fill the first screen; the settings sit below. The three dots at the bottom scroll down to them and back up; until you've been down to the settings twice, they wave gently when the app opens. Picking a meditation brings its own options into view.
+- **One calm screen**: the timer and Begin fill the first screen; the settings sit below it, and below them your data and the app's details. The three dots at the bottom of the first screen scroll down to the settings (until you've been down there twice, they wave gently when the app opens), and show only while the page is at the top. An up chevron under the settings, and another at the foot of the page, scroll back to the timer. Picking a meditation brings its own options into view.
 - **Sitting mode**: while you sit, everything but the timer fades away and the screen goes black. Tap anywhere but the buttons to dim the timer too: 50%, 75%, fully dark, then back (a row of dots at the bottom shows the current level). When it's fully dark, a tap on a button only brings the light back.
 - **Your stats at a glance**: the chevron by the name opens a strip with your minutes and sits in the last 7 days and your day streak. It starts closed, then remembers whether you leave it open or closed. A quiet **All sits ›** in its corner says a tap opens Your sits.
 - **Your sits**: tap the strip for the full view: total, average and longest sit, current and longest streak, days sat, minutes each week (12 weeks), a calendar of the days you sat (20 weeks), and every sit, each removable. Close it with the X at the top (the dots turn into it as the view opens), or pull down from the top.
   - **Clear log** asks first, and offers Undo until you close the view.
-- **More**: the chevron at the bottom right of the settings opens a second full view. The chevron turns into an X in the same spot to close it (pulling down from the top works too).
+- **Below the settings**:
   - **Export** a backup file with everything the app keeps (settings, stats strip open or closed, and the whole log), and **Import** it again on another device: its settings replace the ones there, and its sits are added. Import also reads older log-only backups, and Insight Timer's session export (Settings › Features & Preferences › Session › Export Log), keeping its Meditation sessions. Sits already in the log are skipped.
   - **How to install** (until it's installed), the version, and a link to this repository.
 - **Works offline** once installed, and offers a one-tap reload when a new version is out (never during a sit).
@@ -34,7 +34,7 @@ A quiet meditation timer that runs in the browser and installs to your phone's H
 - **iPhone / iPad:** open the link in Safari, tap **Share**, then **Add to Home Screen**.
 - **Android:** open the link in Chrome and tap **Install**, or choose **Add to Home screen** from the ⋮ menu.
 
-The page shows these steps itself on a first visit, and, until it’s installed, from **How to install** in More (the chevron at the bottom right of the settings).
+The page shows these steps itself on a first visit, and, until it’s installed, from **How to install** below the settings.
 
 **Keep the app open while you sit.** The app asks the phone to keep the screen on during a sit (on iPhone this works in the Home Screen app from iOS 18.4). If you lock the phone or switch apps, the phone pauses the app and the bells wait until you come back.
 
@@ -42,7 +42,7 @@ The page shows these steps itself on a first visit, and, until it’s installed,
 
 Everything stays on your device. The log is saved in the app's own storage on your phone and is never sent anywhere. There is no server beyond GitHub Pages serving the files, and no analytics.
 
-Installed apps keep their own storage, separate from the browser's. Use **Export** in More to back up your sits and settings, or to move them to another device.
+Installed apps keep their own storage, separate from the browser's. Use **Export** below the settings to back up your sits and settings, or to move them to another device.
 
 ## How it's built
 
@@ -51,7 +51,7 @@ Plain HTML, CSS and JavaScript, with no frameworks, no dependencies and no build
 | File | What it does |
 | --- | --- |
 | `index.html` | The page's layout. |
-| `css/` | Styles, one file per part of the page: `base` (colours, type, shared controls), `timer`, `settings`, `stats`, `views` (Your sits and More), `overlays` (install guide, update bar). They load in that order. |
+| `css/` | Styles, one file per part of the page: `base` (colours, type, shared controls), `timer`, `settings` (and the section below it), `stats`, `views` (Your sits), `overlays` (install guide, update bar). They load in that order. |
 | `js/` | The script, as JavaScript modules. `main.js` starts the app and lists what each of the others does. |
 | `sw.js` | Service worker: keeps an offline copy and fetches new versions. |
 | `manifest.webmanifest` | App name, icons and colours for installing. |

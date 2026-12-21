@@ -1,6 +1,6 @@
 // Installing to the Home Screen. In a browser (not the installed app) a
 // sheet with steps for the device slides up a moment after opening, until
-// "Not now" is tapped. How to install, in More, shows it again.
+// "Not now" is tapped. How to install, below the settings, shows it again.
 import {$, isIOS, isAndroid} from './util.js';
 import {KEYS, readFlag, writeFlag} from './storage.js';
 
@@ -38,7 +38,7 @@ export function setupInstall() {
   $('installSteps').innerHTML = installSteps() // fixed text, written here
     .map(t => `<li>${t}</li>`)
     .join('');
-  $('installShow').hidden = installed; // How to install, in More: only until it's installed
+  $('installShow').hidden = installed; // How to install: only until it's installed
   showInstall(false);
   if (!installed && !readFlag(KEYS.installDismissed)) setTimeout(() => showInstall(true), 800); // a moment after opening
 
