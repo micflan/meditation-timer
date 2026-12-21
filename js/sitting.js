@@ -34,7 +34,9 @@ export function setupSitting() {
 
 // Sitting mode on or off. The ring group slides between its place on the
 // page and the centre of the screen: measure where it is, switch the layout,
-// measure again, then animate from the old spot to the new one.
+// measure again, then animate from the old spot to the new one. Across, it's
+// lined up by its centre, not its left edge: its contents are centred, and on
+// a wide screen the group is wider during a sit.
 export function setSitting(on) {
   if (on === sitting) return;
   sitting = on;
@@ -46,7 +48,8 @@ export function setSitting(on) {
   if (reducedMotion.matches) return;
   const after = el.getBoundingClientRect();
   el.style.transition = 'none';
-  el.style.transform = `translate(${before.left - after.left}px, ${before.top - after.top}px)`;
+  const dx = before.left + before.width / 2 - (after.left + after.width / 2);
+  el.style.transform = `translate(${dx}px, ${before.top - after.top}px)`;
   el.getBoundingClientRect(); // apply the jump before animating back
   el.style.transition = 'transform .7s cubic-bezier(.2,.7,.2,1)';
   el.style.transform = '';

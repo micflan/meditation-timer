@@ -1,14 +1,13 @@
-// Options below the settings: Display mini-stats (and, while it's off,
-// Record stats), View stats, and Clear all data.
-import {$, reveal} from './util.js';
+// Options below the settings: Display mini-stats, Record stats, View stats,
+// and Clear all data.
+import {$} from './util.js';
 import {KEYS, readFlag, writeFlag} from './storage.js';
 import {openSits} from './views.js';
 
 export function setupOptions() {
-  showStatsOptions(false);
+  showStatsOptions();
   $('showStats').addEventListener('change', e => {
     writeFlag(KEYS.statsHidden, !e.target.checked);
-    if (e.target.checked) writeFlag(KEYS.statsUnrecorded, false); // showing stats means recording them
     showStatsOptions();
   });
   $('recordStats').addEventListener('change', e => {
@@ -21,14 +20,16 @@ export function setupOptions() {
 }
 
 // Both are on unless turned off. With Display mini-stats off, the line under
-// the name goes, and Record stats shows. With that off too, sits aren't
-// logged at all (see logSit), and View stats and Your sits say "(paused)".
-export function showStatsOptions(animate = true) {
-  const display = !readFlag(KEYS.statsHidden);
+// the name goes. With Record stats off, sits aren't logged at all (see
+// logSit), View stats and Your sits say "(paused)", and Display mini-stats
+// is off and greyed out (its own setting kept for when recording resumes).
+export function showStatsOptions() {
   const record = !readFlag(KEYS.statsUnrecorded);
+  const display = record && !readFlag(KEYS.statsHidden);
   $('glance').hidden = !display;
   $('showStats').checked = display;
-  reveal($('recordStatsRow'), !display, animate);
+  $('showStats').disabled = !record;
+  $('showStatsRow').classList.toggle('disabled', !record);
   $('recordStats').checked = record;
   for (const el of document.querySelectorAll('.paused')) el.hidden = record; // by View stats and Your sits' title
 }

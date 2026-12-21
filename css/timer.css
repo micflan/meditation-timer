@@ -225,7 +225,9 @@ body.sitting #focusWrap {
   z-index: 6;
   display: grid;
   place-items: center;
-  padding: 0 16px;
+  /* the same side padding as on the page, so the group keeps its width and
+     the note under the buttons keeps its line breaks */
+  padding: 0 max(5vw, 16px, env(safe-area-inset-right)) 0 max(5vw, 16px, env(safe-area-inset-left));
 }
 body.sitting #focus {
   width: 100%;
@@ -236,6 +238,20 @@ body.sitting .foot {
   top: 100%;
   left: 0;
   right: 0;
+}
+/* "Keep the timer open…" fades away during a sit. It still takes its place,
+   so "Tap screen to dim" (placed from its bottom, see sitting.js) stays put. */
+#focus .foot {
+  transition:
+    opacity 0.8s ease,
+    visibility 0s;
+}
+body.sitting #focus .foot {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.8s ease,
+    visibility 0s 0.8s;
 }
 /* "Tap screen to dim": shown during a sit, halfway between the note and the
    bottom of the screen (see placeDimHint). One dot per dimming step, from
@@ -295,6 +311,7 @@ body.sitting #dimHint {
   }
   #arc,
   #stop,
+  #focus .foot,
   body,
   header,
   main,

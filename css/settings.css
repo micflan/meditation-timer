@@ -173,6 +173,10 @@ input[type='checkbox'] {
 .group > :is(button, label, a):active {
   background: var(--ring);
 }
+.group > .disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
 .group small {
   display: block;
   margin-top: 1px;

@@ -135,17 +135,44 @@
   <div class="wrap">
     <div id="moreBody">
       <section>
-        <h3>App</h3>
         <div class="group">
-          <label>
+          <button id="viewStats">
+            <span>View stats <span class="paused" hidden>(paused)</span></span>
+            <span class="go" aria-hidden="true">›</span>
+          </button>
+          <label id="recordStatsRow">
+            <span>Record stats<small>Keep a local log of your sits on this device</small></span>
+            <input id="recordStats" type="checkbox">
+          </label>
+          <!-- turned off, and greyed out, while Record stats is off -->
+          <label id="showStatsRow">
             <span>Display mini-stats<small>Your last 7 days, under the name</small></span>
             <input id="showStats" type="checkbox">
           </label>
-          <!-- shown only while Display mini-stats is off -->
-          <label id="recordStatsRow" hidden>
-            <span>Record stats<small>Keep a log of your sits on this device</small></span>
-            <input id="recordStats" type="checkbox">
+        </div>
+        <div class="group clearAll">
+          <button id="export">
+            <span>Export backup<small>Your settings and every sit, as one file</small></span>
+            <span class="go" aria-hidden="true">›</span>
+          </button>
+          <label>
+            <span>Import<small>A backup from this timer or an Insight Timer session export</small></span>
+            <span class="go" aria-hidden="true">›</span>
+            <input id="import" type="file" accept="application/json,.json,text/csv,.csv" hidden>
           </label>
+        </div>
+        <p id="ioNote" aria-live="polite"></p>
+
+        <p class="dim foot">All data is stored locally on your device.</p>
+
+        <!-- Clear all data: asks for the word "delete" first, over the whole screen (options.js) -->
+        <div class="group clearAll">
+          <button id="clearSite" aria-haspopup="dialog">
+            <span>Clear all data<small>Your settings, every sit, and the offline files</small></span>
+            <span class="go" aria-hidden="true">›</span>
+          </button>
+        </div>
+        <div class="group clearAll">
           <!-- shown only until the app is installed -->
           <button id="installShow" hidden>
             <span>How to install</span>
@@ -159,35 +186,6 @@
             <span>Version</span>
             <span class="go" id="version"></span>
           </div>
-        </div>
-      </section>
-
-      <section>
-        <h3>Your data</h3>
-        <p class="lede">All data is stored locally on your device.</p>
-        <div class="group">
-          <button id="viewStats">
-            <span>View stats <span class="paused" hidden>(paused)</span></span>
-            <span class="go" aria-hidden="true">›</span>
-          </button>
-          <button id="export">
-            <span>Export backup<small>Your settings and every sit, as one file</small></span>
-            <span class="go" aria-hidden="true">›</span>
-          </button>
-          <label>
-            <span>Import<small>A backup from this timer or an Insight Timer session export</small></span>
-            <span class="go" aria-hidden="true">›</span>
-            <input id="import" type="file" accept="application/json,.json,text/csv,.csv" hidden>
-          </label>
-        </div>
-        <p id="ioNote" aria-live="polite"></p>
-
-        <!-- Clear all data: asks for the word "delete" first, over the whole screen (options.js) -->
-        <div class="group clearAll">
-          <button id="clearSite" aria-haspopup="dialog">
-            <span>Clear all data<small>Your settings, every sit, and the offline files</small></span>
-            <span class="go" aria-hidden="true">›</span>
-          </button>
         </div>
       </section>
 
@@ -247,7 +245,7 @@
 <!-- Pieces laid over everything -->
 <div id="topStrip" aria-hidden="true"></div>
 <div id="dimmer" aria-hidden="true"></div>
-<p id="dimHint" aria-hidden="true">Tap screen to dim: <span><i class="on"></i><i></i><i></i><i></i></span></p>
+<p id="dimHint" aria-hidden="true"><span><i class="on"></i><i></i><i></i><i></i></span></p>
 <div id="screenProbe" aria-hidden="true"></div>
 <div id="firstProbe" aria-hidden="true"></div>
 
