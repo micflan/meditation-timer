@@ -43,7 +43,7 @@ body.viewing {
 .svBar h2 {
   margin: 0;
 }
-/* The X starts as three dots, like the ones elsewhere on the page: as the
+/* The X starts as three dots: as the
    view opens, the middle dot shrinks away and the outer two slide to the
    centre and stretch into the crossed lines. Closing turns it back. */
 .closeX {

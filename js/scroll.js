@@ -1,9 +1,10 @@
-// Scrolling, as a gentle glide, slower than the browser's own. The dots at
-// the foot of the first screen scroll down to the settings, and are shown
+// Scrolling, as a gentle glide, slower than the browser's own. The down
+// chevron at the foot of the first screen scrolls to the settings, and is shown
 // only while the page is at the top; the up chevrons below the settings and
-// at the foot of the page scroll back up to the timer. The page snaps to its
+// at the foot of the page scroll back up to the timer (the one below the
+// settings points down to your data at first). The page snaps to its
 // sections (see base.css). Until you've been down to the settings twice, the
-// dots wave on opening the app, to show there's more below.
+// chevron nudges on opening the app, to show there's more below.
 import {$, reducedMotion} from './util.js';
 import {KEYS, readJSON, writeJSON} from './storage.js';
 
@@ -37,12 +38,13 @@ export function glideTo(y, ms = 900) {
 
 export function setupScroll() {
   $('toSettings').addEventListener('click', () => glideTo(settingsInView()));
-  for (const up of document.querySelectorAll('.toTop')) up.addEventListener('click', () => glideTo(0));
+  $('pageTop').addEventListener('click', () => glideTo(0));
+  setupSettingsChevron();
 
-  const dots = $('toSettings');
-  const placeDots = () => dots.classList.toggle('away', scrollY > 2);
-  addEventListener('scroll', placeDots, {passive: true});
-  placeDots();
+  const down = $('toSettings');
+  const placeDown = () => down.classList.toggle('away', scrollY > 2);
+  addEventListener('scroll', placeDown, {passive: true});
+  placeDown();
 
   hintAtSettings();
 
@@ -74,19 +76,41 @@ function settingsInView() {
 // snapping point.
 const settingsTall = () => document.querySelector('main').offsetHeight > $('firstProbe').offsetHeight;
 
+// The chevron at the foot of the settings: each time it comes into view it
+// points down, to your data below, then after a few seconds turns up, back
+// to the timer.
+function setupSettingsChevron() {
+  const chev = $('settingsChev');
+  let turn = 0; // the timer that turns it up
+  const point = down => {
+    chev.classList.toggle('down', down);
+    chev.classList.toggle('up', !down);
+    chev.setAttribute('aria-label', down ? 'Down to your data' : 'Back to the timer');
+  };
+  new IntersectionObserver(([e]) => {
+    clearTimeout(turn);
+    if (e.isIntersecting) turn = setTimeout(() => point(false), 1500);
+    else point(true); // out of sight: ready to point down again next time
+  }).observe(chev);
+  chev.addEventListener('click', () => {
+    const down = chev.classList.contains('down');
+    glideTo(down ? document.documentElement.scrollHeight : 0); // the bottom of the page, or the top
+  });
+}
+
 // A visit is counted each time the page goes from the timer down to the
-// settings, by tapping the dots or by scrolling.
+// settings, by tapping the chevron or by scrolling.
 function hintAtSettings() {
   let visits = readJSON(KEYS.settingsVisits, 0);
   if (visits >= 2) return;
-  const dots = $('toSettings');
-  dots.classList.add('wave');
+  const chevron = $('toSettings');
+  chevron.classList.add('nudge');
 
   let down = false;
   const onScroll = () => {
     const nowDown = scrollY > innerHeight / 3;
     if (nowDown && !down) {
-      dots.classList.remove('wave');
+      chevron.classList.remove('nudge');
       writeJSON(KEYS.settingsVisits, ++visits);
       if (visits >= 2) removeEventListener('scroll', onScroll);
     }

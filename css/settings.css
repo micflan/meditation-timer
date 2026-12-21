@@ -122,31 +122,9 @@ input[type='checkbox'] {
 .chip.out {
   opacity: 0.5;
 }
-/* Up chevrons at the foot of the settings and of the page: back to the timer */
-.chev {
-  position: relative;
-  display: block;
-  width: 56px;
-  height: 44px;
+/* Chevrons at the foot of the settings and of the page */
+.endChev {
   margin: 32px auto 0;
-  color: var(--dim);
-}
-.chev i {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 12px;
-  height: 2px;
-  margin: -1px 0 0 -6px;
-  border-radius: 1px;
-  background: currentColor;
-  opacity: 0.8;
-}
-.chev.up i:nth-child(1) {
-  transform: translateX(-4.2px) rotate(-45deg);
-}
-.chev.up i:nth-child(2) {
-  transform: translateX(4.2px) rotate(45deg);
 }
 /* ---------- Below the settings: your data, and about the app ---------- */
 #moreBody {

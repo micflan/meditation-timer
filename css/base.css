@@ -94,20 +94,43 @@ p {
 .dim {
   color: var(--dim);
 }
-/* Three small dots: a quiet "more this way" (settings below) */
-.dots {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  justify-content: center;
+/* Chevrons: down to the next section, up back to the timer. One can turn from
+   one to the other: each stroke swings over. */
+.chev {
+  position: relative;
+  display: block;
+  width: 56px;
+  height: 44px;
   color: var(--dim);
 }
-.dots i {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
+.chev i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 2px;
+  margin: -1px 0 0 -6px;
+  border-radius: 1px;
   background: currentColor;
-  opacity: 0.45;
+  opacity: 0.8;
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.chev.down i:nth-child(1) {
+  transform: translateX(-4.2px) rotate(45deg);
+}
+.chev.down i:nth-child(2) {
+  transform: translateX(4.2px) rotate(-45deg);
+}
+.chev.up i:nth-child(1) {
+  transform: translateX(-4.2px) rotate(-45deg);
+}
+.chev.up i:nth-child(2) {
+  transform: translateX(4.2px) rotate(45deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .chev i {
+    transition: none;
+  }
 }
 /* ---------- Controls ----------
    Each kind of control has its own look:
@@ -187,11 +210,11 @@ h3 {
 /* ---------- Swiping between sections ----------
    The page settles on a section after each swipe or scroll: the timer, the
    settings (bottom to the bottom of the screen, or top to the top if they're
-   taller, see scroll.js), or the foot of the page. A glide from the dots or
-   the up chevrons turns snapping off while it runs. */
+   taller, see scroll.js), or the foot of the page. A glide from the chevrons
+   turns snapping off while it runs. */
 html {
   scroll-snap-type: y mandatory;
-  scrollbar-width: none; /* no scroll bar: the dots and chevrons say where you are */
+  scrollbar-width: none; /* no scroll bar: the chevrons say where you are */
 }
 html::-webkit-scrollbar {
   display: none;

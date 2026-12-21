@@ -96,7 +96,7 @@
     </div>
     <!-- Hint that the settings are below; tap to scroll down to them. Shown
          only while the page is scrolled to the top. -->
-    <button id="toSettings" class="dots" aria-label="Show settings"><i></i><i></i><i></i></button>
+    <button id="toSettings" class="chev down" aria-label="Show settings"><i></i><i></i></button>
   </div>
 </div>
 
@@ -136,7 +136,8 @@
       </section>
     </div>
 
-    <button class="chev up toTop" aria-label="Back to the timer"><i></i><i></i></button>
+    <!-- Points down to your data for a few seconds, then turns up, back to the timer (scroll.js) -->
+    <button id="settingsChev" class="chev down endChev" aria-label="Down to your data"><i></i><i></i></button>
   </div>
 </main>
 
@@ -183,7 +184,7 @@
 
       <p class="metta">With metta <span aria-hidden="true">♥︎</span></p>
     </div>
-    <button class="chev up toTop" aria-label="Back to the timer"><i></i><i></i></button>
+    <button id="pageTop" class="chev up endChev" aria-label="Back to the timer"><i></i><i></i></button>
   </div>
 </footer>
 
