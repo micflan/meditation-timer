@@ -8,7 +8,7 @@
 //   render.js     drawing the ring and the settings from the state
 //   controls.js   the settings below the timer
 //   sitting.js    the dark, centred screen during a sit
-//   scroll.js     scrolling between the timer, the settings and back
+//   scroll.js     gliding between the timer, the settings and back
 //   statsStrip.js the strip of figures under the heading
 //   log.js        the log of sits, Your sits, Clear log
 //   charts.js     the two charts in Your sits
