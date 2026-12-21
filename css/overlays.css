@@ -1,0 +1,158 @@
+/* Things laid over the page: the install guide, the update bar, and the
+   strip behind the status bar in the Home Screen app. */
+/* ---------- Install guide ---------- */
+.card {
+  max-width: 520px;
+  margin: 28px auto 0;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--deep);
+  display: grid;
+  gap: 24px;
+}
+#install {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9;
+  max-width: 520px;
+  margin: 0 auto;
+  gap: 14px;
+  padding: 22px 20px max(20px, env(safe-area-inset-bottom));
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 -10px 40px #0009;
+  transform: translateY(105%);
+  visibility: hidden;
+  transition:
+    transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
+    visibility 0s 0.45s;
+}
+#install.show {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+#install {
+  touch-action: none;
+  cursor: grab;
+} /* the sheet can be dragged; the page doesn't scroll under the finger */
+#install::before {
+  content: '';
+  justify-self: center;
+  width: 36px;
+  height: 5px;
+  margin: -10px 0 2px;
+  border-radius: 3px;
+  background: var(--ring);
+}
+body.sitting #install {
+  transform: translateY(105%);
+  visibility: hidden;
+}
+#install h2 {
+  font-size: 20px;
+  line-height: 1.25;
+  margin: 0;
+}
+#install ol {
+  margin: 0;
+  padding-left: 22px;
+  display: grid;
+  gap: 8px;
+}
+#install li {
+  display: list-item;
+  padding: 0;
+  border: 0;
+}
+#install b {
+  font-weight: 600;
+}
+#install .main {
+  width: auto;
+  min-height: 44px;
+  padding: 0 24px;
+  font-size: 16px;
+}
+.ico {
+  width: 18px;
+  height: 18px;
+  vertical-align: -3px;
+  fill: none;
+  stroke: var(--glow);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Update notification: slides up from the bottom */
+#update {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  max-width: 480px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 10px 10px 18px;
+  border-radius: 16px;
+  background: var(--ink);
+  color: var(--deep);
+  box-shadow: 0 8px 30px #0008;
+  transform: translateY(calc(100% + 40px));
+  transition: transform 0.35s ease;
+  z-index: 10;
+}
+#update.show {
+  transform: none;
+}
+#update p {
+  flex: 1;
+}
+#update .main {
+  width: auto;
+  min-height: 44px;
+  padding: 0 20px;
+  font-size: 16px;
+}
+#update .quiet {
+  color: var(--deep);
+  opacity: 0.6;
+  padding: 0 10px;
+}
+/* Solid strip behind the clock and battery in the Home Screen app.
+   iOS blurs whatever scrolls under the top of the screen; with a plain strip
+   there, the blur has nothing to show. In Safari the strip isn't needed. */
+#topStrip {
+  display: none;
+}
+@media (display-mode: standalone) {
+  #topStrip {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 5;
+    height: calc(env(safe-area-inset-top) + 12px);
+    background: var(--bg);
+  }
+  header.band {
+    padding-top: calc(env(safe-area-inset-top) + 28px);
+  }
+}
+#topStrip {
+  transition: background-color 1.2s ease;
+}
+body.sitting #topStrip {
+  background: #000;
+}
+@media (prefers-reduced-motion: reduce) {
+  #install,
+  #update,
+  #topStrip {
+    transition: none !important;
+  }
+}

@@ -1,0 +1,409 @@
+/* ---------- Full-screen views: Your sits, More ----------
+   Each grows out of what opened it (the stats strip, the More button): its
+   clipping widens from that outline to the whole screen, and shrinks back
+   again on close. */
+.view {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  overflow-y: auto;
+  overscroll-behavior: none;
+  background: var(--deep);
+  visibility: hidden;
+  clip-path: var(--from, inset(0 round 0));
+  transition:
+    clip-path 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
+    visibility 0s 0.5s;
+}
+.view.open {
+  visibility: visible;
+  clip-path: inset(0 round 0);
+  transition: clip-path 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.view > * {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.view.open > * {
+  opacity: 1;
+  transition: opacity 0.4s ease 0.15s;
+}
+body.viewing {
+  overflow: hidden;
+}
+/* An X at the top centre closes it (as does pulling down from the top) */
+.svBar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  padding: calc(env(safe-area-inset-top) + 14px) max(5vw, 16px) 10px;
+  background: var(--deep);
+}
+.svBar h2 {
+  margin: 0;
+}
+/* The X starts as three dots, like the ones elsewhere on the page: as the
+   view opens, the middle dot shrinks away and the outer two slide to the
+   centre and stretch into the crossed lines. Closing turns it back. */
+.closeX {
+  position: relative;
+  align-self: center;
+  width: 72px;
+  height: 32px;
+  margin-bottom: 2px;
+  color: var(--dim);
+}
+.closeX i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 3px;
+  background: currentColor;
+  opacity: 0.45;
+  transition: 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-property: transform, width, height, margin, opacity;
+}
+.closeX i:nth-child(1) {
+  transform: translateX(-11px);
+}
+.closeX i:nth-child(3) {
+  transform: translateX(11px);
+}
+.view.open .closeX i {
+  transition-delay: 0.2s;
+}
+.view.open .closeX i:is(:nth-child(1), :nth-child(3)) {
+  width: 22px;
+  height: 2px;
+  margin: -1px 0 0 -11px;
+  opacity: 0.85;
+}
+.view.open .closeX i:nth-child(1) {
+  transform: rotate(45deg);
+}
+.view.open .closeX i:nth-child(2) {
+  transform: scale(0);
+  opacity: 0;
+}
+.view.open .closeX i:nth-child(3) {
+  transform: rotate(-45deg);
+}
+/* More: a down chevron at the bottom right of the settings opens it. Its
+   close button sits in the same spot on screen (see openMore) and is the
+   same chevron: as the view opens it turns a quarter turn while its two
+   strokes slide together and lengthen into an X, and back again as it
+   closes. */
+.chev {
+  position: relative;
+  width: 56px;
+  height: 44px;
+  color: var(--dim);
+}
+.chev i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 2px;
+  margin: -1px 0 0 -6px;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0.8;
+  transition: 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-property: transform, width, margin, opacity;
+}
+.chev i:nth-child(1) {
+  transform: translateX(-4.2px) rotate(45deg);
+}
+.chev i:nth-child(2) {
+  transform: translateX(4.2px) rotate(-45deg);
+}
+.view.open .chev i {
+  width: 22px;
+  margin-left: -11px;
+  opacity: 0.85;
+  transition-delay: 0.2s;
+}
+.view.open .chev i:nth-child(1) {
+  transform: translateX(0) rotate(45deg);
+}
+.view.open .chev i:nth-child(2) {
+  transform: translateX(0) rotate(-45deg);
+}
+/* Fixed where the More button was; it doesn't fade with the rest of the view,
+   so at the start of opening it lies exactly over the button */
+.view > #moreClose,
+.view.open > #moreClose {
+  position: fixed;
+  left: var(--mx, auto);
+  top: var(--my, auto);
+  z-index: 2;
+  border-radius: 22px;
+  opacity: 1;
+  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.view.open > #moreClose {
+  transform: rotate(90deg);
+  transition-delay: 0.2s;
+}
+#moreView .svBar {
+  padding-top: calc(env(safe-area-inset-top) + 28px);
+}
+#moreView .svBody {
+  padding-bottom: max(96px, calc(env(safe-area-inset-bottom) + 80px));
+} /* clear of the close button */
+/* ---------- Your sits ---------- */
+.svBody {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 8px max(5vw, 16px) max(40px, calc(env(safe-area-inset-bottom) + 24px));
+  display: grid;
+  gap: 32px;
+}
+#tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.tile {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--bg);
+  font-size: 14px;
+  line-height: 1.35;
+}
+.tile b {
+  display: block;
+  font-size: 30px;
+  font-weight: 200;
+  line-height: 1.15;
+  color: var(--ink);
+}
+.tile b small {
+  font-size: 16px;
+  color: var(--dim);
+  margin: 0 3px 0 1px;
+}
+.chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.chart text {
+  fill: var(--dim);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.chart .grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.chart .bar {
+  fill: color-mix(in oklab, var(--glow) 55%, var(--deep));
+}
+.chart .bar.sel {
+  fill: var(--glow);
+}
+.chart rect.sel {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.chart .hit {
+  fill: transparent;
+  cursor: pointer;
+  outline: none;
+}
+.chart .hit:focus-visible {
+  stroke: var(--glow);
+  stroke-width: 1;
+}
+.readout {
+  min-height: 1.55em;
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--dim);
+}
+.readout b {
+  color: var(--ink);
+  font-weight: 600;
+}
+/* Calendar shades: one hue, from empty to full peach */
+.c0 {
+  fill: var(--line);
+  background: var(--line);
+}
+.c1 {
+  fill: color-mix(in oklab, var(--glow) 30%, var(--deep));
+  background: color-mix(in oklab, var(--glow) 30%, var(--deep));
+}
+.c2 {
+  fill: color-mix(in oklab, var(--glow) 52%, var(--deep));
+  background: color-mix(in oklab, var(--glow) 52%, var(--deep));
+}
+.c3 {
+  fill: color-mix(in oklab, var(--glow) 76%, var(--deep));
+  background: color-mix(in oklab, var(--glow) 76%, var(--deep));
+}
+.c4 {
+  fill: var(--glow);
+  background: var(--glow);
+}
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  justify-content: flex-end;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--dim);
+}
+.legend i {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+}
+.legend i:first-child {
+  margin-left: 4px;
+}
+.legend i:last-child {
+  margin-right: 4px;
+}
+#more {
+  padding: 0;
+  margin-top: 4px;
+}
+#clearBox {
+  margin-top: 12px;
+}
+#clear {
+  padding: 0;
+}
+#clearAsk {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--bg);
+}
+.pill.warn {
+  border-color: var(--glow);
+  color: var(--glow);
+}
+#clearDone {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--dim);
+}
+#clearDone .quiet {
+  color: var(--glow);
+  padding: 0 8px;
+}
+#list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+#list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+#note {
+  font-size: 14px;
+  margin-top: 16px;
+}
+/* ---------- More ---------- */
+/* More: grouped lists, one row per action, notes in small print below */
+.group {
+  display: grid;
+  gap: 1px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--line);
+} /* the gaps are the dividers */
+.group > * {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  margin: 0;
+  padding: 10px 16px;
+  background: var(--bg);
+  color: var(--ink);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.group > div {
+  cursor: default;
+}
+.group > :is(button, label, a):active {
+  background: var(--ring);
+}
+.group small {
+  display: block;
+  margin-top: 1px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--dim);
+}
+.group .go {
+  flex: none;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+#ioNote:empty {
+  display: none;
+}
+#ioNote {
+  margin-top: 12px;
+  font-size: 14px;
+}
+.lede {
+  margin-bottom: 12px;
+}
+.fine {
+  margin-top: 12px;
+}
+.fine b {
+  font-weight: 600;
+}
+.metta {
+  text-align: center;
+  font-size: 14px;
+  color: var(--dim);
+}
+.metta span {
+  color: var(--glow);
+}
+@media (min-width: 600px) {
+  .view {
+    left: calc(50% - 260px);
+    right: calc(50% - 260px);
+  }
+  .svBar,
+  .svBody {
+    padding-inline: 28px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .view,
+  .view > *,
+  .closeX i,
+  .chev i,
+  .view > #moreClose {
+    transition: none !important;
+  }
+}

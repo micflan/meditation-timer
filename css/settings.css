@@ -1,0 +1,143 @@
+/* The settings below the timer. */
+/* Settings: straight on the full-width dark band; the install sheet is a card */
+#setup {
+  max-width: 520px;
+  margin: 0 auto;
+  display: grid;
+  gap: 24px;
+}
+/* Segmented control: Length, Warm up */
+.seg {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--bg);
+  overflow-x: auto;
+}
+.seg button {
+  flex: 1 1 auto;
+  min-height: 40px;
+  padding: 0 6px;
+  border-radius: 9px;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.seg button[aria-pressed='true'] {
+  background: var(--ring);
+  color: var(--ink);
+  font-weight: 600;
+}
+/* List choice: bell patterns */
+.list {
+  display: grid;
+  border-radius: 12px;
+  background: var(--bg);
+  overflow: hidden;
+}
+.list button {
+  display: grid;
+  gap: 2px;
+  min-height: 52px;
+  padding: 10px 14px;
+  text-align: left;
+  border-top: 1px solid var(--line);
+}
+.list button:first-child {
+  border-top: 0;
+}
+.list button[aria-pressed='true'] {
+  background: var(--ring);
+}
+.list span::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 10px;
+  background: transparent;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+.list button[aria-pressed='true'] span::before {
+  background: var(--glow);
+}
+.list small {
+  font-size: 13px;
+  color: var(--dim);
+  padding-left: 18px;
+  font-variant-numeric: tabular-nums;
+}
+/* Number inputs and the halfway checkbox */
+.num {
+  width: 68px;
+  min-height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--bg);
+  text-align: center;
+}
+.other {
+  margin-top: 6px;
+  color: var(--dim);
+}
+input[type='checkbox'] {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--glow);
+}
+/* A meditation's own options (stage lengths, your bells) share one spot:
+   both are always laid out, and the space is as tall as the taller one, so
+   the page keeps its height when you switch between meditations. */
+#options {
+  display: grid;
+  align-items: start;
+}
+#options > * {
+  grid-area: 1/1;
+}
+#options > .off {
+  visibility: hidden;
+}
+#bells {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+#splitBox {
+  margin-top: 14px;
+}
+#marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 36px;
+  padding: 0 4px 0 12px;
+  border-radius: 999px;
+  background: var(--ring);
+  font-size: 14px;
+}
+.chip button {
+  min-width: 32px;
+  min-height: 32px;
+  color: var(--dim);
+}
+.chip.out {
+  opacity: 0.5;
+}
+/* More: the chevron at the bottom right of the settings opens it (see views.css) */
+#pageFoot {
+  max-width: 520px;
+  margin: 48px auto 0;
+  display: flex;
+  justify-content: flex-end;
+}
+#moreBtn {
+  margin-right: -14px;
+  border-radius: 22px;
+}

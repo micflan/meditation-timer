@@ -1,395 +1,105 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Just Bells: meditation timer</title>
-<!-- Home Screen app settings -->
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="icon-180.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Just Bells">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#22243d">
-<style>
-/* ---------- Colours and base ----------
-   One calm dusk palette in both light and dark themes. */
-:root{color-scheme:dark;--bg:#22243d;--deep:#181a2e;--ink:#eeeaf6;--dim:#a9a6c4;--ring:#3a3d5e;--glow:#f3b49a;--line:#34375a}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}   /* hidden always wins over layout styles */
-html,body{height:100%;overscroll-behavior:none}
-html{touch-action:manipulation}   /* no double-tap zoom */
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left));padding-right:max(5vw,16px,env(safe-area-inset-right))}
-header.band{padding-top:max(24px,env(safe-area-inset-top));padding-bottom:0}
-main.band{padding-bottom:max(40px,calc(env(safe-area-inset-bottom) + 24px));background:var(--deep)}
-/* First screen: exactly the screen's height (more if the stats panel is open).
-   Free space goes equally above and below the timer group; nothing is enlarged. */
-#first{min-height:100vh;min-height:100svh;min-height:var(--screen,100svh);display:flex;flex-direction:column}
-/* Measures the whole screen in the Home Screen app (see fitFirstScreen) */
-#screenProbe{position:fixed;top:0;bottom:0;left:0;width:0;visibility:hidden;pointer-events:none}
-#focusBand{flex:1;display:flex;flex-direction:column;padding-top:16px;padding-bottom:max(0px,calc(env(safe-area-inset-bottom) - 20px))}
-/* Three small dots: a quiet "more this way" (settings below) */
-.dots{display:flex;gap:6px;align-items:center;justify-content:center;color:var(--dim)}
-.dots i{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.45}
-#toSettings{align-self:center;width:72px;height:32px}
-#focusBand>.wrap{flex:1;display:flex;flex-direction:column;justify-content:center;width:100%}
-.wrap{max-width:1000px;margin:0 auto}
-/* Heading: small accent name above a large, thin tagline (same weight as the timer digits) */
-h1{margin:0;font-weight:200;font-size:clamp(34px,9vw,48px);line-height:1.05;letter-spacing:-.01em}
-h1 .name{display:flex;align-items:center;gap:7px;margin-bottom:2px;line-height:24px;font-size:16px;font-weight:600;letter-spacing:0;color:var(--glow)}
-h1 .name svg{width:16px;height:16px;fill:var(--glow)}
-h1 .tag{display:block}
-h2{font-weight:400;font-size:24px;margin:0 0 16px}
-/* Install guide */
-#install{position:fixed;left:0;right:0;bottom:0;z-index:9;max-width:520px;margin:0 auto;gap:14px;
-  padding:22px 20px max(20px,env(safe-area-inset-bottom));border-radius:22px 22px 0 0;box-shadow:0 -10px 40px #0009;
-  transform:translateY(105%);visibility:hidden;transition:transform .45s cubic-bezier(.2,.7,.2,1),visibility 0s .45s}
-#install.show{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.2,.7,.2,1)}
-#install{touch-action:none;cursor:grab}   /* the sheet can be dragged; the page doesn't scroll under the finger */
-#install::before{content:"";justify-self:center;width:36px;height:5px;margin:-10px 0 2px;border-radius:3px;background:var(--ring)}
-body.sitting #install{transform:translateY(105%);visibility:hidden}
-#install h2{font-size:20px;line-height:1.25;margin:0}
-#install ol{margin:0;padding-left:22px;display:grid;gap:8px}
-#install li{display:list-item;padding:0;border:0}
-#install b{font-weight:600}
-#install .main{width:auto;min-height:44px;padding:0 24px;font-size:16px}
-.ico{width:18px;height:18px;vertical-align:-3px;fill:none;stroke:var(--glow);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-p{margin:0}
-.dim{color:var(--dim)}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Just Bells: meditation timer</title>
 
-/* ---------- The ring (the timer itself) ---------- */
-#dial{position:relative;width:min(78vw,420px);aspect-ratio:1;margin:0 auto 24px}
-#dial svg{width:100%;height:100%;transform:rotate(-90deg)}
-#track{stroke:var(--ring)}
-#arc{stroke:var(--glow);transition:stroke-dashoffset .3s linear}
-#startMark{fill:var(--ink)}
-.tick{fill:var(--ink)}.tick.rung{fill:var(--ring)}
-#face{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
-#time{font-size:clamp(48px,14vw,84px);font-weight:200;line-height:1;font-variant-numeric:tabular-nums}
-#status{color:var(--dim);margin-top:8px}
-/* Stage name hangs below the status, so the digits stay put when it appears */
-#readout{position:relative}
-#stageName{position:absolute;top:100%;left:50%;transform:translateX(-50%);width:min(52vw,230px);
-  margin-top:6px;font-size:15px;line-height:1.3;color:var(--glow);text-wrap:balance}
+  <!-- Home Screen app settings -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Just Bells">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#22243d">
 
-/* ---------- Controls ----------
-   Each kind of control has its own look:
-   main action · segmented choice · list choice · secondary (pill) · quiet text */
-.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-.row.start{justify-content:flex-start}
-button,input{font:inherit;font-size:16px;color:var(--ink)}
-button{border:0;background:none;cursor:pointer;padding:0}
-button:focus-visible,input:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+  <!-- Styles, one file per part of the page. Later files build on earlier ones. -->
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/timer.css">
+  <link rel="stylesheet" href="css/settings.css">
+  <link rel="stylesheet" href="css/stats.css">
+  <link rel="stylesheet" href="css/views.css">
+  <link rel="stylesheet" href="css/overlays.css">
 
-/* Main action: Begin / Pause / Resume */
-.actions{display:grid;justify-items:center;gap:4px}
-.main{width:min(100%,320px);min-height:56px;border-radius:999px;background:var(--glow);color:var(--deep);font-size:18px;font-weight:600}
-/* Quiet text button: End sit, Remove */
-.quiet{min-height:44px;padding:0 16px;color:var(--dim)}
-/* End sit: tucked behind the main button until a sit starts, then slides down
-   and fades in, a beat after Begin. The space it needs opens up gradually. */
-.actions .main{position:relative;z-index:1}
-#stop{height:44px;min-height:0;max-height:0;opacity:0;transform:translateY(-36px);visibility:hidden;
-  transition:max-height .45s ease,opacity .3s ease,transform .45s ease,visibility 0s .45s}
-#stop.on{max-height:44px;opacity:1;transform:none;visibility:visible;
-  transition:max-height .5s ease .15s,opacity .5s ease .35s,transform .6s cubic-bezier(.2,.7,.2,1) .15s}
-
-/* Settings: straight on the full-width dark band; the install sheet is a card */
-#setup{max-width:520px;margin:0 auto;display:grid;gap:24px}
-.card{max-width:520px;margin:28px auto 0;padding:20px;border-radius:20px;background:var(--deep);display:grid;gap:24px}
-h3{margin:0 0 8px;font-size:14px;font-weight:600;color:var(--dim)}
-
-/* Segmented control: Length, Warm up */
-.seg{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--bg);overflow-x:auto}
-.seg button{flex:1 1 auto;min-height:40px;padding:0 6px;border-radius:9px;color:var(--dim);font-variant-numeric:tabular-nums}
-.seg button[aria-pressed=true]{background:var(--ring);color:var(--ink);font-weight:600}
-
-/* List choice: bell patterns */
-.list{display:grid;border-radius:12px;background:var(--bg);overflow:hidden}
-.list button{display:grid;gap:2px;min-height:52px;padding:10px 14px;text-align:left;border-top:1px solid var(--line)}
-.list button:first-child{border-top:0}
-.list button[aria-pressed=true]{background:var(--ring)}
-.list span::before{content:"";display:inline-block;width:8px;height:8px;margin-right:10px;background:transparent;border-radius:50%;vertical-align:middle}
-.list button[aria-pressed=true] span::before{background:var(--glow)}
-.list small{font-size:13px;color:var(--dim);padding-left:18px;font-variant-numeric:tabular-nums}
-
-/* Number inputs and secondary buttons */
-.num{width:68px;min-height:40px;border:0;border-radius:10px;background:var(--bg);text-align:center}
-.pill,.btn{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);color:var(--ink)}
-label{display:flex;align-items:center;gap:8px;min-height:44px}
-.other{margin-top:6px;color:var(--dim)}
-input[type=checkbox]{width:22px;height:22px;accent-color:var(--glow)}
-/* A meditation's own options (stage lengths, your bells) share one spot:
-   both are always laid out, and the space is as tall as the taller one, so
-   the page keeps its height when you switch between meditations. */
-#options{display:grid;align-items:start}
-#options>*{grid-area:1/1}
-#options>.off{visibility:hidden}
-#bells{display:grid;gap:8px;margin-top:8px}
-#splitBox{margin-top:14px}
-#marks{display:flex;flex-wrap:wrap;gap:8px}
-.chip{display:inline-flex;align-items:center;gap:2px;min-height:36px;padding:0 4px 0 12px;border-radius:999px;background:var(--ring);font-size:14px}
-.chip button{min-width:32px;min-height:32px;color:var(--dim)}
-.chip.out{opacity:.5}
-.foot{max-width:420px;margin:16px auto 0;text-align:center;font-size:13px}
-
-/* ---------- Stats strip ----------
-   Hidden under the heading until the chevron is tapped. Its row grows from
-   0 to its full height, so the page eases down. */
-#head{position:relative}
-#statsBtn{position:absolute;top:-10px;right:-12px;z-index:1;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;
-  transition:transform .45s cubic-bezier(.2,.7,.2,1)}
-/* Open: the chevron moves down into the stats strip's top right corner (see placeChevron) */
-#statsBtn[aria-expanded=true]{transform:translateY(var(--chevY,0px))}
-#statsBtn svg{width:20px;height:20px;fill:none;stroke:var(--dim);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.7;transition:transform .35s ease}
-#statsBtn[aria-expanded=true] svg{transform:rotate(180deg)}
-#statsPanel{display:grid;grid-template-rows:0fr;margin-inline:calc(50% - 50vw);opacity:0;visibility:hidden;   /* edge to edge */
-  transition:grid-template-rows .45s cubic-bezier(.2,.7,.2,1),opacity .3s ease,visibility 0s .45s}
-#statsPanel.open{grid-template-rows:1fr;opacity:1;visibility:visible;
-  transition:grid-template-rows .45s cubic-bezier(.2,.7,.2,1),opacity .4s ease .1s}
-#statsPanel>div{overflow:hidden}
-#stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 16px;width:100%;margin-top:20px;padding:16px max(5vw,16px,env(safe-area-inset-right)) 12px max(5vw,16px,env(safe-area-inset-left));border-radius:0;background:var(--deep);font-size:14px;line-height:1.35;text-align:left}
-.stat b{display:block;font-size:clamp(28px,7vw,40px);font-weight:200;line-height:1.1;color:var(--glow)}
-.stat>span{display:block}
-/* A quiet label in the strip's bottom right says a tap opens Your sits;
-   the strip darkens a little while it's pressed */
-.statsMore{grid-column:1/-1;justify-self:end;margin-top:4px;font-size:13px;color:var(--dim)}
-#stats{transition:background-color .15s ease}
-#stats:active{background:color-mix(in oklab,var(--ring) 35%,var(--deep))}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-
-/* ---------- Full-screen views: Your sits, More ----------
-   Each grows out of what opened it (the stats strip, the More button): its
-   clipping widens from that outline to the whole screen, and shrinks back
-   again on close. */
-.view{position:fixed;inset:0;z-index:8;overflow-y:auto;overscroll-behavior:none;background:var(--deep);
-  visibility:hidden;clip-path:var(--from,inset(0 round 0));
-  transition:clip-path .5s cubic-bezier(.2,.7,.2,1),visibility 0s .5s}
-.view.open{visibility:visible;clip-path:inset(0 round 0);transition:clip-path .5s cubic-bezier(.2,.7,.2,1)}
-.view>*{opacity:0;transition:opacity .25s ease}
-.view.open>*{opacity:1;transition:opacity .4s ease .15s}
-body.viewing{overflow:hidden}
-/* An X at the top centre closes it (as does pulling down from the top) */
-.svBar{position:sticky;top:0;z-index:1;display:flex;flex-direction:column;
-  padding:calc(env(safe-area-inset-top) + 14px) max(5vw,16px) 10px;background:var(--deep)}
-.svBar h2{margin:0}
-/* The X starts as three dots, like the ones elsewhere on the page: as the
-   view opens, the middle dot shrinks away and the outer two slide to the
-   centre and stretch into the crossed lines. Closing turns it back. */
-.closeX{position:relative;align-self:center;width:72px;height:32px;margin-bottom:2px;color:var(--dim)}
-.closeX i{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:3px;background:currentColor;opacity:.45;
-  transition:.4s cubic-bezier(.2,.7,.2,1);transition-property:transform,width,height,margin,opacity}
-.closeX i:nth-child(1){transform:translateX(-11px)}
-.closeX i:nth-child(3){transform:translateX(11px)}
-.view.open .closeX i{transition-delay:.2s}
-.view.open .closeX i:is(:nth-child(1),:nth-child(3)){width:22px;height:2px;margin:-1px 0 0 -11px;opacity:.85}
-.view.open .closeX i:nth-child(1){transform:rotate(45deg)}
-.view.open .closeX i:nth-child(2){transform:scale(0);opacity:0}
-.view.open .closeX i:nth-child(3){transform:rotate(-45deg)}
-/* More: a down chevron at the bottom right of the settings opens it. Its
-   close button sits in the same spot on screen (see openMore) and is the
-   same chevron: as the view opens it turns a quarter turn while its two
-   strokes slide together and lengthen into an X, and back again as it
-   closes. */
-#pageFoot{max-width:520px;margin:48px auto 0;display:flex;justify-content:flex-end}
-#moreBtn{margin-right:-14px;border-radius:22px}
-.chev{position:relative;width:56px;height:44px;color:var(--dim)}
-.chev i{position:absolute;left:50%;top:50%;width:12px;height:2px;margin:-1px 0 0 -6px;border-radius:1px;background:currentColor;opacity:.8;
-  transition:.4s cubic-bezier(.2,.7,.2,1);transition-property:transform,width,margin,opacity}
-.chev i:nth-child(1){transform:translateX(-4.2px) rotate(45deg)}
-.chev i:nth-child(2){transform:translateX(4.2px) rotate(-45deg)}
-.view.open .chev i{width:22px;margin-left:-11px;opacity:.85;transition-delay:.2s}
-.view.open .chev i:nth-child(1){transform:translateX(0) rotate(45deg)}
-.view.open .chev i:nth-child(2){transform:translateX(0) rotate(-45deg)}
-/* Fixed where the More button was; it doesn't fade with the rest of the view,
-   so at the start of opening it lies exactly over the button */
-.view>#moreClose,.view.open>#moreClose{position:fixed;left:var(--mx,auto);top:var(--my,auto);z-index:2;border-radius:22px;opacity:1;
-  transition:transform .4s cubic-bezier(.2,.7,.2,1)}
-.view.open>#moreClose{transform:rotate(90deg);transition-delay:.2s}
-#moreView .svBar{padding-top:calc(env(safe-area-inset-top) + 28px)}
-#moreView .svBody{padding-bottom:max(96px,calc(env(safe-area-inset-bottom) + 80px))}   /* clear of the close button */
-/* More: grouped lists, one row per action, notes in small print below */
-.group{display:grid;gap:1px;border-radius:14px;overflow:hidden;background:var(--line)}   /* the gaps are the dividers */
-.group>*{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;margin:0;padding:10px 16px;
-  background:var(--bg);color:var(--ink);text-align:left;text-decoration:none;cursor:pointer}
-.group>div{cursor:default}
-.group>:is(button,label,a):active{background:var(--ring)}
-.group small{display:block;margin-top:1px;font-size:13px;line-height:1.35;color:var(--dim)}
-.group .go{flex:none;color:var(--dim);font-variant-numeric:tabular-nums}
-#ioNote:empty{display:none}
-#ioNote{margin-top:12px;font-size:14px}
-.lede{margin-bottom:12px}
-.fine{margin-top:12px}
-.fine b{font-weight:600}
-.metta{text-align:center;font-size:14px;color:var(--dim)}
-.metta span{color:var(--glow)}
-.svBody{max-width:640px;margin:0 auto;padding:8px max(5vw,16px) max(40px,calc(env(safe-area-inset-bottom) + 24px));display:grid;gap:32px}
-#tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.tile{padding:14px 16px;border-radius:14px;background:var(--bg);font-size:14px;line-height:1.35}
-.tile b{display:block;font-size:30px;font-weight:200;line-height:1.15;color:var(--ink)}
-.tile b small{font-size:16px;color:var(--dim);margin:0 3px 0 1px}
-.chart svg{display:block;width:100%;height:auto;overflow:visible}
-.chart text{fill:var(--dim);font-size:10px;font-variant-numeric:tabular-nums}
-.chart .grid{stroke:var(--line);stroke-width:1}
-.chart .bar{fill:color-mix(in oklab,var(--glow) 55%,var(--deep))}
-.chart .bar.sel{fill:var(--glow)}
-.chart rect.sel{stroke:var(--ink);stroke-width:1.5}
-.chart .hit{fill:transparent;cursor:pointer;outline:none}
-.chart .hit:focus-visible{stroke:var(--glow);stroke-width:1}
-.readout{min-height:1.55em;margin-top:6px;font-size:14px;color:var(--dim)}
-.readout b{color:var(--ink);font-weight:600}
-/* Calendar shades: one hue, from empty to full peach */
-.c0{fill:var(--line);background:var(--line)}
-.c1{fill:color-mix(in oklab,var(--glow) 30%,var(--deep));background:color-mix(in oklab,var(--glow) 30%,var(--deep))}
-.c2{fill:color-mix(in oklab,var(--glow) 52%,var(--deep));background:color-mix(in oklab,var(--glow) 52%,var(--deep))}
-.c3{fill:color-mix(in oklab,var(--glow) 76%,var(--deep));background:color-mix(in oklab,var(--glow) 76%,var(--deep))}
-.c4{fill:var(--glow);background:var(--glow)}
-.legend{display:flex;align-items:center;gap:3px;justify-content:flex-end;margin-top:8px;font-size:12px;color:var(--dim)}
-.legend i{width:11px;height:11px;border-radius:3px}
-.legend i:first-child{margin-left:4px}.legend i:last-child{margin-right:4px}
-#more{padding:0;margin-top:4px}
-#clearBox{margin-top:12px}
-#clear{padding:0}
-#clearAsk{display:grid;gap:10px;padding:14px 16px;border-radius:14px;background:var(--bg)}
-.pill.warn{border-color:var(--glow);color:var(--glow)}
-#clearDone{display:flex;align-items:center;gap:4px;color:var(--dim)}
-#clearDone .quiet{color:var(--glow);padding:0 8px}
-ul{list-style:none;padding:0;margin:0}
-li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
-#note{font-size:14px;margin-top:16px}
-/* Update notification: slides up from the bottom */
-#update{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));max-width:480px;margin:0 auto;
-  display:flex;align-items:center;gap:8px;padding:10px 10px 10px 18px;border-radius:16px;background:var(--ink);color:var(--deep);
-  box-shadow:0 8px 30px #0008;transform:translateY(calc(100% + 40px));transition:transform .35s ease;z-index:10}
-#update.show{transform:none}
-#update p{flex:1}
-#update .main{width:auto;min-height:44px;padding:0 20px;font-size:16px}
-#update .quiet{color:var(--deep);opacity:.6;padding:0 10px}
-/* Solid strip behind the clock and battery in the Home Screen app.
-   iOS blurs whatever scrolls under the top of the screen; with a plain strip
-   there, the blur has nothing to show. In Safari the strip isn't needed. */
-#topStrip{display:none}
-@media (display-mode: standalone){
-  #topStrip{display:block;position:fixed;top:0;left:0;right:0;z-index:5;
-    height:calc(env(safe-area-inset-top) + 12px);background:var(--bg)}
-  header.band{padding-top:calc(env(safe-area-inset-top) + 28px)}
-}
-/* ---------- Sitting mode (body.sitting while a sit is running or paused) ---------- */
-body{transition:background-color 1.2s ease}
-body.sitting{background:#000;overflow:hidden}
-/* During a sit, a tap away from the buttons dims the screen a step further
-   (see setDim). Taps pass straight through it, so the buttons always work. */
-#dimmer{position:fixed;inset:0;z-index:7;background:#000;opacity:0;pointer-events:none;transition:opacity .6s ease}
-#topStrip{transition:background-color 1.2s ease}
-body.sitting #topStrip{background:#000}
-/* Everything but the ring group fades out, then is hidden from taps and screen readers */
-header,main{transition:opacity .8s ease,visibility 0s}
-body.sitting #toSettings{opacity:0;visibility:hidden}
-body.sitting :is(header,main){opacity:0;visibility:hidden;transition:opacity .8s ease,visibility 0s .8s}
-#focus{position:relative}
-/* The group is centred on screen; the warning hangs below it, outside the centring */
-body.sitting #focusWrap{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:0 16px}
-body.sitting #focus{width:100%;max-width:1000px}
-body.sitting .foot{position:absolute;top:100%;left:0;right:0}
-/* "Tap screen to dim": shown during a sit, halfway between the note and the
-   bottom of the screen (see placeDimHint). One dot per dimming step, from
-   bright to dark; the current step is ringed. */
-#dimHint{position:fixed;left:0;right:0;z-index:6;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;gap:10px;
-  font-size:13px;color:var(--dim);pointer-events:none;opacity:0;visibility:hidden;transition:opacity .8s ease,visibility 0s .8s}
-body.sitting #dimHint{opacity:1;visibility:visible;transition:opacity .8s ease .4s}
-#dimHint span{display:flex;gap:8px;margin-left:2px}
-#dimHint i{width:9px;height:9px;border-radius:50%;background:var(--ink)}
-#dimHint i:nth-child(2){opacity:.5}
-#dimHint i:nth-child(3){opacity:.25}
-#dimHint i:nth-child(4){opacity:.1}
-#dimHint i.on{box-shadow:0 0 0 2px #000,0 0 0 3px var(--dim)}
-/* ---------- Wide screens ----------
-   The app keeps a phone-like column, framed by a darker surround, rather
-   than stretching across a computer screen. */
-@media(min-width:600px){
-  body{background:#10111d}
-  #first,main.band{max-width:520px;margin-inline:auto}
-  #first{background:var(--bg);transition:background-color 1.2s ease}
-  body.sitting #first{background:transparent}
-  .band{padding-left:28px;padding-right:28px}
-  #statsPanel{margin-inline:-28px}
-  #stats{padding-inline:28px}
-  .view{left:calc(50% - 260px);right:calc(50% - 260px)}
-  .svBar,.svBody{padding-inline:28px}
-}
-@media(prefers-reduced-motion:reduce){#arc,#update,#install,#stop,body,#topStrip,header,main,#statsPanel,#statsBtn svg,.view,.view>*,.closeX i,.chev i,.view>#moreClose,#statsBtn{transition:none!important}}
-</style>
+  <!-- The app. js/main.js loads the rest; it runs once the page has loaded. -->
+  <script type="module" src="js/main.js"></script>
 </head>
 <body>
 
 <!-- The first screen: heading and timer fill it exactly; the settings start below -->
 <div id="first">
-<header class="band">
-  <div class="wrap" id="head">
-    <h1>
-      <span class="name">
-        <!-- a small bell: dome, rim, and clapper -->
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a1 1 0 0 1 1 1v.6c2.3.5 3.8 2.5 3.8 4.9v2.5l1.4 1.6v.9H1.8V12l1.4-1.6V8c0-2.4 1.5-4.4 3.8-4.9v-.6a1 1 0 0 1 1-1z"/><circle cx="8" cy="14.3" r="1.4"/></svg>
-        Just Bells
-      </span>
-      <span class="tag">meditation timer</span>
-    </h1>
-    <!-- Stats: a small chevron by the name opens a strip under the heading,
-         and moves down into the strip's corner to close it again -->
-    <button id="statsBtn" aria-expanded="false" aria-controls="statsPanel" aria-label="Show your stats">
-      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>
-    </button>
-    <div id="statsPanel"><div>
-      <button id="stats" aria-label="Open all your sits and stats">
-        <span class="stat"><b id="sWeek">0</b><span class="dim">mins, 7 days</span></span>
-        <span class="stat"><b id="sCount">0</b><span class="dim">sits, 7 days</span></span>
-        <span class="stat"><b id="sStreak">0</b><span class="dim">day streak</span></span>
-        <span class="statsMore" aria-hidden="true">All sits ›</span>
+  <header class="band">
+    <div class="wrap" id="head">
+      <h1>
+        <span class="name">
+          <!-- a small bell: dome, rim, and clapper -->
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a1 1 0 0 1 1 1v.6c2.3.5 3.8 2.5 3.8 4.9v2.5l1.4 1.6v.9H1.8V12l1.4-1.6V8c0-2.4 1.5-4.4 3.8-4.9v-.6a1 1 0 0 1 1-1z"/><circle cx="8" cy="14.3" r="1.4"/></svg>
+          Just Bells
+        </span>
+        <span class="tag">meditation timer</span>
+      </h1>
+
+      <!-- Stats: a small chevron by the name opens a strip under the heading,
+           and moves down into the strip's corner to close it again.
+           Tapping the strip opens Your sits. -->
+      <button id="statsBtn" aria-expanded="false" aria-controls="statsPanel" aria-label="Show your stats">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>
       </button>
-    </div></div>
-
-  </div>
-</header>
-
-<div class="band" id="focusBand">
-  <div class="wrap">
-    <!-- The ring, buttons and warning. During a sit this group moves to the
-         centre of the screen and everything else fades away. -->
-    <div id="focusWrap"><div id="focus">
-    <div id="dial">
-      <svg viewBox="0 0 100 100" aria-hidden="true">
-        <circle id="track" cx="50" cy="50" r="45" fill="none" stroke-width="2"/>
-        <circle id="arc" cx="50" cy="50" r="45" fill="none" stroke-width="2.5" stroke-linecap="round"
-                stroke-dasharray="282.7" stroke-dashoffset="0"/>
-        <!-- Progress dot, twice the size of the bell dots. It starts at 12 o'clock
-             and travels round with the time (positioned by render()). -->
-        <circle id="startMark" cx="95" cy="50" r="3.6"/>
-        <g id="ticks"></g>
-      </svg>
-      <div id="face">
-        <div id="readout">
-          <div id="time" role="timer" aria-live="off">45:00</div>
-          <div id="status">Ready</div>
-          <div id="stageName" aria-live="polite"></div>
+      <div id="statsPanel">
+        <div>
+          <button id="stats" aria-label="Open all your sits and stats">
+            <span class="stat"><b id="sWeek">0</b><span class="dim">mins, 7 days</span></span>
+            <span class="stat"><b id="sCount">0</b><span class="dim">sits, 7 days</span></span>
+            <span class="stat"><b id="sStreak">0</b><span class="dim">day streak</span></span>
+            <span class="statsMore" aria-hidden="true">All sits ›</span>
+          </button>
         </div>
       </div>
     </div>
+  </header>
 
-    <div class="actions">
-      <button class="main" id="go">Begin</button>
-      <button class="quiet" id="stop">End sit</button>
+  <div class="band" id="focusBand">
+    <div class="wrap">
+      <!-- The ring, buttons and warning. During a sit this group moves to the
+           centre of the screen and everything else fades away. -->
+      <div id="focusWrap">
+        <div id="focus">
+          <div id="dial">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle id="track" cx="50" cy="50" r="45" fill="none" stroke-width="2"/>
+              <circle id="arc" cx="50" cy="50" r="45" fill="none" stroke-width="2.5" stroke-linecap="round"
+                      stroke-dasharray="282.7" stroke-dashoffset="0"/>
+              <!-- Progress dot, twice the size of the bell dots. It starts at 12 o'clock
+                   and travels round with the time (placed by render.js). -->
+              <circle id="startMark" cx="95" cy="50" r="3.6"/>
+              <!-- A dot for each bell -->
+              <g id="ticks"></g>
+            </svg>
+            <div id="face">
+              <div id="readout">
+                <div id="time" role="timer" aria-live="off">45:00</div>
+                <div id="status">Ready</div>
+                <div id="stageName" aria-live="polite"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="main" id="go">Begin</button>
+            <button class="quiet" id="stop">End sit</button>
+          </div>
+          <p class="dim foot">Keep Just Bells open while you sit: if you lock your phone or switch apps, the bells wait.</p>
+        </div>
+      </div>
     </div>
-    <p class="dim foot">Keep Just Bells open while you sit: if you lock your phone or switch apps, the bells wait.</p>
-    </div></div>
+    <!-- Hint that the settings are below; tap to scroll down to them. -->
+    <button id="toSettings" class="dots" aria-label="Show settings"><i></i><i></i><i></i></button>
   </div>
-  <!-- Hint that the settings are below; tap to scroll down to them. -->
-  <button id="toSettings" class="dots" aria-label="Show settings"><i></i><i></i><i></i></button>
-</div>
 </div>
 
+<!-- The settings. The buttons in each group are made by controls.js. -->
 <main class="band">
   <div class="wrap">
     <div id="setup">
@@ -398,29 +108,34 @@ body.sitting #dimHint{opacity:1;visibility:visible;transition:opacity .8s ease .
         <div class="seg" id="presets" role="group" aria-label="Length in minutes"></div>
         <label class="other" for="custom">Other <input class="num" id="custom" type="number" min="1" max="180" inputmode="numeric"> min</label>
       </section>
+
       <section>
         <h3>Warm up</h3>
         <div class="seg" id="warm" role="group" aria-label="Warm up"></div>
       </section>
+
       <section>
         <h3>Bells</h3>
         <div class="list" id="patterns" role="group" aria-label="Bell pattern"></div>
+        <!-- The chosen meditation's own options. Both always take up room, so
+             the page keeps its height when switching meditations. -->
         <div id="options">
-        <div id="splitBox">
-          <h3>Stage lengths</h3>
-          <div class="seg" id="split" role="group" aria-label="Stage lengths"></div>
-        </div>
-        <div id="bells">
-          <label><input id="mid" type="checkbox"> Bell at halfway</label>
-          <div id="marks"></div>
-          <form class="row start" id="addMark">
-            <label for="markIn">Bell at <input class="num" id="markIn" type="number" min="1" max="179" inputmode="numeric"> min</label>
-            <button class="pill" type="submit">Add</button>
-          </form>
-        </div>
+          <div id="splitBox">
+            <h3>Stage lengths</h3>
+            <div class="seg" id="split" role="group" aria-label="Stage lengths"></div>
+          </div>
+          <div id="bells">
+            <label><input id="mid" type="checkbox"> Bell at halfway</label>
+            <div id="marks"></div>
+            <form class="row start" id="addMark">
+              <label for="markIn">Bell at <input class="num" id="markIn" type="number" min="1" max="179" inputmode="numeric"> min</label>
+              <button class="pill" type="submit">Add</button>
+            </form>
+          </div>
         </div>
       </section>
     </div>
+
     <!-- More: backup, install, about. Opens full-screen, like Your sits. -->
     <div id="pageFoot">
       <button id="moreBtn" class="chev" aria-label="More: backup, install and about"><i></i><i></i></button>
@@ -471,7 +186,8 @@ body.sitting #dimHint{opacity:1;visibility:visible;transition:opacity .8s ease .
   </div>
 </section>
 
-<!-- More: opens full-screen from the button at the bottom of the settings -->
+<!-- More: opens full-screen from the button at the bottom of the settings.
+     Its close button is placed over that button (see views.js). -->
 <section id="moreView" class="view" aria-labelledby="moreTitle" role="dialog" aria-modal="true" inert>
   <button id="moreClose" class="chev" aria-label="Close"><i></i><i></i></button>
   <div class="svBar">
@@ -519,6 +235,7 @@ body.sitting #dimHint{opacity:1;visibility:visible;transition:opacity .8s ease .
   </div>
 </section>
 
+<!-- Pieces laid over everything -->
 <div id="topStrip" aria-hidden="true"></div>
 <div id="dimmer" aria-hidden="true"></div>
 <p id="dimHint" aria-hidden="true">Tap screen to dim: <span><i class="on"></i><i></i><i></i><i></i></span></p>
@@ -535,1101 +252,12 @@ body.sitting #dimHint{opacity:1;visibility:visible;transition:opacity .8s ease .
   </div>
 </section>
 
+<!-- "New version available" -->
 <div id="update" role="status" aria-live="polite" inert>
   <p>New version available</p>
   <button class="main" id="reload">Reload</button>
   <button class="quiet" id="later" aria-label="Not now">✕</button>
 </div>
 
-<script>
-{
-/* =========================================================
-   1. Settings and timer state
-   ========================================================= */
-const PRESETS = [10, 15, 20, 30, 40, 45, 60];  // minutes shown as buttons
-const WARMS = [[0, 'Off'], [15, '15s'], [30, '30s'], [60, '1m'], [120, '2m'], [180, '3m'], [300, '5m']];
-
-// Bell patterns. A preset splits the sit into stages in these proportions:
-// Metta Bhavana is five equal stages; Mindfulness of Breathing is four,
-// split as chosen in BREATH_SPLITS.
-const PATTERNS = {                             // listed in this order
-  breath: {name: 'Mindfulness of Breathing', parts: null,     // from BREATH_SPLITS below
-           stages: ['Counting after each out-breath', 'Counting before each in-breath',
-                    'Following the whole breath', 'The breath at the nostrils']},
-  metta:  {name: 'Metta Bhavana', parts: [1, 1, 1, 1, 1],
-           stages: ['Yourself', 'A good friend', 'A neutral person', 'A difficult person', 'All beings']},
-  custom: {name: 'Your own bells'}
-};
-
-// Mindfulness of Breathing can use equal stages (the usual way) or make the
-// last two stages twice as long.
-const BREATH_SPLITS = {
-  equal: {name: 'Equal',           parts: [1, 1, 1, 1]},
-  long:  {name: 'Longer last two', parts: [1, 1, 2, 2]}
-};
-const CIRC = 282.7;                            // circumference of the ring (2 × π × 45)
-const $ = id => document.getElementById(id);
-const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-              (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);   // iPads report as Mac
-
-// Everything the timer needs to know lives in this one object.
-let state = {
-  minutes: 45,        // chosen length
-  midBell: false,     // ring a bell halfway? (own bells only)
-  warm: 60,           // seconds of settling time before the first bell
-  pattern: 'breath',  // custom | metta | breath
-  breathSplit: 'equal', // equal | long (Mindfulness of Breathing only)
-  status: 'idle',     // idle | running | paused | done
-  phase: 'sit',       // warm (settling in) | sit
-  startAt: 0,         // when the sit began (ms since 1970)
-  endAt: 0,           // when it will end, while running
-  left: 0,            // ms remaining, while paused
-  marks: [],          // extra bells: minutes into the sit, e.g. [10, 25]
-  rung: new Set()     // bell times (ms into the sit) already rung this sit
-};
-const isBusy = () => state.status === 'running' || state.status === 'paused';   // a sit is under way
-
-// Remember the chosen settings between visits. A backup file carries them
-// too (see Export), so they're read back through the same checks.
-function settingsNow() {
-  const {minutes, midBell, marks, warm, pattern, breathSplit} = state;
-  return {minutes, midBell, marks, warm, pattern, breathSplit};
-}
-function saveSettings() {
-  try { localStorage.setItem('medSettings', JSON.stringify(settingsNow())); } catch (e) {}
-}
-function applySettings(saved) {
-  if (!saved || typeof saved !== 'object') return;
-  if (Number.isFinite(saved.minutes) && saved.minutes >= 1 && saved.minutes <= 180) state.minutes = saved.minutes;
-  if (typeof saved.midBell === 'boolean') state.midBell = saved.midBell;
-  if (Array.isArray(saved.marks)) state.marks = saved.marks.map(Number).filter(m => m >= 1 && m <= 179);
-  if (WARMS.some(([w]) => w === saved.warm)) state.warm = saved.warm;
-  if (PATTERNS[saved.pattern]) state.pattern = saved.pattern;
-  if (BREATH_SPLITS[saved.breathSplit]) state.breathSplit = saved.breathSplit;
-  else if (saved.minutes) state.breathSplit = 'long';   // set up before this option existed: keep 1:1:2:2
-}
-try { applySettings(JSON.parse(localStorage.getItem('medSettings') || '{}')); } catch (e) {}
-
-// Stage lengths in milliseconds for a preset pattern, in exact proportion
-// (not rounded to the minute). e.g. Breathing, 45 min -> 7:30, 7:30, 15:00, 15:00.
-function stageLengths(pattern = state.pattern) {
-  const parts = pattern === 'breath' ? BREATH_SPLITS[state.breathSplit].parts : PATTERNS[pattern].parts;
-  if (!parts) return null;
-  const sum = parts.reduce((a, b) => a + b, 0);
-  return parts.map(p => Math.round(state.minutes * 60000 * p / sum));
-}
-
-// All the bells for this sit, as milliseconds after the start.
-// Bells at or past the end are skipped (the end has its own three bells),
-// and a mark that falls exactly at halfway only rings once.
-function bellTimes() {
-  const total = state.minutes * 60000;
-  if (state.pattern !== 'custom') {
-    // A bell at the start of each stage after the first.
-    let at = 0;
-    return stageLengths().slice(0, -1).map(ms => (at += ms));
-  }
-  const times = state.marks.map(m => m * 60000);
-  if (state.midBell) times.push(total / 2);
-  return [...new Set(times)].filter(t => t > 0 && t < total).sort((a, b) => a - b);
-}
-
-/* =========================================================
-   2. The bell — synthesised with the Web Audio API
-   A real bell is a mix of tones at uneven ratios that fade
-   at different speeds. We add five sine waves to imitate that.
-   ========================================================= */
-let audio = null;     // created on first press (browsers require a tap)
-function bell(delay = 0) {
-  if (!audio) return;
-  const t0 = audio.currentTime + delay;
-  const base = 196;   // a low G
-  // [ratio to base pitch, loudness, seconds to fade]
-  const partials = [[1, .5, 9], [2, .25, 6], [2.76, .18, 4], [5.4, .08, 2.5], [8.9, .04, 1.5]];
-  for (const [ratio, vol, fade] of partials) {
-    const osc = audio.createOscillator();
-    const gain = audio.createGain();
-    osc.frequency.value = base * ratio;
-    gain.gain.setValueAtTime(0.0001, t0);
-    gain.gain.exponentialRampToValueAtTime(vol, t0 + 0.01);       // quick strike
-    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + fade);    // long fade
-    osc.connect(gain).connect(audio.destination);
-    osc.start(t0);
-    osc.stop(t0 + fade);
-  }
-}
-
-/* =========================================================
-   3. Keeping the screen awake (where the browser allows it)
-   ========================================================= */
-let wake = null;
-async function keepAwake() {
-  try { wake = await navigator.wakeLock?.request('screen'); } catch (e) { wake = null; }
-}
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && state.status === 'running') keepAwake();
-});
-
-/* =========================================================
-   4. Timer actions
-   The timer stores the END time and compares it to the clock,
-   rather than counting ticks — so it stays accurate even if
-   the browser slows the page down.
-   ========================================================= */
-/* ---------------------------------------------------------
-   Ringing on silent (iPhone)
-   iOS mutes web sound when the phone is on silent, treating it like a
-   game's sound effects. During a sit we tell iOS the bells are real audio,
-   like a music player's, which plays on silent. Newer iOS has a setting for
-   this; on older iOS, playing a silent sound through an <audio> player has
-   the same effect. Side effect: starting a sit pauses other audio, such as
-   a podcast.
-   --------------------------------------------------------- */
-let silentPlayer = null;
-function silentWav() {                         // half a second of silence, made here
-  const n = 4000, buf = new ArrayBuffer(44 + n), v = new DataView(buf);
-  const str = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
-  str(0, 'RIFF'); v.setUint32(4, 36 + n, true); str(8, 'WAVEfmt ');
-  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
-  v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
-  str(36, 'data'); v.setUint32(40, n, true);
-  for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);   // 128 = silence in 8-bit sound
-  return URL.createObjectURL(new Blob([buf], {type: 'audio/wav'}));
-}
-function ringOnSilent(on) {
-  if (navigator.audioSession) {                // newer iOS (and other browsers that have it)
-    try { navigator.audioSession.type = on ? 'playback' : 'auto'; } catch (e) {}
-    return;
-  }
-  if (!isIOS) return;                          // only iOS needs the workaround
-  if (on) {
-    if (!silentPlayer) {
-      silentPlayer = new Audio(silentWav());
-      silentPlayer.loop = true;
-      silentPlayer.setAttribute('playsinline', '');
-    }
-    silentPlayer.play().catch(() => {});       // must start from a tap, as Begin is
-  } else silentPlayer?.pause();
-}
-let silentOffTimer = 0;
-
-function begin() {
-  if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
-  clearTimeout(silentOffTimer);
-  ringOnSilent(true);                          // before sound starts, so the first bell rings too
-  audio.resume?.();
-  state.rung = new Set();
-  state.status = 'running';
-  keepAwake();
-  if (state.warm > 0) {                        // settle in first; no bell yet
-    state.phase = 'warm';
-    state.endAt = Date.now() + state.warm * 1000;
-  } else startSit();
-  render();
-}
-// The sit proper: first bell, and the clock for the sit starts now.
-function startSit() {
-  state.phase = 'sit';
-  state.startAt = Date.now();
-  state.endAt = state.startAt + state.minutes * 60000;
-  bell();
-}
-function pause()  { state.left = state.endAt - Date.now(); state.status = 'paused'; render(); }
-function resume() { state.endAt = Date.now() + state.left; state.status = 'running'; keepAwake(); render(); }
-
-function finish(completed) {
-  if (state.phase === 'warm') {                // ended during warm-up: nothing to log
-    state.status = 'idle';
-    wake?.release?.(); wake = null;
-    ringOnSilent(false);
-    return render();
-  }
-  const plannedMs = state.minutes * 60000;
-  const leftMs = state.status === 'paused' ? state.left : Math.max(0, state.endAt - Date.now());
-  const sat = completed ? state.minutes : Math.round((plannedMs - leftMs) / 60000);
-  if (completed) { bell(0); bell(4); bell(8); }   // three bells to close
-  if (sat >= 1) logSit({start: state.startAt, planned: state.minutes, minutes: sat});
-  state.status = completed ? 'done' : 'idle';
-  wake?.release?.(); wake = null;
-  // Back to normal audio once the closing bells have faded (about 17 s),
-  // unless another sit has started by then.
-  silentOffTimer = setTimeout(() => {
-    if (!isBusy()) ringOnSilent(false);
-  }, completed ? 18000 : 0);
-  render();
-}
-
-// Runs four times a second: updates the display and rings bells on time.
-setInterval(() => {
-  if (state.status !== 'running') return;
-  if (state.phase === 'warm') {                // warm-up over? start the sit
-    if (Date.now() >= state.endAt) startSit();
-    return render();
-  }
-  const left = state.endAt - Date.now();
-  const total = state.minutes * 60000;
-  const elapsed = total - left;
-  // Ring any bell whose time has come and that hasn't rung yet.
-  // If several are due at once (e.g. the screen was off), ring just one.
-  const due = bellTimes().filter(t => elapsed >= t && !state.rung.has(t));
-  if (due.length) { due.forEach(t => state.rung.add(t)); bell(); }
-  if (left <= 0) finish(true); else render();
-}, 250);
-
-/* =========================================================
-   5. Drawing the screen
-   ========================================================= */
-function fmt(ms) {
-  const s = Math.max(0, Math.ceil(ms / 1000));
-  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-}
-function render() {
-  const total = state.minutes * 60000;
-  const busy = isBusy();
-  const left = state.status === 'running' ? state.endAt - Date.now()
-             : state.status === 'paused' ? state.left
-             : state.status === 'done' ? 0 : total;
-  const warming = busy && state.phase === 'warm';
-  $('time').textContent = fmt(left);           // during warm-up: time until the first bell
-  // The ring empties clockwise from 12 o'clock, the same way round as the bell dots.
-  // A negative offset slides the drawn stretch forward, leaving a gap behind it.
-  $('arc').style.strokeDashoffset = warming ? 0 : -CIRC * (1 - left / total);
-  // The progress dot sits where the ring has emptied to, clockwise from 12 o'clock.
-  const a = 2 * Math.PI * (warming ? 0 : 1 - left / total);
-  $('startMark').setAttribute('cx', 50 + 45 * Math.cos(a));
-  $('startMark').setAttribute('cy', 50 + 45 * Math.sin(a));
-  $('status').textContent =
-      state.status === 'paused' ? 'Paused'
-    : warming ? 'Settling in'
-    : state.status === 'running' ? stageLabel(total - left)
-    : {idle: 'Ready', done: 'Sit complete'}[state.status];
-  // Under the status: the stage's name during a preset sit; before it starts
-  // (and while settling in), which meditation is chosen.
-  const {name, stages} = PATTERNS[state.pattern];
-  $('stageName').textContent = !stages ? ''
-    : busy && !warming ? stages[stageAt(total - left) - 1] : name;
-
-  $('go').textContent = state.status === 'running' ? 'Pause' : state.status === 'paused' ? 'Resume' : 'Begin';
-  $('stop').classList.toggle('on', busy);
-  setSitting(busy);
-  showUpdate();
-
-  for (const b of document.querySelectorAll('#presets button'))
-    b.setAttribute('aria-pressed', +b.dataset.m === state.minutes);
-  $('custom').value = PRESETS.includes(state.minutes) ? '' : state.minutes;
-  $('mid').checked = state.midBell;
-  for (const b of document.querySelectorAll('#warm button'))
-    b.setAttribute('aria-pressed', +b.dataset.w === state.warm);
-  // Each pattern shows a short summary beside its name.
-  for (const b of document.querySelectorAll('#patterns button')) {
-    const k = b.dataset.p;
-    b.setAttribute('aria-pressed', k === state.pattern);
-    b.querySelector('small').textContent = k === 'custom' ? ownSummary()
-      : stageSummary(stageLengths(k));
-  }
-  $('bells').classList.toggle('off', state.pattern !== 'custom');
-  $('splitBox').classList.toggle('off', state.pattern !== 'breath');
-  for (const b of document.querySelectorAll('#split button'))
-    b.setAttribute('aria-pressed', b.dataset.s === state.breathSplit);
-  renderBells();
-}
-
-// "5 × 9:00" when every stage is the same, else "7:30 · 7:30 · 15:00 · 15:00".
-function stageSummary(lens) {
-  return lens.every(l => l === lens[0]) ? lens.length + ' × ' + fmt(lens[0]) : lens.map(fmt).join(' · ');
-}
-
-// Summary for "Your own bells", e.g. "Halfway, 5, 25 min".
-function ownSummary() {
-  const parts = [];
-  if (state.midBell) parts.push('Halfway');
-  if (state.marks.length) parts.push(state.marks.join(', ') + ' min');
-  return parts.join(', ') || 'Start and end';
-}
-
-// Sitting mode on or off. The ring group slides between its place on the
-// page and the centre of the screen: measure where it is, switch the layout,
-// measure again, then animate from the old spot to the new one.
-let sitting = false;
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
-// Dimming during a sit: each tap away from the buttons steps through these,
-// then back to none. The sit's end always clears it.
-const DIM = [0, .5, .75, 1];
-let dimStep = 0;
-function setDim(step) {
-  dimStep = step;
-  $('dimmer').style.opacity = DIM[step];
-  document.querySelectorAll('#dimHint i').forEach((dot, i) => dot.classList.toggle('on', i === step));
-}
-// The hint sits halfway between the bottom of the note under the buttons and
-// the bottom of the screen. Measured from the layout (offsets ignore the
-// group's slide into place), and again whenever the group changes size, as
-// when End sit opens up.
-function placeDimHint() {
-  if (!sitting) return;
-  const note = document.querySelector('.foot'), focus = $('focus');
-  const noteBottom = focus.offsetTop + note.offsetTop + note.offsetHeight;   // the group's frame is the whole screen
-  $('dimHint').style.top = (noteBottom + innerHeight) / 2 + 'px';
-}
-addEventListener('resize', placeDimHint);
-new ResizeObserver(placeDimHint).observe($('focus'));
-// Listens before the buttons do (capture), so that when the screen is fully
-// dark a tap on a button only brings the light back, without pausing or
-// ending the sit.
-document.addEventListener('click', e => {
-  if (!sitting) return;
-  const onButton = e.target.closest('button, a, input, select, label, #update');
-  if (onButton) {
-    if (DIM[dimStep] < 1) return;
-    e.stopPropagation();
-    e.preventDefault();
-    return setDim(0);
-  }
-  setDim((dimStep + 1) % DIM.length);
-}, true);
-
-function setSitting(on) {
-  if (on === sitting) return;
-  sitting = on;
-  if (!on) setDim(0);
-  const el = $('focus');
-  const before = el.getBoundingClientRect();
-  document.body.classList.toggle('sitting', on);
-  placeDimHint();
-  if (calm.matches) return;
-  const after = el.getBoundingClientRect();
-  el.style.transition = 'none';
-  el.style.transform = `translate(${before.left - after.left}px, ${before.top - after.top}px)`;
-  el.getBoundingClientRect();                  // apply the jump before animating back
-  el.style.transition = 'transform .7s cubic-bezier(.2,.7,.2,1)';
-  el.style.transform = '';
-}
-
-// Which stage we're in (1, 2, ...): one more than the stage bells already passed.
-function stageAt(elapsed) {
-  return bellTimes().filter(t => elapsed >= t).length + 1;
-}
-// "Stage 2 of 5" for preset patterns, otherwise just "Sitting".
-function stageLabel(elapsed) {
-  if (state.pattern === 'custom') return 'Sitting';
-  return 'Stage ' + stageAt(elapsed) + ' of ' + stageLengths().length;
-}
-
-// The list of extra bells, and a dot on the ring for every bell.
-function renderBells() {
-  const total = state.minutes * 60000;
-  $('marks').innerHTML = state.marks.map(m =>
-    `<span class="chip${m >= state.minutes ? ' out' : ''}">${m} min${m >= state.minutes ? ' (after end)' : ''}` +
-    `<button data-del="${m}" aria-label="Remove bell at ${m} minutes">✕</button></span>`).join('');
-  // Dot position: a fraction of the way round the circle, starting at the top.
-  $('ticks').innerHTML = bellTimes().map(t => {
-    const a = 2 * Math.PI * t / total;
-    return `<circle class="tick${state.rung.has(t) ? ' rung' : ''}" cx="${50 + 45 * Math.cos(a)}" cy="${50 + 45 * Math.sin(a)}" r="1.8"/>`;
-  }).join('');
-}
-
-function addMarks(list) {
-  state.marks = [...new Set([...state.marks, ...list])].sort((a, b) => a - b);
-  saveSettings(); render();
-}
-
-function setMinutes(m) {
-  state.minutes = m;
-  if (state.status === 'done') state.status = 'idle';
-  saveSettings(); render();
-}
-$('presets').innerHTML = PRESETS.map(m => `<button data-m="${m}">${m}</button>`).join('');
-$('presets').addEventListener('click', e => {
-  const m = +e.target.closest('button')?.dataset.m;
-  if (m) setMinutes(m);
-});
-$('custom').addEventListener('change', e => {
-  const m = Math.round(+e.target.value);
-  if (m >= 1 && m <= 180) setMinutes(m);
-});
-$('mid').addEventListener('change', e => { state.midBell = e.target.checked; saveSettings(); render(); });
-$('addMark').addEventListener('submit', e => {
-  e.preventDefault();
-  const m = Math.round(+$('markIn').value);
-  if (m >= 1 && m <= 179) { addMarks([m]); $('markIn').value = ''; }
-});
-$('warm').innerHTML = WARMS.map(([w, label]) => `<button data-w="${w}">${label}</button>`).join('');
-$('warm').addEventListener('click', e => {
-  const b = e.target.closest('button');
-  if (b) { state.warm = +b.dataset.w; saveSettings(); render(); }
-});
-$('split').innerHTML = Object.entries(BREATH_SPLITS).map(([k, v]) => `<button data-s="${k}">${v.name}</button>`).join('');
-$('split').addEventListener('click', e => {
-  const k = e.target.closest('button')?.dataset.s;
-  if (BREATH_SPLITS[k]) { state.breathSplit = k; saveSettings(); render(); }
-});
-$('patterns').innerHTML = Object.entries(PATTERNS).map(([k, p]) =>
-  `<button data-p="${k}"><span>${p.name}</span><small></small></button>`).join('');
-$('patterns').addEventListener('click', e => {
-  const k = e.target.closest('button')?.dataset.p;
-  if (!PATTERNS[k]) return;
-  state.pattern = k; saveSettings(); render();
-  scrollForOptions();
-});
-// After picking a meditation: bring its own options (stage lengths for the
-// breathing practice, your bells for Custom) into view if they're below the
-// bottom of the screen; picking one without options (Metta) goes back to
-// where you were before that scroll.
-let scrolledFrom = null;
-function scrollForOptions() {
-  const max = document.documentElement.scrollHeight - innerHeight;
-  const box = state.pattern === 'breath' ? $('splitBox') : state.pattern === 'custom' ? $('bells') : null;
-  let to = scrollY;
-  if (box) {
-    const over = box.getBoundingClientRect().bottom + 24 - innerHeight;
-    if (over > 0) { scrolledFrom ??= scrollY; to = scrollY + over; }
-  } else {
-    to = scrolledFrom ?? scrollY;
-    scrolledFrom = null;
-  }
-  to = Math.min(to, Math.max(0, max));
-  if (Math.abs(to - scrollY) > 1) glideTo(to, 600);
-}
-$('marks').addEventListener('click', e => {
-  const m = +e.target.dataset.del;
-  if (m) { state.marks = state.marks.filter(x => x !== m); saveSettings(); render(); }
-});
-$('go').addEventListener('click', () => {
-  if (state.status === 'running') pause();
-  else if (state.status === 'paused') resume();
-  else begin();
-});
-$('stop').addEventListener('click', () => finish(false));
-function setStatsPanel(open) {
-  $('statsPanel').classList.toggle('open', open);
-  $('statsBtn').setAttribute('aria-expanded', open);
-  $('statsBtn').setAttribute('aria-label', open ? 'Hide your stats' : 'Show your stats');
-  placeChevron();
-}
-// How far down the chevron moves to sit in the strip's corner: the strip's
-// top (20px below the panel's top) plus a little inset, less the chevron's top.
-function placeChevron() {
-  const btn = $('statsBtn');
-  btn.style.setProperty('--chevY', ($('statsPanel').offsetTop + 20 + 4 - btn.offsetTop) + 'px');
-}
-addEventListener('resize', placeChevron);
-// The chevron opens and closes the strip; the choice is remembered on this
-// device for next time.
-$('statsBtn').addEventListener('click', () => {
-  const open = !$('statsPanel').classList.contains('open');
-  setStatsPanel(open);
-  try { localStorage.setItem('mbStatsOpen', open ? '1' : '0'); } catch (e) {}
-});
-
-// On opening the app: the strip starts as it was last left, and closed for
-// someone who has never opened it.
-function startStatsPanel() {
-  let saved = null;
-  try { saved = localStorage.getItem('mbStatsOpen'); } catch (e) {}
-  if (saved !== '1') return;
-  const panel = $('statsPanel');
-  panel.style.transition = 'none';               // no animation on launch
-  setStatsPanel(true);
-  panel.getBoundingClientRect();
-  panel.style.transition = '';
-}
-
-/* ---------------------------------------------------------
-   Scrolling. The dots at the foot of the first screen scroll
-   down to the settings, or back up if you're already down
-   there: a gentle glide, slower than the browser's own.
-   --------------------------------------------------------- */
-let scrollAnim = 0;
-function glideTo(y, ms = 900) {
-  cancelAnimationFrame(scrollAnim);
-  const from = scrollY, to = Math.max(0, Math.min(y, document.documentElement.scrollHeight - innerHeight));
-  const t0 = performance.now();
-  const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;   // ease in and out
-  const step = now => {
-    const t = Math.min(1, (now - t0) / ms);
-    scrollTo(0, from + (to - from) * ease(t));
-    if (t < 1) scrollAnim = requestAnimationFrame(step);
-  };
-  scrollAnim = requestAnimationFrame(step);
-}
-$('toSettings').addEventListener('click', () => {
-  const down = scrollY > innerHeight / 3;
-  glideTo(down ? 0 : document.querySelector('main').offsetTop);
-});
-// A finger on the screen takes over from a glide in progress.
-addEventListener('touchstart', () => cancelAnimationFrame(scrollAnim), {passive: true});
-addEventListener('wheel', () => cancelAnimationFrame(scrollAnim), {passive: true});
-// Safari ignores user-scalable=no, so stop pinch-zoom directly.
-for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, e => e.preventDefault());
-
-/* =========================================================
-   6. The log — saved on this phone (localStorage)
-   Each sit is one record: when it started, planned minutes,
-   and minutes actually sat. It never leaves the phone,
-   except when you export a backup.
-   ========================================================= */
-const KEY = 'medSits';
-let sits = [];
-try { sits = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) {}
-// Ask the browser not to clear this data when space runs low.
-navigator.storage?.persist?.();
-
-function store() {
-  try { localStorage.setItem(KEY, JSON.stringify(sits)); }
-  catch (e) { $('note').textContent = 'That sit could not be saved: storage is full or unavailable.'; }
-}
-function logSit(sit) { cleared = null; sits.push(sit); store(); renderLog(); }
-function removeSit(s) { sits = sits.filter(x => x !== s); store(); renderLog(); }
-
-function dayKey(ms) {                        // local date, e.g. "2026-12-17"
-  const d = new Date(ms);
-  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-}
-// Day number for a local date, so consecutive days differ by exactly 1.
-function dayNum(ms) { const d = new Date(ms); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }
-const fromDayNum = n => { const d = new Date(n * 864e5); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); };
-const DAY_FMT = {weekday: 'short', day: 'numeric', month: 'short'};
-const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
-// "61h 20m", or "45 min" under an hour. Units are wrapped for smaller type.
-function hm(min, small = true) {
-  const h = Math.floor(min / 60), m = min % 60;
-  const u = t => small ? `<small>${t}</small>` : t;
-  return h ? `${h}${u('h')} ${m}${u('m')}` : `${m}${u(' min')}`;
-}
-
-let listShown = 20;    // sits listed before "Show more"
-function renderLog() {
-  sits.sort((a, b) => b.start - a.start);
-  const now = Date.now();
-  const recent = sits.filter(s => s.start >= now - 7 * 864e5);
-  const weekMin = recent.reduce((n, s) => n + s.minutes, 0);
-
-  // Streaks, from the set of days with a sit.
-  const days = [...new Set(sits.map(s => dayNum(s.start)))].sort((a, b) => a - b);
-  const daySet = new Set(days);
-  let d = dayNum(now), streak = 0;
-  if (!daySet.has(d)) d--;                       // not yet sat today: count from yesterday
-  while (daySet.has(d)) { streak++; d--; }
-  let best = 0, run = 0;
-  days.forEach((n, i) => { run = i && n === days[i - 1] + 1 ? run + 1 : 1; best = Math.max(best, run); });
-
-  $('sWeek').textContent = weekMin;
-  $('sCount').textContent = recent.length;
-  $('sStreak').textContent = streak;
-
-  // Tiles: all time, then streaks and the last 7 days.
-  const total = sits.reduce((n, s) => n + s.minutes, 0);
-  const longest = sits.reduce((n, s) => Math.max(n, s.minutes), 0);
-  const tiles = [
-    [hm(total), 'total time'],
-    [sits.length, 'sits'],
-    [sits.length ? hm(Math.round(total / sits.length)) : '–', 'average sit'],
-    [sits.length ? hm(longest) : '–', 'longest sit'],
-    [streak, 'day streak'],
-    [best, 'longest streak'],
-    [hm(weekMin), 'in the last 7 days'],
-    [days.length, days.length === 1 ? 'day sat' : 'days sat'],
-  ];
-  $('tiles').innerHTML = tiles.map(([n, label]) =>
-    `<div class="tile"><b>${n}</b><span class="dim">${label}</span></div>`).join('');   // numbers and fixed text only
-
-  renderWeeks();
-  renderCalendar();
-
-  $('list').replaceChildren(...sits.slice(0, listShown).map(s => {
-    const li = document.createElement('li');
-    const when = document.createElement('span');
-    when.textContent = new Date(s.start).toLocaleString(undefined, {...DAY_FMT, hour: '2-digit', minute: '2-digit'});
-    const len = document.createElement('span');
-    len.textContent = s.minutes === s.planned ? s.minutes + ' min' : s.minutes + ' of ' + s.planned + ' min';
-    const del = document.createElement('button');
-    del.textContent = 'Remove';
-    del.className = 'quiet';
-    del.onclick = () => removeSit(s);
-    li.append(when, len, del);
-    return li;
-  }));
-  $('more').hidden = sits.length <= listShown;
-  $('note').textContent = sits.length ? '' : 'No sits yet. Your first one will appear here.';
-  if ($('clearAsk').hidden) clearState();
-}
-$('more').addEventListener('click', () => { listShown += 30; renderLog(); });
-
-/* ---------------------------------------------------------
-   Charts: plain SVG, one colour. Tapping (or hovering, or
-   focusing) a bar or a day shows its numbers in the line below.
-   --------------------------------------------------------- */
-// Hook up a chart's hit areas to its readout line. `say(i)` returns the text.
-function readout(box, out, say, initial) {
-  const show = i => { out.innerHTML = say(i); box.querySelectorAll('[data-i]').forEach(el =>
-    el.classList.toggle('sel', +el.dataset.i === i)); };
-  box.querySelectorAll('.hit').forEach(h => {
-    const i = +h.dataset.hit;
-    h.addEventListener('pointerenter', () => show(i));
-    h.addEventListener('click', () => show(i));
-    h.addEventListener('focus', () => show(i));
-  });
-  show(initial);
-}
-
-// Minutes each week, the last 12 weeks (weeks start on Monday).
-function renderWeeks() {
-  const W = 340, H = 150, left = 30, top = 14, base = 118, n = 12;
-  const today = dayNum(Date.now());
-  const monday = today - ((fromDayNum(today).getDay() + 6) % 7);
-  const weeks = Array.from({length: n}, (_, i) => ({start: monday - (n - 1 - i) * 7, min: 0, count: 0}));
-  for (const s of sits) {
-    const i = n - 1 - Math.floor((monday + 7 - 1 - dayNum(s.start)) / 7);
-    if (i >= 0 && i < n) { weeks[i].min += s.minutes; weeks[i].count++; }
-  }
-  const max = Math.max(...weeks.map(w => w.min));
-  // The scale's top: a round number at or above the tallest bar.
-  const top_ = [60, 90, 120, 180, 240, 300, 360, 480, 600, 900, 1200, 1800, 2400, 3600].find(v => v >= max) || Math.ceil(max / 600) * 600;
-  const slot = (W - left) / n, bw = slot - 4;
-  const y = v => base - (base - top) * v / top_;
-  const fmtDay = n => fromDayNum(n).toLocaleDateString(undefined, {day: 'numeric', month: 'short'});
-  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Minutes sat each week for the last 12 weeks">`;
-  for (const v of [top_ / 2, top_]) {            // two quiet gridlines, labelled at the left
-    svg += `<line class="grid" x1="${left}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text x="0" y="${y(v) + 3}">${v}</text>`;
-  }
-  svg += `<line class="grid" x1="${left}" x2="${W}" y1="${base}" y2="${base}"/>`;
-  weeks.forEach((w, i) => {
-    const x = left + i * slot + 2;
-    if (w.min) {                                  // bar with rounded top corners, sitting on the baseline
-      const h = Math.max(base - y(w.min), 3), r = Math.min(4, h, bw / 2);
-      svg += `<path data-i="${i}" class="bar" d="M${x} ${base}V${base - h + r}q0 ${-r} ${r} ${-r}h${bw - 2 * r}q${r} 0 ${r} ${r}V${base}z"/>`;
-    }
-    if (i % 4 === 0 || i === n - 1) svg += `<text x="${x + bw / 2}" y="${base + 16}" text-anchor="middle">${i === n - 1 ? 'This week' : fmtDay(w.start)}</text>`;
-    svg += `<rect class="hit" data-hit="${i}" tabindex="0" x="${x - 2}" y="0" width="${slot}" height="${H}" aria-label="Week of ${fmtDay(w.start)}: ${w.min} minutes"/>`;
-  });
-  $('weeks').innerHTML = svg + '</svg>';          // numbers and dates only
-  readout($('weeks'), $('weeksOut'), i => {
-    const w = weeks[i];
-    return `${i === n - 1 ? 'This week' : 'Week of ' + fmtDay(w.start)}: <b>${w.min} min</b>, ${plural(w.count, 'sit')}`;
-  }, n - 1);
-}
-
-// Days you sat, the last 20 weeks: one square a day, darker to brighter with minutes.
-function renderCalendar() {
-  const cols = 20, cell = 12, gap = 3, left = 18, top = 16;
-  const today = dayNum(Date.now());
-  const monday = today - ((fromDayNum(today).getDay() + 6) % 7);
-  const first = monday - (cols - 1) * 7;
-  const byDay = new Map();
-  for (const s of sits) {
-    const n = dayNum(s.start);
-    if (n >= first) { const v = byDay.get(n) || {min: 0, count: 0}; v.min += s.minutes; v.count++; byDay.set(n, v); }
-  }
-  const shade = m => !m ? 0 : m <= 15 ? 1 : m <= 30 ? 2 : m <= 45 ? 3 : 4;
-  const W = left + cols * (cell + gap), H = top + 7 * (cell + gap);
-  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Calendar of the days you sat in the last 20 weeks">`;
-  ['M', '', 'W', '', 'F', '', ''].forEach((t, r) => { if (t) svg += `<text x="0" y="${top + r * (cell + gap) + 9}">${t}</text>`; });
-  let lastMonth = -1;
-  for (let c = 0; c < cols; c++) {
-    const weekStart = fromDayNum(first + c * 7);
-    if (weekStart.getMonth() !== lastMonth) {      // month name above the first week of each month
-      lastMonth = weekStart.getMonth();
-      if (c < cols - 1) svg += `<text x="${left + c * (cell + gap)}" y="10">${weekStart.toLocaleDateString(undefined, {month: 'short'})}</text>`;
-    }
-    for (let r = 0; r < 7; r++) {
-      const n = first + c * 7 + r;
-      if (n > today) continue;
-      const v = byDay.get(n);
-      const x = left + c * (cell + gap), yy = top + r * (cell + gap);
-      svg += `<rect data-i="${n}" class="c${shade(v?.min)}" x="${x}" y="${yy}" width="${cell}" height="${cell}" rx="3"/>` +
-             `<rect class="hit" data-hit="${n}" x="${x - gap / 2}" y="${yy - gap / 2}" width="${cell + gap}" height="${cell + gap}"/>`;
-    }
-  }
-  $('cal').innerHTML = svg + '</svg>';
-  readout($('cal'), $('calOut'), n => {
-    const v = byDay.get(n);
-    const name = n === today ? 'Today' : fromDayNum(n).toLocaleDateString(undefined, DAY_FMT);
-    return v ? `${name}: <b>${v.min} min</b>${v.count > 1 ? ', ' + v.count + ' sits' : ''}` : `${name}: no sit`;
-  }, today);
-}
-
-/* ---------------------------------------------------------
-   Opening and closing the full views (Your sits, More). Each
-   grows out of what opened it: the clipping starts at that
-   outline (the stats strip, the More button) and opens to the
-   whole screen, then shrinks back into it on close.
-   --------------------------------------------------------- */
-const view = $('sitsView'), moreView = $('moreView');
-// An element's outline, measured from the view's own edges (the view is the
-// whole screen on a phone, a centred column on a wide screen).
-function clipFrom(el, v, round = 0) {
-  const r = el.getBoundingClientRect(), b = v.getBoundingClientRect();
-  return `inset(${r.top - b.top}px ${Math.max(0, b.right - r.right)}px ${b.bottom - r.bottom}px ${Math.max(0, r.left - b.left)}px round ${round}px)`;
-}
-function showView(v, from, round) {
-  v.style.transition = 'none';                    // jump to the outline first...
-  v.style.setProperty('--from', clipFrom(from, v, round));
-  v.classList.remove('open');
-  v.scrollTop = 0;
-  v.getBoundingClientRect();
-  v.style.transition = '';                        // ...then open from there
-  v.classList.add('open');
-  v.inert = false;
-  document.body.classList.add('viewing');
-  document.querySelector('header').inert = document.querySelector('main').inert = true;
-  v.querySelector('[aria-label="Close"]').focus({preventScroll: true});
-}
-function hideView(v, from, round, focus) {
-  v.style.setProperty('--from', clipFrom(from, v, round));
-  v.classList.remove('open');
-  v.inert = true;
-  document.body.classList.remove('viewing');
-  document.querySelector('header').inert = document.querySelector('main').inert = false;
-  focus.focus({preventScroll: true});
-}
-const isOpen = v => v.classList.contains('open');
-// Your sits shrinks back into the strip, which stays open. Undo for a
-// cleared log isn't offered after this.
-function openSits() { showView(view, $('stats')); }
-function closeSits() {
-  if (!isOpen(view)) return;
-  cleared = null;
-  clearState();
-  hideView(view, $('stats'), 0, $('statsBtn'));
-}
-// More shrinks back into its button. Its close button is put exactly where
-// the More button is on screen. An import message is cleared.
-function openMore() {
-  const r = $('moreBtn').getBoundingClientRect();
-  moreView.style.setProperty('--mx', r.left + 'px');
-  moreView.style.setProperty('--my', r.top + 'px');
-  $('ioNote').textContent = '';
-  showView(moreView, $('moreBtn'), 22);
-}
-function closeMore() {
-  if (isOpen(moreView)) hideView(moreView, $('moreBtn'), 22, $('moreBtn'));
-}
-$('stats').addEventListener('click', openSits);
-$('sitsClose').addEventListener('click', closeSits);
-$('moreBtn').addEventListener('click', openMore);
-$('moreClose').addEventListener('click', closeMore);
-
-// Pull down from the top of a view to close it: the view follows the
-// finger (with some resistance), and closes if let go far enough down.
-function pullToClose(v, close) {
-  let y0 = null, pull = 0;
-  const ease = 'transform .35s cubic-bezier(.2,.7,.2,1)';
-  v.addEventListener('touchstart', e => {
-    y0 = v.scrollTop <= 0 && e.touches.length === 1 ? e.touches[0].clientY : null;
-    pull = 0;
-  }, {passive: true});
-  v.addEventListener('touchmove', e => {
-    if (y0 === null) return;
-    const dy = e.touches[0].clientY - y0;
-    if (dy < 0 && !pull) { y0 = null; return; }    // scrolling up the list instead
-    e.preventDefault();
-    pull = Math.max(0, dy) * .5;
-    v.style.transition = 'none';
-    v.style.transform = `translateY(${pull}px)`;
-  }, {passive: false});
-  const release = () => {
-    if (y0 === null) return;
-    y0 = null;
-    if (!pull) return;                    // a tap, not a pull: leave it be
-    const shut = pull > 60;
-    // Spring back to place; when closing, this runs alongside the shrink.
-    v.style.transition = shut ? `${ease}, clip-path .5s cubic-bezier(.2,.7,.2,1), visibility 0s .5s` : ease;
-    v.style.transform = '';
-    if (shut) { close(); setTimeout(() => { v.style.transition = ''; }, 550); }
-    else setTimeout(() => { v.style.transition = ''; }, 400);
-    pull = 0;
-  };
-  v.addEventListener('touchend', release);
-  v.addEventListener('touchcancel', release);
-}
-pullToClose(view, closeSits);
-pullToClose(moreView, closeMore);
-addEventListener('keydown', e => { if (e.key === 'Escape') { closeSits(); closeMore(); } });
-
-// Backup: everything Just Bells keeps on this device, as one file (the
-// iPhone offers to save or share it): the settings, whether the stats strip
-// is open, whether the install guide was dismissed, and the whole log.
-// Older backups were the log alone, a plain list of sits; Import reads both.
-$('export').addEventListener('click', () => {
-  let installDismissed = false;
-  try { installDismissed = localStorage.getItem('mbInstallDismissed') === '1'; } catch (e) {}
-  const backup = {
-    app: 'Just Bells', backup: 2, version: VERSION, exported: new Date().toISOString(),
-    settings: settingsNow(),
-    statsOpen: $('statsPanel').classList.contains('open'),
-    installDismissed,
-    sits
-  };
-  const blob = new Blob([JSON.stringify(backup, null, 1)], {type: 'application/json'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'just-bells-' + dayKey(Date.now()) + '.json';
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-});
-// Clear log, after asking. The cleared sits are kept in memory so Undo can
-// bring them back, until the view closes or a new sit is logged.
-let cleared = null;
-function clearState(ask = false) {
-  $('clear').hidden = ask || !sits.length || !!cleared;
-  $('clearAsk').hidden = !ask;
-  $('clearDone').hidden = !cleared;
-}
-$('clear').addEventListener('click', () => {
-  $('clearN').textContent = plural(sits.length, 'sit');
-  clearState(true);
-  $('clearNo').focus();
-});
-$('clearNo').addEventListener('click', () => clearState());
-$('clearYes').addEventListener('click', () => {
-  cleared = sits; sits = []; listShown = 20;
-  store(); renderLog(); clearState();
-});
-$('clearUndo').addEventListener('click', () => {
-  const have = new Set(sits.map(x => x.start));   // keep any sit logged since
-  sits.push(...cleared.filter(x => !have.has(x.start)));
-  cleared = null;
-  store(); renderLog(); clearState();
-});
-
-// Insight Timer's session export (Settings › Features & Preferences ›
-// Session › Export Log), a CSV file like:
-//   Started At,Duration,Preset,Activity
-//   12/09/2026 15:23:30,0:32:13,,Meditation
-// Dates are month/day/year in local time; durations are h:m:s. Only
-// Meditation sessions are kept (not Walking, Prayer and so on), and those
-// under a minute are skipped, as Just Bells doesn't log those either.
-function fromInsightTimer(text) {
-  const lines = text.trim().split(/\r?\n/);
-  const head = lines.shift().split(',').map(h => h.trim().toLowerCase());
-  const at = head.indexOf('started at'), dur = head.indexOf('duration'), act = head.indexOf('activity');
-  if (at < 0 || dur < 0) throw new Error('not an Insight Timer log');
-  let short = 0, other = 0;
-  const out = [];
-  for (const line of lines) {
-    const col = line.split(',');
-    const d = /^(\d+)\/(\d+)\/(\d+) (\d+):(\d+):(\d+)$/.exec(col[at]?.trim() || '');
-    const t = /^(\d+):(\d+):(\d+)$/.exec(col[dur]?.trim() || '');
-    if (!d || !t) continue;
-    if (act >= 0 && (col[act] || '').trim().toLowerCase() !== 'meditation') { other++; continue; }
-    const start = new Date(+d[3], d[1] - 1, +d[2], +d[4], +d[5], +d[6]).getTime();
-    const secs = t[1] * 3600 + t[2] * 60 + +t[3];
-    if (secs < 60) { short++; continue; }
-    const minutes = Math.round(secs / 60);
-    out.push({start, planned: minutes, minutes});
-  }
-  return {list: out, short, other};
-}
-
-// Restore: read a backup file, or an Insight Timer export. Sits are merged
-// into the log (sits already here are kept, so importing twice adds nothing
-// new); a backup's settings replace the ones here.
-$('import').addEventListener('change', async e => {
-  const file = e.target.files[0]; e.target.value = '';
-  if (!file) return;
-  const text = await file.text();
-  let incoming, backup = null, short = 0, other = 0, from = '';
-  try {
-    if (/^[[{]/.test(text.trimStart())) {
-      const data = JSON.parse(text);
-      if (!Array.isArray(data)) {                 // a full backup, not just a list of sits
-        if (data?.app !== 'Just Bells' || !Array.isArray(data.sits)) throw new Error('not a backup');
-        backup = data;
-      }
-      incoming = (backup ? backup.sits : data)
-        .filter(x => Number.isFinite(x?.start) && Number.isFinite(x.minutes) && Number.isFinite(x.planned))
-        .map(x => ({start: x.start, planned: x.planned, minutes: x.minutes}));
-    } else {
-      ({list: incoming, short, other} = fromInsightTimer(text));
-      from = ' from Insight Timer';
-    }
-  } catch (err) {
-    $('ioNote').textContent = 'That file is not a Just Bells backup or an Insight Timer export.';
-    return;
-  }
-  if (backup) {
-    applySettings(backup.settings); saveSettings(); render();
-    if (typeof backup.statsOpen === 'boolean') {
-      setStatsPanel(backup.statsOpen);
-      try { localStorage.setItem('mbStatsOpen', backup.statsOpen ? '1' : '0'); } catch (e) {}
-    }
-    if (typeof backup.installDismissed === 'boolean') {
-      try { localStorage.setItem('mbInstallDismissed', backup.installDismissed ? '1' : '0'); } catch (e) {}
-    }
-  }
-  const have = new Set(sits.map(x => x.start));
-  const added = incoming.filter(x => !have.has(x.start));
-  sits.push(...added);
-  store(); renderLog();
-  $('ioNote').textContent = (backup ? 'Settings restored. ' : '') + `Added ${plural(added.length, 'sit')}${from}` +
-    (incoming.length > added.length ? `; ${incoming.length - added.length} already in your log` : '') +
-    (short ? `; ${short} under a minute skipped` : '') +
-    (other ? `; ${other} other ${other === 1 ? 'activity' : 'activities'} (not Meditation) skipped` : '') + '.';
-});
-
-/* =========================================================
-   7. Offline support: register the service worker
-   ========================================================= */
-// Updates: a new version downloads in the background and waits ("waiting").
-// We then offer Reload, never in the middle of a sit.
-let waiting = null;          // the downloaded new version, if any
-let dismissed = false;       // "Not now" tapped: ask again next launch
-let reloading = false;       // only reload when the person asked to
-
-function showUpdate() {
-  const show = !!waiting && !dismissed && !isBusy();
-  const el = $('update');
-  if (el.classList.contains('show') === show) return;
-  el.classList.toggle('show', show);
-  el.inert = !show;
-}
-$('reload').addEventListener('click', () => {
-  reloading = true;
-  waiting?.postMessage('skipWaiting');     // the new version takes over...
-});
-$('later').addEventListener('click', () => { dismissed = true; showUpdate(); });
-
-/* =========================================================
-   Install guide
-   Shown when the page is open in a browser rather than as an installed
-   app, with steps for the device. "Not now" hides it on this device.
-   ========================================================= */
-const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-
-// In the Home Screen app, iOS measures 100svh without the status bar, though
-// the page is drawn under it, so the first screen came up short and the
-// settings peeked in at the bottom. A fixed, full-height element measures the
-// real screen. (In a browser, 100svh is right, and its toolbars would make
-// this measurement jump about as they come and go.)
-function fitFirstScreen() {
-  if (installed) document.documentElement.style.setProperty('--screen', $('screenProbe').offsetHeight + 'px');
-}
-fitFirstScreen();
-addEventListener('resize', fitFirstScreen);
-const isAndroid = /Android/.test(navigator.userAgent);
-const shareIcon = '<svg class="ico" viewBox="0 0 20 20" aria-label="Share"><path d="M10 2v11M6 6l4-4 4 4M5 9H4v9h12V9h-1"/></svg>';
-const STEPS = isIOS ? [
-    `Tap the Share button ${shareIcon}. In Safari it's in the toolbar, or under the <b>···</b> menu.`,
-    'Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.',
-    'Open Just Bells from your Home Screen.'
-  ] : isAndroid ? [
-    'Tap <b>Install</b> below, or open the browser menu <b>⋮</b> and choose <b>Install app</b> or <b>Add to Home screen</b>.',
-    'Open Just Bells from your Home Screen.'
-  ] : [
-    'In Chrome or Edge, use the install button at the right of the address bar.',
-    'In Safari on a Mac, choose <b>File › Add to Dock</b>.',
-    'On a phone, open this page in its browser to add it to your Home Screen.'
-  ];
-$('installSteps').innerHTML = STEPS.map(t => `<li>${t}</li>`).join('');   // fixed text, written here
-
-let dismissedInstall = false;
-try { dismissedInstall = localStorage.getItem('mbInstallDismissed') === '1'; } catch (e) {}
-function showInstall(on) {
-  $('install').classList.toggle('show', on);   // slides up (or down)
-  $('install').inert = !on;
-  $('installShow').hidden = installed;   // How to install, in More: until it's installed
-}
-showInstall(false);
-if (!installed && !dismissedInstall) setTimeout(() => showInstall(true), 800);   // a moment after opening
-function dismissInstall() {
-  try { localStorage.setItem('mbInstallDismissed', '1'); } catch (e) {}
-  showInstall(false);
-}
-$('installLater').addEventListener('click', dismissInstall);
-
-// Swipe down to close: the sheet follows the finger; a long or quick
-// downward swipe closes it (like Not now), a short one springs back.
-{
-  const sheet = $('install');
-  let startY = 0, startT = 0, dy = 0, dragging = false;
-  sheet.addEventListener('pointerdown', e => {
-    if (e.target.closest('button') || !sheet.classList.contains('show')) return;
-    dragging = true; startY = e.clientY; startT = e.timeStamp; dy = 0;
-    sheet.setPointerCapture(e.pointerId);
-    sheet.style.transition = 'none';           // follow the finger exactly
-  });
-  sheet.addEventListener('pointermove', e => {
-    if (!dragging) return;
-    dy = e.clientY - startY;
-    // Downward moves 1:1; upward only a little, so it feels attached.
-    sheet.style.transform = `translateY(${dy > 0 ? dy : dy / 5}px)`;
-  });
-  const release = e => {
-    if (!dragging) return;
-    dragging = false;
-    const speed = dy / Math.max(1, e.timeStamp - startT);       // pixels per millisecond
-    if (dy > sheet.offsetHeight / 3 || (dy > 30 && speed > 0.5)) {
-      sheet.style.transition = sheet.style.transform = '';      // slide the rest of the way down
-      dismissInstall();
-    } else {
-      sheet.style.transition = 'transform .3s cubic-bezier(.2,.7,.2,1)';
-      sheet.style.transform = '';                               // spring back
-      setTimeout(() => { sheet.style.transition = ''; }, 300);
-    }
-  };
-  sheet.addEventListener('pointerup', release);
-  sheet.addEventListener('pointercancel', release);
-}
-$('installShow').addEventListener('click', () => showInstall(true));
-
-// Chrome on Android (and desktop) can install directly: keep its offer for our button.
-let installOffer = null;
-addEventListener('beforeinstallprompt', e => {
-  e.preventDefault();
-  installOffer = e;
-  $('installBtn').hidden = false;
-});
-$('installBtn').addEventListener('click', async () => {
-  if (!installOffer) return;
-  installOffer.prompt();
-  await installOffer.userChoice.catch(() => {});
-  installOffer = null;
-  $('installBtn').hidden = true;
-});
-addEventListener('appinstalled', () => showInstall(false));
-
-// Which version is running. Keep in step with CACHE in sw.js when releasing.
-const VERSION = 74;
-$('version').textContent = VERSION;
-
-// When developing on this computer, run without the service worker, so every
-// reload gets the files as they are on disk. Remove any worker and saved copy
-// left over from earlier visits.
-const onLocalhost = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
-if (onLocalhost && 'serviceWorker' in navigator) {
-  navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister()));
-  caches.keys().then(keys => keys.forEach(k => caches.delete(k)));
-}
-
-if ('serviceWorker' in navigator && !onLocalhost) {
-  // ...and once it has, load the page again from it.
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (reloading) location.reload();
-  });
-  navigator.serviceWorker.register('sw.js').then(reg => {
-    const found = sw => { waiting = sw; showUpdate(); };
-    // Only offer an update if an older version is already running this page
-    // (on first install there is nothing to update).
-    if (reg.waiting && navigator.serviceWorker.controller) found(reg.waiting);
-    reg.addEventListener('updatefound', () => {
-      const sw = reg.installing;
-      sw?.addEventListener('statechange', () => {
-        if (sw.state === 'installed' && navigator.serviceWorker.controller) found(sw);
-      });
-    });
-    // Look for a new version now, whenever the app comes back on screen,
-    // and every hour while it stays open.
-    const check = () => reg.update().catch(() => {});
-    check();
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
-    setInterval(check, 3600000);
-  }).catch(() => {});
-}
-
-render();
-renderLog();
-startStatsPanel();
-}
-</script>
 </body>
 </html>

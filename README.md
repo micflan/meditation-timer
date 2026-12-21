@@ -46,23 +46,28 @@ Installed apps keep their own storage, separate from the browser's. Use **Export
 
 ## How it's built
 
-Plain HTML, CSS and JavaScript, with no frameworks and no build step.
+Plain HTML, CSS and JavaScript, with no frameworks, no dependencies and no build step: the files in this folder are the app, exactly as the browser loads them.
 
 | File | What it does |
 | --- | --- |
-| `index.html` | The whole app: layout, styles and script, in commented sections. |
+| `index.html` | The page's layout. |
+| `css/` | Styles, one file per part of the page: `base` (colours, type, shared controls), `timer`, `settings`, `stats`, `views` (Your sits and More), `overlays` (install guide, update bar). They load in that order. |
+| `js/` | The script, as JavaScript modules. `main.js` starts the app and lists what each of the others does. |
 | `sw.js` | Service worker: keeps an offline copy and fetches new versions. |
 | `manifest.webmanifest` | App name, icons and colours for installing. |
 | `icon-*.png`, `favicon.*` | App icons, and the browser tab icon. |
 
 The bell sound is synthesised with the Web Audio API, so there are no audio files.
 
+Code style is set in `.prettierrc.json`; to tidy the files, run `npx prettier --write "js/*.js" "css/*.css"`.
+
 ### Releasing a new version
 
-1. Raise `VERSION` in `index.html` and the number in `CACHE` in `sw.js`, keeping them the same.
-2. Push to `main`. GitHub Pages publishes it, and open copies of the app offer **Reload**.
+1. Raise `VERSION` in `js/version.js` and the number in `CACHE` in `sw.js`, keeping them the same.
+2. If you added a file, add it to `FILES` in `sw.js`, or it won't be there offline.
+3. Push to `main`. GitHub Pages publishes it, and open copies of the app offer **Reload**.
 
-To try it locally, serve the folder over HTTP (for example `python3 -m http.server`) and open `http://localhost:8000`.
+To try it locally, serve the folder over HTTP (for example `python3 -m http.server`) and open `http://localhost:8000`. Opening `index.html` straight from the disk won't work, as browsers only load modules over HTTP.
 
 ## Licence
 

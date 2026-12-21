@@ -1,0 +1,111 @@
+/* ---------- Stats strip ----------
+   Hidden under the heading until the chevron is tapped. Its row grows from
+   0 to its full height, so the page eases down. */
+#head {
+  position: relative;
+}
+#statsBtn {
+  position: absolute;
+  top: -10px;
+  right: -12px;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* Open: the chevron moves down into the stats strip's top right corner (see placeChevron) */
+#statsBtn[aria-expanded='true'] {
+  transform: translateY(var(--chevY, 0px));
+}
+#statsBtn svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--dim);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.7;
+  transition: transform 0.35s ease;
+}
+#statsBtn[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+#statsPanel {
+  display: grid;
+  grid-template-rows: 0fr;
+  margin-inline: calc(50% - 50vw);
+  opacity: 0;
+  visibility: hidden; /* edge to edge */
+  transition:
+    grid-template-rows 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.3s ease,
+    visibility 0s 0.45s;
+}
+#statsPanel.open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    grid-template-rows 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.4s ease 0.1s;
+}
+#statsPanel > div {
+  overflow: hidden;
+}
+#stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px 16px;
+  width: 100%;
+  margin-top: 20px;
+  padding: 16px max(5vw, 16px, env(safe-area-inset-right)) 12px max(5vw, 16px, env(safe-area-inset-left));
+  border-radius: 0;
+  background: var(--deep);
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: left;
+}
+.stat b {
+  display: block;
+  font-size: clamp(28px, 7vw, 40px);
+  font-weight: 200;
+  line-height: 1.1;
+  color: var(--glow);
+}
+.stat > span {
+  display: block;
+}
+/* A quiet label in the strip's bottom right says a tap opens Your sits;
+   the strip darkens a little while it's pressed */
+.statsMore {
+  grid-column: 1/-1;
+  justify-self: end;
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--dim);
+}
+#stats {
+  transition: background-color 0.15s ease;
+}
+#stats:active {
+  background: color-mix(in oklab, var(--ring) 35%, var(--deep));
+}
+@media (min-width: 600px) {
+  #statsPanel {
+    margin-inline: -28px;
+  }
+  #stats {
+    padding-inline: 28px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #statsPanel,
+  #statsBtn,
+  #statsBtn svg {
+    transition: none !important;
+  }
+}
