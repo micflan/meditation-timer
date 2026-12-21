@@ -10,6 +10,9 @@
   --ring: #3c3f52;
   --glow: #f3b49a;
   --line: #36394e;
+  /* 1% of the screen's width, for sizes that scale with it; on a computer, 1%
+     of the frame's (frame.css) */
+  --vw: 1vw;
 }
 * {
   box-sizing: border-box;
@@ -37,9 +40,9 @@ body {
   overflow-x: clip;
 }
 .band {
-  padding-block: clamp(24px, 4vw, 56px);
-  padding-left: max(5vw, 16px, env(safe-area-inset-left));
-  padding-right: max(5vw, 16px, env(safe-area-inset-right));
+  padding-block: clamp(24px, calc(4 * var(--vw)), 56px);
+  padding-left: max(calc(5 * var(--vw)), 16px, env(safe-area-inset-left));
+  padding-right: max(calc(5 * var(--vw)), 16px, env(safe-area-inset-right));
 }
 header.band {
   padding-top: max(24px, env(safe-area-inset-top));
@@ -60,7 +63,7 @@ footer.band {
 h1 {
   margin: 0;
   font-weight: 200;
-  font-size: clamp(34px, 9vw, 48px);
+  font-size: clamp(34px, calc(9 * var(--vw)), 48px);
   line-height: 1.05;
   letter-spacing: -0.01em;
 }

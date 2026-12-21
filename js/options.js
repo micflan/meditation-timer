@@ -1,7 +1,7 @@
 // Options below the settings: Display mini-stats, Record stats, View stats,
 // and Clear all data.
 import {$} from './util.js';
-import {KEYS, readFlag, writeFlag} from './storage.js';
+import {KEYS, clearOwnData, readFlag, writeFlag} from './storage.js';
 import {openSits} from './views.js';
 
 export function setupOptions() {
@@ -76,12 +76,7 @@ function fitAboveKeyboard() {
 }
 
 async function clearSiteData() {
-  try {
-    localStorage.clear();
-  } catch {}
-  if ('caches' in window) for (const key of await caches.keys()) await caches.delete(key);
-  if (navigator.serviceWorker)
-    for (const reg of await navigator.serviceWorker.getRegistrations()) await reg.unregister();
+  await clearOwnData();
   location.reload();
 }
 

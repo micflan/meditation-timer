@@ -136,7 +136,7 @@ body.sitting #install {
   display: grid;
   align-content: center;
   overflow-y: auto;
-  padding: max(20px, env(safe-area-inset-top)) max(5vw, 20px) max(20px, env(safe-area-inset-bottom));
+  padding: max(20px, env(safe-area-inset-top)) max(calc(5 * var(--vw)), 20px) max(20px, env(safe-area-inset-bottom));
   background: var(--deep);
   opacity: 0;
   visibility: hidden;

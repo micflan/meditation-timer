@@ -1,7 +1,7 @@
 // Sitting mode: while a sit runs, the ring group moves to the centre of a
 // black screen and everything else fades away. Taps away from the buttons
 // dim the screen step by step.
-import {$, reducedMotion} from './util.js';
+import {$, frameGap, reducedMotion} from './util.js';
 
 let sitting = false;
 
@@ -69,5 +69,5 @@ function placeDimHint() {
   if (!sitting) return;
   const note = document.querySelector('.foot');
   const noteBottom = $('focus').offsetTop + note.offsetTop + note.offsetHeight; // the group's frame is the whole screen
-  $('dimHint').style.top = (noteBottom + innerHeight) / 2 + 'px';
+  $('dimHint').style.top = (noteBottom + innerHeight - frameGap()) / 2 + 'px';
 }

@@ -4,7 +4,8 @@
 // When you change any file, raise the version number below. The app notices
 // the changed sw.js, this worker downloads the new files, then waits. The app
 // shows "New version available"; tapping Reload tells it to take over.
-const CACHE = 'just-a-timer-v91'; // keep in step with VERSION in js/version.js
+const APP = 'meditation'; // keep in step with APP in js/storage.js
+const CACHE = APP + '-v93'; // keep in step with VERSION in js/version.js
 
 // Every file the app needs. A file missing here won't be there offline, so
 // add any new file to this list.
@@ -24,6 +25,7 @@ const FILES = [
   'css/stats.css',
   'css/views.css',
   'css/overlays.css',
+  'css/frame.css',
 
   'js/main.js',
   'js/backup.js',
@@ -57,13 +59,20 @@ self.addEventListener('message', e => {
   if (e.data === 'skipWaiting') self.skipWaiting();
 });
 
-// New version takes over: delete older copies.
+// New version takes over: delete this app's older copies. Other apps on the
+// same site keep theirs (their names start differently).
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))));
+  const old = k => k.startsWith(APP + '-v') && k !== CACHE;
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(old).map(k => caches.delete(k)))));
   self.clients.claim();
 });
 
-// Every request: answer from the saved copy, falling back to the network.
+// Every request: answer from this app's saved copy, falling back to the network.
 self.addEventListener('fetch', e => {
-  e.respondWith(caches.match(e.request, {ignoreSearch: true}).then(hit => hit || fetch(e.request)));
+  e.respondWith(
+    caches
+      .open(CACHE)
+      .then(c => c.match(e.request, {ignoreSearch: true}))
+      .then(hit => hit || fetch(e.request))
+  );
 });

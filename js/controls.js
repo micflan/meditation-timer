@@ -1,5 +1,5 @@
 // The settings below the timer: length, warm-up, and the bells.
-import {$} from './util.js';
+import {$, frameGap} from './util.js';
 import {state, saveSettings, PRESETS, WARMS, PATTERNS, BREATH_SPLITS} from './state.js';
 import {render} from './render.js';
 import {glideTo} from './scroll.js';
@@ -97,7 +97,7 @@ function scrollForOptions() {
   const box = state.pattern === 'breath' ? $('splitBox') : state.pattern === 'custom' ? $('bells') : null;
   let to = scrollY;
   if (box) {
-    const over = box.getBoundingClientRect().bottom + 24 - innerHeight;
+    const over = box.getBoundingClientRect().bottom + 24 - (innerHeight - frameGap());
     if (over > 0) {
       scrolledFrom ??= scrollY;
       to = scrollY + over;

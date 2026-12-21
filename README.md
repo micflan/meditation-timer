@@ -2,11 +2,11 @@
 
 *meditation timer*
 
-(Called **Just a timer** on the Home Screen. It was called Just Bells, as the repository and address still are.)
+(Called **Just a timer** on the Home Screen. It was first called Just Bells.)
 
 A quiet meditation timer that runs in the browser and installs to your phone's Home Screen like an app. No accounts, no tracking, no ads: your log stays on your device.
 
-**Open it:** https://justbellstimer.com/
+**Open it:** https://justasimplething.com/meditation-timer/
 
 ![App icon](icon-180.png)
 
@@ -29,7 +29,8 @@ A quiet meditation timer that runs in the browser and installs to your phone's H
 - **Below the settings**:
   - **Export** a backup file with everything the app keeps (settings, whether stats are shown and recorded, and the whole log), and **Import** it again on another device: its settings replace the ones there, and its sits are added. Import also reads older log-only backups, and Insight Timer's session export (Settings › Features & Preferences › Session › Export Log), keeping its Meditation sessions. Sits already in the log are skipped.
   - **Display mini-stats**, **View stats**, **How to install** (until it's installed), the version, and a link to this repository.
-  - **Clear all data** deletes your settings, every sit, the offline files and the service worker, then reloads. It asks over the whole screen (kept above the keyboard on a phone), and you type **delete** to confirm (already filled in when running on your own computer or local network: localhost, a .local name or a private address).
+  - **Clear all data** deletes your settings, every sit, the offline files and the service worker, then reloads. It only touches this app's own: anything else on the same site is left alone. It asks over the whole screen (kept above the keyboard on a phone), and you type **delete** to confirm (already filled in when running on your own computer or local network: localhost, a .local name or a private address).
+- **On a computer** the app shows in a phone-sized frame in the middle of the window, laid out just as on a phone.
 - **Works offline** once installed, and offers a one-tap reload when a new version is out (never during a sit).
 
 ## Install
@@ -54,7 +55,7 @@ Plain HTML, CSS and JavaScript, with no frameworks, no dependencies and no build
 | File | What it does |
 | --- | --- |
 | `index.html` | The page's layout. |
-| `css/` | Styles, one file per part of the page: `base` (colours, type, shared controls), `timer`, `settings` (and the section below it), `stats` (the line under the heading), `views` (Your sits), `overlays` (install guide, update bar). They load in that order. |
+| `css/` | Styles, one file per part of the page: `base` (colours, type, shared controls), `timer`, `settings` (and the section below it), `stats` (the line under the heading), `views` (Your sits), `overlays` (install guide, update bar), `frame` (the phone-sized frame on a computer). They load in that order. |
 | `js/` | The script, as JavaScript modules. `main.js` starts the app and lists what each of the others does. |
 | `sw.js` | Service worker: keeps an offline copy and fetches new versions. |
 | `manifest.webmanifest` | App name, icons and colours for installing. |

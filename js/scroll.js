@@ -5,7 +5,7 @@
 // foot of the page, goes back to the timer too. The page snaps to its
 // sections (see base.css). Until you've been down to the settings twice, the
 // chevron nudges on opening the app, to show there's more below.
-import {$, reducedMotion} from './util.js';
+import {$, frameGap, reducedMotion} from './util.js';
 import {KEYS, readJSON, writeJSON} from './storage.js';
 
 let glide = 0; // the animation frame of a glide in progress
@@ -60,8 +60,8 @@ export function setupScroll() {
   // settle as usual. (Left on, iOS keeps pulling a tall section back to its
   // top.)
   const inside = () => {
-    const top = scrollY;
-    const bottom = scrollY + innerHeight;
+    const top = scrollY + frameGap();
+    const bottom = scrollY + innerHeight - frameGap();
     const covered = [...sections].some(el => el.offsetTop <= top + 1 && el.offsetTop + el.offsetHeight >= bottom - 1);
     document.documentElement.classList.toggle('inside', covered);
   };
@@ -78,11 +78,11 @@ export function setupScroll() {
 
 // Where to scroll to show a section: with its bottom at the bottom of the
 // screen, or, if it's taller than the screen, its top at the top (just below
-// the status bar in the Home Screen app, see base.css). The same points the
-// page snaps to.
+// the status bar in the Home Screen app, see base.css; inside the frame on a
+// computer, see frame.css). The same points the page snaps to.
 function inView(el) {
-  if (!isTall(el)) return el.offsetTop + el.offsetHeight - innerHeight;
-  return el.offsetTop - parseFloat(getComputedStyle(el).scrollMarginTop);
+  if (!isTall(el)) return el.offsetTop + el.offsetHeight - innerHeight + frameGap();
+  return el.offsetTop - parseFloat(getComputedStyle(el).scrollMarginTop) - frameGap();
 }
 
 // Measured against the screen with a browser's toolbars showing, which

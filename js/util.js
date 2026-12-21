@@ -9,6 +9,10 @@ export const isAndroid = /Android/.test(navigator.userAgent);
 // The person has asked their device for less motion.
 export const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
+// On a computer the app shows in a phone-like frame, inset from the top and
+// bottom of the window by this much (see frame.css); on a phone, 0.
+export const frameGap = () => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+
 // Jump straight to a new look without animating, then let transitions run
 // again for whatever changes next.
 export function withoutTransition(el, change) {

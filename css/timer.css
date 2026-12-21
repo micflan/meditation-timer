@@ -78,7 +78,7 @@
 /* ---------- The ring (the timer itself) ---------- */
 #dial {
   position: relative;
-  width: min(78vw, 420px);
+  width: min(calc(78 * var(--vw)), 420px);
   aspect-ratio: 1;
   margin: 0 auto 24px;
 }
@@ -111,7 +111,7 @@
   text-align: center;
 }
 #time {
-  font-size: clamp(48px, 14vw, 84px);
+  font-size: clamp(48px, calc(14 * var(--vw)), 84px);
   font-weight: 200;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -129,7 +129,7 @@
   top: 100%;
   left: 50%;
   transform: translateX(-50%);
-  width: min(52vw, 230px);
+  width: min(calc(52 * var(--vw)), 230px);
   margin-top: 6px;
   font-size: 15px;
   line-height: 1.3;
@@ -227,7 +227,8 @@ body.sitting #focusWrap {
   place-items: center;
   /* the same side padding as on the page, so the group keeps its width and
      the note under the buttons keeps its line breaks */
-  padding: 0 max(5vw, 16px, env(safe-area-inset-right)) 0 max(5vw, 16px, env(safe-area-inset-left));
+  padding: 0 max(calc(5 * var(--vw)), 16px, env(safe-area-inset-right)) 0
+    max(calc(5 * var(--vw)), 16px, env(safe-area-inset-left));
 }
 body.sitting #focus {
   width: 100%;
