@@ -15,13 +15,13 @@ function installSteps() {
     return [
       `Tap the Share button ${shareIcon}. In Safari it's in the toolbar, or under the <b>···</b> menu.`,
       'Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.',
-      'Open Just Bells from your Home Screen.'
+      'Open Just a timer from your Home Screen.'
     ];
   }
   if (isAndroid) {
     return [
       'Tap <b>Install</b> below, or open the browser menu <b>⋮</b> and choose <b>Install app</b> or <b>Add to Home screen</b>.',
-      'Open Just Bells from your Home Screen.'
+      'Open Just a timer from your Home Screen.'
     ];
   }
   return [

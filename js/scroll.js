@@ -92,20 +92,20 @@ function inView(el) {
 const isTall = el => el.offsetHeight > $('firstProbe').offsetHeight;
 
 // The chevron at the foot of the settings: each time it comes into view it
-// points down, to your data below, then after a few seconds turns up, back
-// to the timer.
+// points up, back to the timer, then after half a second turns down, to your
+// data below, and two seconds later, up again.
 function setupSettingsChevron() {
   const chev = $('settingsChev');
-  let turn = 0; // the timer that turns it up
+  let turns = []; // the timers that turn it
   const point = down => {
     chev.classList.toggle('down', down);
     chev.classList.toggle('up', !down);
     chev.setAttribute('aria-label', down ? 'Down to your data' : 'Back to the timer');
   };
   new IntersectionObserver(([e]) => {
-    clearTimeout(turn);
-    if (e.isIntersecting) turn = setTimeout(() => point(false), 1500);
-    else point(true); // out of sight: ready to point down again next time
+    turns.forEach(clearTimeout);
+    point(false); // up, as it comes into view (and ready for next time)
+    if (e.isIntersecting) turns = [setTimeout(() => point(true), 500), setTimeout(() => point(false), 2500)];
   }).observe(chev);
   chev.addEventListener('click', () => {
     const down = chev.classList.contains('down');

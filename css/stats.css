@@ -1,11 +1,9 @@
 /* ---------- Stats at a glance ----------
-   A line of figures under the heading; a tap opens Your sits. On opening the
-   app, until Your sits has been opened twice, three small chevrons after it
-   pulse once, one after another, and are gone. */
+   A line of figures under the heading; a tap opens Your sits. */
 #glance {
   display: inline-flex;
-  align-items: center;
-  gap: 4px;
+  align-items: baseline;
+  gap: 1px;
   margin: 4px 0 0;
   padding: 6px 0;
   font-size: 14px;
@@ -16,41 +14,26 @@
 #glance:active {
   opacity: 0.7;
 }
-#glance b {
-  font-weight: 500;
-  color: var(--glow);
+/* A hint that it can be tapped: a moment after the app opens it dips, as if
+   tapped, and comes back, slowly */
+#glance {
+  animation: tapped 1.6s ease-in-out 1.2s;
 }
-#glanceHint {
-  display: inline-flex;
-  font-size: 20px;
-  line-height: 1;
-}
-/* Unseen but for one pulse, one chevron after another */
-#glanceHint i {
-  font-style: normal;
-  opacity: 0;
-  animation: hint 3.4s ease-in-out 1s;
-}
-#glanceHint i:nth-child(2) {
-  animation-delay: 1.35s;
-}
-#glanceHint i:nth-child(3) {
-  animation-delay: 1.7s;
-}
-@keyframes hint {
+@keyframes tapped {
   0%,
-  75%,
   100% {
-    opacity: 0;
-    transform: none;
-  }
-  35% {
     opacity: 1;
-    transform: translateX(2px);
+  }
+  40% {
+    opacity: 0.4;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #glanceHint {
-    display: none;
+  #glance {
+    animation: none;
   }
+}
+#glance b {
+  font-weight: 500;
+  color: var(--glow);
 }

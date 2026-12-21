@@ -1,6 +1,6 @@
 {
-  "name": "Just Bells: meditation timer",
-  "short_name": "Just Bells",
+  "name": "Just a simple meditation timer",
+  "short_name": "Just a timer",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

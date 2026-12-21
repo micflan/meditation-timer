@@ -1,12 +1,14 @@
-# Just Bells
+# Just a simple
 
 *meditation timer*
+
+(Called **Just a timer** on the Home Screen. It was called Just Bells, as the repository and address still are.)
 
 A quiet meditation timer that runs in the browser and installs to your phone's Home Screen like an app. No accounts, no tracking, no ads: your log stays on your device.
 
 **Open it:** https://justbellstimer.com/
 
-![Just Bells icon](icon-180.png)
+![App icon](icon-180.png)
 
 ## Features
 
@@ -19,14 +21,14 @@ A quiet meditation timer that runs in the browser and installs to your phone's H
   - Before you begin, the dial shows which meditation is chosen; during the sit, the current stage and its name.
 - **Rings on silent**: on iPhone the bells sound even with the silent switch on (starting a sit pauses other audio, such as a podcast).
 - **A clear dial**: a ring that empties clockwise, with a dot for each bell and a larger dot that travels with the time.
-- **One calm screen**: the timer and Begin fill the first screen; the settings sit below it, and below them your data and the app's details. The down chevron at the bottom of the first screen scrolls to the settings (until you've been down there twice, it nudges gently when the app opens), and shows only while the page is at the top. The chevron under the settings points down to your data for 1.5 seconds each time it comes into view, then turns up; **With metta** at the foot of the page goes back to the timer too (its heart turns into an up chevron for a moment). The page settles on a section after each swipe or scroll. Picking a meditation brings its own options into view.
+- **One calm screen**: the timer and Begin fill the first screen; the settings sit below it, and below them your data and the app's details. The down chevron at the bottom of the first screen scrolls to the settings (until you've been down there twice, it nudges gently when the app opens), and shows only while the page is at the top. The chevron under the settings points up (back to the timer) as it comes into view, turns down to your data after half a second, and up again 2 seconds later; **With metta** at the foot of the page goes back to the timer too (its heart turns into an up chevron for a moment). The page settles on a section after each swipe or scroll. Picking a meditation brings its own options into view.
 - **Sitting mode**: while you sit, everything but the timer fades away and the screen goes black. Tap anywhere but the buttons to dim the timer too: 50%, 75%, fully dark, then back (a row of dots at the bottom shows the current level). When it's fully dark, a tap on a button only brings the light back.
-- **Your stats at a glance**: under the name, a quiet line with your minutes and sits in the last 7 days and your day streak. Tap it for Your sits; until you have twice, three small chevrons after it pulse once when the app opens. **Display stats**, below the settings, turns the line off; **View stats** then opens Your sits from there, and **Record stats** appears: turn that off too and sits aren't logged at all (View stats goes). Turning Display stats back on records again.
+- **Your stats at a glance**: under the name, a quiet line with your minutes and sits in the last 7 days and your day streak. Tap it for Your sits (a moment after the app opens it dips once, as if tapped, to show it can be). **Display mini-stats**, below the settings, turns the line off, and **Record stats** appears: turn that off too and sits aren't logged at all (View stats and Your sits then say “(paused)”). Turning Display mini-stats back on records again. **View stats**, below the settings, opens Your sits too.
 - **Your sits**: tap the line under the name for the full view: total, average and longest sit, current and longest streak, days sat, minutes each week (12 weeks), a calendar of the days you sat (20 weeks), and every sit, each removable. Close it with the X at the top right, or pull down from the top.
   - **Clear log** asks first, and offers Undo until you close the view.
 - **Below the settings**:
   - **Export** a backup file with everything the app keeps (settings, whether stats are shown and recorded, and the whole log), and **Import** it again on another device: its settings replace the ones there, and its sits are added. Import also reads older log-only backups, and Insight Timer's session export (Settings › Features & Preferences › Session › Export Log), keeping its Meditation sessions. Sits already in the log are skipped.
-  - **Display stats**, **How to install** (until it's installed), the version, and a link to this repository.
+  - **Display mini-stats**, **View stats**, **How to install** (until it's installed), the version, and a link to this repository.
   - **Clear all data** deletes your settings, every sit, the offline files and the service worker, then reloads. It asks over the whole screen (kept above the keyboard on a phone), and you type **delete** to confirm (already filled in when running on your own computer or local network: localhost, a .local name or a private address).
 - **Works offline** once installed, and offers a one-tap reload when a new version is out (never during a sit).
 

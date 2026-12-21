@@ -1,4 +1,4 @@
-// Just Bells starts here. Each part of the app sets up its own piece of the
+// Just a simple meditation timer starts here. Each part of the app sets up its own piece of the
 // page; this is the order they run in when the app opens.
 //
 //   state.js      settings, timer state, stages and bell times (no page code)

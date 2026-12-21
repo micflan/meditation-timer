@@ -185,6 +185,11 @@ input[type='checkbox'] {
   color: var(--dim);
   font-variant-numeric: tabular-nums;
 }
+/* "(paused)", by View stats and Your sits' title, while Record stats is off */
+.paused {
+  color: var(--dim);
+  font-weight: 400;
+}
 /* Clear all data (it asks for "delete" over the whole screen: overlays.css) */
 .clearAll {
   margin-top: 20px;

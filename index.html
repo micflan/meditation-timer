@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <title>Just Bells: meditation timer</title>
+  <title>Just a simple meditation timer</title>
 
   <!-- Home Screen app settings -->
   <link rel="manifest" href="manifest.webmanifest">
@@ -11,7 +11,7 @@
   <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="icon-180.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Just Bells">
+  <meta name="apple-mobile-web-app-title" content="Just a timer">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#22243d">
 
@@ -36,17 +36,15 @@
         <span class="name">
           <!-- a small bell: dome, rim, and clapper -->
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a1 1 0 0 1 1 1v.6c2.3.5 3.8 2.5 3.8 4.9v2.5l1.4 1.6v.9H1.8V12l1.4-1.6V8c0-2.4 1.5-4.4 3.8-4.9v-.6a1 1 0 0 1 1-1z"/><circle cx="8" cy="14.3" r="1.4"/></svg>
-          Just Bells
+          Just a simple
         </span>
         <span class="tag">meditation timer</span>
       </h1>
 
       <!-- Your last 7 days at a glance (unless turned off below the settings);
-           a tap opens Your sits. Small chevrons after it pulse once on
-           opening, until Your sits has been opened twice. -->
+           a tap opens Your sits. It dips as if tapped, once, on opening. -->
       <button id="glance" aria-haspopup="dialog">
         <span id="glanceText"></span>
-        <span id="glanceHint" aria-hidden="true"><i>›</i><i>›</i><i>›</i></span>
       </button>
     </div>
   </header>
@@ -81,7 +79,7 @@
             <button class="main" id="go">Begin</button>
             <button class="quiet" id="stop">End sit</button>
           </div>
-          <p class="dim foot">Keep Just Bells open while you sit: if you lock your phone or switch apps, the bells wait.</p>
+          <p class="dim foot">Keep the timer open while you sit: if you lock your phone or switch apps, the bells wait.</p>
         </div>
       </div>
     </div>
@@ -127,8 +125,8 @@
       </section>
     </div>
 
-    <!-- Points down to your data for a few seconds, then turns up, back to the timer (scroll.js) -->
-    <button id="settingsChev" class="chev down endChev" aria-label="Down to your data"><i></i><i></i></button>
+    <!-- Points up (back to the timer), then down to your data for a moment, then up again (scroll.js) -->
+    <button id="settingsChev" class="chev up endChev" aria-label="Back to the timer"><i></i><i></i></button>
   </div>
 </main>
 
@@ -140,19 +138,14 @@
         <h3>App</h3>
         <div class="group">
           <label>
-            <span>Display stats<small>Your last 7 days, under the name</small></span>
+            <span>Display mini-stats<small>Your last 7 days, under the name</small></span>
             <input id="showStats" type="checkbox">
           </label>
-          <!-- shown only while Display stats is off -->
+          <!-- shown only while Display mini-stats is off -->
           <label id="recordStatsRow" hidden>
             <span>Record stats<small>Keep a log of your sits on this device</small></span>
             <input id="recordStats" type="checkbox">
           </label>
-          <!-- shown only while Display stats is off and Record stats is on -->
-          <button id="viewStats" hidden>
-            <span>View stats</span>
-            <span class="go" aria-hidden="true">›</span>
-          </button>
           <!-- shown only until the app is installed -->
           <button id="installShow" hidden>
             <span>How to install</span>
@@ -171,14 +164,18 @@
 
       <section>
         <h3>Your data</h3>
-        <p class="lede">Everything is kept only on this device. Export a backup to keep a copy, or to move it to another device.</p>
+        <p class="lede">All data is stored locally on your device.</p>
         <div class="group">
+          <button id="viewStats">
+            <span>View stats <span class="paused" hidden>(paused)</span></span>
+            <span class="go" aria-hidden="true">›</span>
+          </button>
           <button id="export">
             <span>Export backup<small>Your settings and every sit, as one file</small></span>
             <span class="go" aria-hidden="true">›</span>
           </button>
           <label>
-            <span>Import<small>A Just Bells backup or an Insight Timer session export</small></span>
+            <span>Import<small>A backup from this timer or an Insight Timer session export</small></span>
             <span class="go" aria-hidden="true">›</span>
             <input id="import" type="file" accept="application/json,.json,text/csv,.csv" hidden>
           </label>
@@ -207,7 +204,7 @@
 <!-- Your sits: opens full-screen from the chevron by the name -->
 <section id="sitsView" class="view" aria-labelledby="sitsTitle" role="dialog" aria-modal="true" inert>
   <div class="svBar">
-    <h2 id="sitsTitle">Your sits</h2>
+    <h2 id="sitsTitle">Your sits <span class="paused" hidden>(paused)</span></h2>
     <button id="sitsClose" aria-label="Close"><i></i><i></i></button>
   </div>
   <div class="svBody">
@@ -256,7 +253,7 @@
 
 <!-- Install guide: a bottom sheet shown in a browser (not in the installed app) until dismissed -->
 <section id="install" class="card" aria-labelledby="installTitle" inert>
-  <h2 id="installTitle">Add Just Bells to your Home Screen</h2>
+  <h2 id="installTitle">Add Just a timer to your Home Screen</h2>
   <p class="dim">It opens full-screen and works offline. Best done before your first sit.</p>
   <ol id="installSteps"></ol>
   <div class="row start">
@@ -269,7 +266,7 @@
 <section id="clearSiteAsk" role="dialog" aria-modal="true" aria-labelledby="clearSiteTitle" inert>
   <div>
     <h2 id="clearSiteTitle">Clear all data?</h2>
-    <label for="clearSiteWord">This deletes everything Just Bells keeps on this device, your settings and every sit, and starts afresh. To go ahead, type <b>delete</b>:</label>
+    <label for="clearSiteWord">This deletes everything this timer keeps on this device, your settings and every sit, and starts afresh. To go ahead, type "delete":</label>
     <input id="clearSiteWord" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
     <div class="row start">
       <button class="pill warn" id="clearSiteYes" disabled>Delete everything</button>

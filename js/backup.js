@@ -21,13 +21,13 @@ export function setupBackup() {
 const note = text => ($('ioNote').textContent = text);
 
 /* ---------- Export ----------
-   Everything Just Bells keeps on this device, as one file (the iPhone offers
+   Everything the app keeps on this device, as one file (the iPhone offers
    to save or share it). Older backups were the log alone, a plain list of
    sits; Import reads both. */
 
 function exportBackup() {
   const backup = {
-    app: 'Just Bells',
+    app: 'Just a timer',
     backup: 2, // the file's layout
     version: VERSION,
     exported: new Date().toISOString(),
@@ -40,7 +40,7 @@ function exportBackup() {
   const blob = new Blob([JSON.stringify(backup, null, 1)], {type: 'application/json'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'just-bells-' + dayKey(Date.now()) + '.json';
+  a.download = 'just-a-timer-' + dayKey(Date.now()) + '.json';
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
@@ -54,7 +54,7 @@ function importFile(text) {
   try {
     read = /^[[{]/.test(text.trimStart()) ? readBackup(text) : readInsightTimer(text);
   } catch {
-    return note('That file is not a Just Bells backup or an Insight Timer export.');
+    return note('That file is not a backup from this timer or an Insight Timer export.');
   }
   const {sits, backup, short = 0, other = 0, from = ''} = read;
 
@@ -74,12 +74,12 @@ function importFile(text) {
   );
 }
 
-// A Just Bells backup: the whole thing (an object), or an older log-only
+// A backup from this app: the whole thing (an object), or an older log-only
 // backup (a list of sits).
 function readBackup(text) {
   const data = JSON.parse(text);
   const backup = Array.isArray(data) ? null : data;
-  if (backup && (backup.app !== 'Just Bells' || !Array.isArray(backup.sits))) throw new Error('not a backup');
+  if (backup && (backup.app !== 'Just a timer' || !Array.isArray(backup.sits))) throw new Error('not a backup');
   const sits = (backup ? backup.sits : data)
     .filter(s => Number.isFinite(s?.start) && Number.isFinite(s.minutes) && Number.isFinite(s.planned))
     .map(s => ({start: s.start, planned: s.planned, minutes: s.minutes}));
@@ -102,7 +102,7 @@ function restoreSettings(backup) {
 //   12/09/2026 15:23:30,0:32:13,,Meditation
 // Dates are month/day/year in local time; durations are h:m:s. Only
 // Meditation sessions are kept (not Walking, Prayer and so on), and those
-// under a minute are skipped, as Just Bells doesn't log those either.
+// under a minute are skipped, as the app doesn't log those either.
 function readInsightTimer(text) {
   const lines = text.trim().split(/\r?\n/);
   const head = lines

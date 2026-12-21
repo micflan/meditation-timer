@@ -1,5 +1,5 @@
-// Options below the settings: Display stats (and, while it's off, Record
-// stats and View stats), and Clear all data.
+// Options below the settings: Display mini-stats (and, while it's off,
+// Record stats), View stats, and Clear all data.
 import {$, reveal} from './util.js';
 import {KEYS, readFlag, writeFlag} from './storage.js';
 import {openSits} from './views.js';
@@ -20,9 +20,9 @@ export function setupOptions() {
   setupClearAll();
 }
 
-// Both are on unless turned off. With Display stats off, the line under the
-// name goes, and Record stats shows; with that on too, View stats opens Your
-// sits. With it off, sits aren't logged at all (see logSit).
+// Both are on unless turned off. With Display mini-stats off, the line under
+// the name goes, and Record stats shows. With that off too, sits aren't
+// logged at all (see logSit), and View stats and Your sits say "(paused)".
 export function showStatsOptions(animate = true) {
   const display = !readFlag(KEYS.statsHidden);
   const record = !readFlag(KEYS.statsUnrecorded);
@@ -30,7 +30,7 @@ export function showStatsOptions(animate = true) {
   $('showStats').checked = display;
   reveal($('recordStatsRow'), !display, animate);
   $('recordStats').checked = record;
-  reveal($('viewStats'), !display && record, animate);
+  for (const el of document.querySelectorAll('.paused')) el.hidden = record; // by View stats and Your sits' title
 }
 
 /* ---------- Clear all data ----------
@@ -46,7 +46,7 @@ function setupClearAll() {
     if (e.key === 'Escape') askToClear(false);
   });
   word.addEventListener('input', () => {
-    $('clearSiteYes').disabled = word.value.trim().toLowerCase() !== 'delete';
+    // $('clearSiteYes').disabled = word.value.trim().toLowerCase() !== 'delete';
   });
   $('clearSiteYes').addEventListener('click', clearSiteData);
   window.visualViewport?.addEventListener('resize', fitAboveKeyboard);

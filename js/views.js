@@ -3,14 +3,12 @@
 // screen, then shrinks back into it on close.
 import {$, withoutTransition} from './util.js';
 import {forgetCleared} from './log.js';
-import {KEYS, readJSON, writeJSON} from './storage.js';
 
 const sitsView = $('sitsView');
 const isOpen = view => view.classList.contains('open');
 
 export function setupViews() {
   $('glance').addEventListener('click', () => openSits());
-  $('glanceHint').hidden = readJSON(KEYS.sitsOpened, 0) >= 2;
   $('sitsClose').addEventListener('click', closeSits);
   pullToClose(sitsView, closeSits);
   addEventListener('keydown', e => {
@@ -26,10 +24,6 @@ let openedFrom; // what opened it: it shrinks back into that on closing
 export function openSits(from = $('glance')) {
   openedFrom = from;
   showView(sitsView, from);
-  // The hint chevrons go once Your sits has been opened twice.
-  const opened = readJSON(KEYS.sitsOpened, 0) + 1;
-  if (opened <= 2) writeJSON(KEYS.sitsOpened, opened);
-  if (opened >= 2) $('glanceHint').hidden = true;
 }
 
 function closeSits() {

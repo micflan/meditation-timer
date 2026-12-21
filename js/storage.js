@@ -1,4 +1,4 @@
-// Everything Just Bells keeps on this device, in the browser's localStorage.
+// Everything the app keeps on this device, in the browser's localStorage.
 // Reading and writing never throw: in private browsing, or with the storage
 // full, nothing is kept and the app carries on.
 
@@ -7,8 +7,7 @@ export const KEYS = {
   sits: 'medSits', // the log
   installDismissed: 'mbInstallDismissed', // '1' once "Not now" was tapped on the install guide
   settingsVisits: 'mbSettingsVisits', // times the settings were scrolled to (counted up to 2)
-  sitsOpened: 'mbSitsOpened', // times Your sits was opened (counted up to 2)
-  statsHidden: 'mbStatsHidden', // '1' if Display stats was turned off
+  statsHidden: 'mbStatsHidden', // '1' if Display mini-stats was turned off
   statsUnrecorded: 'mbStatsUnrecorded' // '1' if Record stats was turned off: sits aren't logged
 };
 
