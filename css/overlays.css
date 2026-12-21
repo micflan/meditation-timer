@@ -1,79 +1,73 @@
-/* Things laid over the page: the install guide, the update bar, and the
-   strip behind the status bar in the Home Screen app. */
-/* ---------- Install guide ---------- */
-.card {
-  max-width: 520px;
-  margin: 28px auto 0;
-  padding: 20px;
-  border-radius: 20px;
-  background: var(--deep);
-  display: grid;
-  gap: 24px;
+/* Things laid over the page: the install guide and Clear all data? (both
+   over the whole screen), the update bar, and the strip behind the status bar
+   in the Home Screen app. */
+/* ---------- Install guide ----------
+   Over the whole screen, like Clear all data? (.ask below). */
+/* The app's icon, the title and a line about it, centred; then the steps,
+   numbered, on a card; then Install (where the browser offers it) and Not now. */
+#install > div {
+  gap: 18px;
+  max-width: 400px;
+  text-align: center;
 }
-#install {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 9;
-  max-width: 520px;
-  margin: 0 auto;
-  gap: 14px;
-  padding: 22px 20px max(20px, env(safe-area-inset-bottom));
-  border-radius: 22px 22px 0 0;
-  box-shadow: 0 -10px 40px #0009;
-  transform: translateY(105%);
-  visibility: hidden;
-  transition:
-    transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
-    visibility 0s 0.45s;
-}
-#install.show {
-  transform: none;
-  visibility: visible;
-  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-#install {
-  touch-action: none;
-  cursor: grab;
-} /* the sheet can be dragged; the page doesn't scroll under the finger */
-#install::before {
-  content: '';
+#install .appIcon {
   justify-self: center;
-  width: 36px;
-  height: 5px;
-  margin: -10px 0 2px;
-  border-radius: 3px;
-  background: var(--ring);
-}
-body.sitting #install {
-  transform: translateY(105%);
-  visibility: hidden;
+  width: 72px;
+  height: 72px;
+  border-radius: 16px; /* as on a Home Screen */
+  box-shadow: 0 6px 24px #0007;
 }
 #install h2 {
-  font-size: 20px;
-  line-height: 1.25;
-  margin: 0;
+  font-size: 22px;
+  font-weight: 400;
+  text-wrap: balance;
+}
+#install .dim {
+  margin-top: -8px;
+  font-size: 15px;
+  text-wrap: balance;
 }
 #install ol {
-  margin: 0;
-  padding-left: 22px;
-  display: grid;
-  gap: 8px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  border-radius: 16px;
+  background: var(--bg);
+  text-align: left;
 }
 #install li {
-  display: list-item;
-  padding: 0;
-  border: 0;
+  counter-increment: step;
+  position: relative;
+  padding: 14px 16px 14px 54px; /* the number in the gap at the left */
+  font-size: 15px;
+  line-height: 1.5;
+}
+#install li + li {
+  border-top: 1px solid var(--line);
+}
+#install li::before {
+  content: counter(step);
+  position: absolute;
+  left: 16px;
+  top: 14px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--glow);
+  border-radius: 50%;
+  color: var(--glow);
+  font-size: 13px;
+  font-weight: 600;
 }
 #install b {
   font-weight: 600;
 }
-#install .main {
-  width: auto;
-  min-height: 44px;
-  padding: 0 24px;
-  font-size: 16px;
+.installActions {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
 }
 .ico {
   width: 18px;
@@ -122,11 +116,11 @@ body.sitting #install {
   opacity: 0.6;
   padding: 0 10px;
 }
-/* ---------- Clear all data? ----------
-   Over the whole screen. On a phone it keeps to the part above the keyboard
-   (--vvTop and --vvHeight, from the visual viewport: options.js), with the
-   question in the middle of it. */
-#clearSiteAsk {
+/* ---------- Over the whole screen: the install guide, Clear all data? ----------
+   Its content in the middle. On a phone, Clear all data? keeps to the part
+   above the keyboard (--vvTop and --vvHeight, from the visual viewport:
+   options.js). */
+.ask {
   position: fixed;
   left: 0;
   right: 0;
@@ -144,20 +138,24 @@ body.sitting #install {
     opacity 0.25s ease,
     visibility 0s 0.25s;
 }
-#clearSiteAsk.open {
+.ask:focus {
+  outline: none; /* focused on opening, so the keyboard starts inside it */
+}
+.ask.open {
   opacity: 1;
   visibility: visible;
   transition: opacity 0.25s ease;
 }
-#clearSiteAsk > div {
+.ask > div {
   display: grid;
   gap: 14px;
   width: 100%;
   max-width: 480px;
   margin: 0 auto;
 }
-#clearSiteAsk h2 {
+.ask h2 {
   margin: 0;
+  line-height: 1.25;
 }
 #clearSiteAsk label {
   font-size: 15px;
@@ -173,7 +171,7 @@ body.sitting #install {
   border-radius: 12px;
   background: var(--bg); /* 16px text: iPhone zooms in on smaller text boxes */
 }
-body.askingClear {
+body.asking {
   overflow: hidden;
 }
 /* Solid strip behind the clock and battery in the Home Screen app.
@@ -204,8 +202,7 @@ body.sitting #topStrip {
   background: #000;
 }
 @media (prefers-reduced-motion: reduce) {
-  #install,
-  #clearSiteAsk,
+  .ask,
   #update,
   #topStrip {
     transition: none !important;

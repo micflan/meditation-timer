@@ -47,7 +47,7 @@ function setupClearAll() {
     if (e.key === 'Escape') askToClear(false);
   });
   word.addEventListener('input', () => {
-    // $('clearSiteYes').disabled = word.value.trim().toLowerCase() !== 'delete';
+    $('clearSiteYes').disabled = word.value.trim().toLowerCase() !== 'delete';
   });
   $('clearSiteYes').addEventListener('click', clearSiteData);
   window.visualViewport?.addEventListener('resize', fitAboveKeyboard);
@@ -59,7 +59,7 @@ function askToClear(on) {
   if (on === ask.classList.contains('open')) return;
   ask.classList.toggle('open', on);
   ask.inert = !on;
-  document.body.classList.toggle('askingClear', on);
+  document.body.classList.toggle('asking', on);
   for (const el of document.querySelectorAll('header, main, footer')) el.inert = on;
   $('clearSiteWord').value = on && isLocal() ? 'delete' : '';
   $('clearSiteYes').disabled = !on || !isLocal();

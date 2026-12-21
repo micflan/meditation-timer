@@ -1,6 +1,7 @@
-// Installing to the Home Screen. In a browser (not the installed app) a
-// sheet with steps for the device slides up a moment after opening, until
-// "Not now" is tapped. How to install, below the settings, shows it again.
+// Installing to the Home Screen. In a browser (not the installed app) the
+// steps for the device come up over the whole screen a moment after opening,
+// until "Not now" is tapped. How to install, below the settings, shows them
+// again.
 import {$, isIOS, isAndroid} from './util.js';
 import {KEYS, readFlag, writeFlag} from './storage.js';
 
@@ -43,15 +44,34 @@ export function setupInstall() {
   if (!installed && !readFlag(KEYS.installDismissed)) setTimeout(() => showInstall(true), 800); // a moment after opening
 
   $('installLater').addEventListener('click', dismissInstall);
-  $('installShow').addEventListener('click', () => showInstall(true));
+  $('installShow').addEventListener('click', () => showInstall(true, $('installShow')));
   addEventListener('appinstalled', () => showInstall(false));
-  swipeToDismiss($('install'));
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape') showInstall(false);
+  });
   offerInstallButton();
 }
 
-function showInstall(on) {
-  $('install').classList.toggle('show', on); // slides up (or down)
-  $('install').inert = !on;
+let openedFrom = null; // How to install, if that opened the guide
+
+// Fades in over the whole screen (like Clear all data?), with the page behind
+// it out of reach; on closing, focus goes back to How to install if that
+// opened it.
+function showInstall(on, from = null) {
+  const guide = $('install');
+  if (on === guide.classList.contains('open')) return;
+  guide.classList.toggle('open', on);
+  guide.inert = !on;
+  document.body.classList.toggle('asking', on);
+  for (const el of document.querySelectorAll('header, main, footer')) el.inert = on;
+  if (on) {
+    openedFrom = from;
+    guide.focus({preventScroll: true});
+  } else {
+    if (guide.contains(document.activeElement)) document.activeElement.blur();
+    openedFrom?.focus({preventScroll: true});
+    openedFrom = null;
+  }
 }
 
 function dismissInstall() {
@@ -68,50 +88,8 @@ function fitFirstScreen() {
   if (installed) document.documentElement.style.setProperty('--screen', $('screenProbe').offsetHeight + 'px');
 }
 
-// Swipe down to close: the sheet follows the finger; a long or quick
-// downward swipe closes it (like Not now), a short one springs back.
-function swipeToDismiss(sheet) {
-  let startY = 0;
-  let startT = 0;
-  let dy = 0;
-  let dragging = false;
-
-  sheet.addEventListener('pointerdown', e => {
-    if (e.target.closest('button') || !sheet.classList.contains('show')) return;
-    dragging = true;
-    startY = e.clientY;
-    startT = e.timeStamp;
-    dy = 0;
-    sheet.setPointerCapture(e.pointerId);
-    sheet.style.transition = 'none'; // follow the finger exactly
-  });
-
-  sheet.addEventListener('pointermove', e => {
-    if (!dragging) return;
-    dy = e.clientY - startY;
-    // Downward moves 1:1; upward only a little, so it feels attached.
-    sheet.style.transform = `translateY(${dy > 0 ? dy : dy / 5}px)`;
-  });
-
-  const release = e => {
-    if (!dragging) return;
-    dragging = false;
-    const speed = dy / Math.max(1, e.timeStamp - startT); // pixels per millisecond
-    if (dy > sheet.offsetHeight / 3 || (dy > 30 && speed > 0.5)) {
-      sheet.style.transition = sheet.style.transform = ''; // slide the rest of the way down
-      dismissInstall();
-    } else {
-      sheet.style.transition = 'transform .3s cubic-bezier(.2,.7,.2,1)';
-      sheet.style.transform = ''; // spring back
-      setTimeout(() => (sheet.style.transition = ''), 300);
-    }
-  };
-  sheet.addEventListener('pointerup', release);
-  sheet.addEventListener('pointercancel', release);
-}
-
 // Chrome on Android (and desktop) can install directly: keep its offer for
-// the sheet's Install button.
+// the guide's Install button.
 function offerInstallButton() {
   let offer = null;
   addEventListener('beforeinstallprompt', e => {

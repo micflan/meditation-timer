@@ -251,19 +251,22 @@
 <div id="screenProbe" aria-hidden="true"></div>
 <div id="firstProbe" aria-hidden="true"></div>
 
-<!-- Install guide: a bottom sheet shown in a browser (not in the installed app) until dismissed -->
-<section id="install" class="card" aria-labelledby="installTitle" inert>
-  <h2 id="installTitle">Add Just a timer to your Home Screen</h2>
-  <p class="dim">It opens full-screen and works offline. Best done before your first sit.</p>
-  <ol id="installSteps"></ol>
-  <div class="row start">
-    <button class="main" id="installBtn" hidden>Install</button>
-    <button class="pill" id="installLater">Not now</button>
+<!-- Install guide: over the whole screen, like Clear all data?; shown in a browser (not in the installed app) until dismissed -->
+<section id="install" class="ask" role="dialog" aria-modal="true" aria-labelledby="installTitle" tabindex="-1" inert>
+  <div>
+    <img class="appIcon" src="icon-180.png" alt="" width="72" height="72">
+    <h2 id="installTitle">Add ‘Just a simple meditation timer’ as an app to your Home Screen</h2>
+    <p class="dim">It opens full-screen and works offline. Best done before your first sit.</p>
+    <ol id="installSteps"></ol>
+    <div class="installActions">
+      <button class="main" id="installBtn" hidden>Install</button>
+      <button class="quiet" id="installLater">Not now</button>
+    </div>
   </div>
 </section>
 
 <!-- Clear all data? Over the whole screen, and above the keyboard on a phone -->
-<section id="clearSiteAsk" role="dialog" aria-modal="true" aria-labelledby="clearSiteTitle" inert>
+<section id="clearSiteAsk" class="ask" role="dialog" aria-modal="true" aria-labelledby="clearSiteTitle" inert>
   <div>
     <h2 id="clearSiteTitle">Clear all data?</h2>
     <label for="clearSiteWord">This deletes everything this timer keeps on this device, your settings and every sit, and starts afresh. To go ahead, type "delete":</label>

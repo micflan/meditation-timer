@@ -59,7 +59,7 @@
   /* Laid over the page: kept to the frame */
   body.sitting #focusWrap,
   .view,
-  #clearSiteAsk {
+  .ask {
     left: calc(50% - var(--frameW) / 2);
     right: calc(50% - var(--frameW) / 2);
   }
@@ -67,13 +67,9 @@
     top: var(--frameG);
     bottom: var(--frameG);
   }
-  #clearSiteAsk {
+  .ask {
     top: var(--frameG);
     height: var(--frameH);
-  }
-  #install {
-    bottom: var(--frameG);
-    max-width: var(--frameW);
   }
   #update {
     bottom: calc(var(--frameG) + 12px);
