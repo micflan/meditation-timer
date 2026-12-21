@@ -6,7 +6,8 @@ export const KEYS = {
   settings: 'medSettings', // the chosen length, warm-up and bells
   sits: 'medSits', // the log
   statsOpen: 'mbStatsOpen', // '1' if the stats strip was left open
-  installDismissed: 'mbInstallDismissed' // '1' once "Not now" was tapped on the install guide
+  installDismissed: 'mbInstallDismissed', // '1' once "Not now" was tapped on the install guide
+  settingsVisits: 'mbSettingsVisits' // times the settings were scrolled to (counted up to 2)
 };
 
 export function readJSON(key, fallback) {
