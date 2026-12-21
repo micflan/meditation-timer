@@ -207,6 +207,19 @@ footer.band {
 main.band {
   scroll-snap-stop: always; /* a quick swipe moves one section, not two */
 }
+/* In the Home Screen app on iPhone the page runs under the status bar, but
+   iOS snaps to a screen that stops short of the bottom by the status bar's
+   height. These margins move the settings' snapping points to the real
+   screen: their bottom to its bottom, or their top to just under the status
+   bar. (In a browser the inset at the top is 0.) */
+@media (display-mode: standalone) {
+  main.band {
+    scroll-margin-bottom: calc(-1 * env(safe-area-inset-top));
+  }
+  main.band.tall {
+    scroll-margin-top: env(safe-area-inset-top);
+  }
+}
 /* ---------- Wide screens ----------
    The app keeps a phone-like column, framed by a darker surround, rather
    than stretching across a computer screen. */
