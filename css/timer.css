@@ -9,6 +9,16 @@
   flex-direction: column;
 }
 /* Measures the whole screen in the Home Screen app (see fitFirstScreen) */
+/* As tall as the first screen (with a browser's toolbars showing), for
+   scroll.js to measure the settings against. */
+#firstProbe {
+  position: absolute;
+  top: 0;
+  width: 0;
+  height: var(--screen, 100svh);
+  visibility: hidden;
+  pointer-events: none;
+}
 #screenProbe {
   position: fixed;
   top: 0;

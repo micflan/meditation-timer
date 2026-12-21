@@ -46,9 +46,9 @@ export function setupScroll() {
 
   // The settings snap by their top if they're taller than the screen.
   const main = document.querySelector('main');
-  const fit = () => main.classList.toggle('tall', main.offsetHeight > innerHeight);
+  const fit = () => main.classList.toggle('tall', settingsTall());
   new ResizeObserver(fit).observe(main);
-  addEventListener('resize', fit);
+  new ResizeObserver(fit).observe($('firstProbe'));
 
   // A finger on the screen takes over from a glide in progress.
   addEventListener('touchstart', stopGlide, {passive: true});
@@ -62,8 +62,14 @@ export function setupScroll() {
 // the screen, or, if they're taller than the screen, their top at the top.
 function settingsInView() {
   const main = document.querySelector('main');
-  return main.offsetHeight > innerHeight ? main.offsetTop : main.offsetTop + main.offsetHeight - innerHeight;
+  return settingsTall() ? main.offsetTop : main.offsetTop + main.offsetHeight - innerHeight;
 }
+
+// Measured against the screen with a browser's toolbars showing, which
+// doesn't change as they slide away: measured against the screen as it is,
+// the answer could flip while scrolling, and the page jump to the other
+// snapping point.
+const settingsTall = () => document.querySelector('main').offsetHeight > $('firstProbe').offsetHeight;
 
 // A visit is counted each time the page goes from the timer down to the
 // settings, by tapping the dots or by scrolling.
